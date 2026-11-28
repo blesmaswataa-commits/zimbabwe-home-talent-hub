@@ -18,6 +18,8 @@ import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as RegistrationRouteImport } from './routes/registration'
+import { Route as ShortlistRouteImport } from './routes/shortlist'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as WorkersIndexRouteImport } from './routes/workers.index'
@@ -67,6 +69,16 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RegistrationRoute = RegistrationRouteImport.update({
+  id: '/registration',
+  path: '/registration',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShortlistRoute = ShortlistRouteImport.update({
+  id: '/shortlist',
+  path: '/shortlist',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -97,6 +109,8 @@ export interface FileRoutesByFullPath {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
+  '/registration': typeof RegistrationRoute
+  '/shortlist': typeof ShortlistRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/workers/$workerId': typeof WorkersWorkerIdRoute
@@ -111,6 +125,8 @@ export interface FileRoutesByTo {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
+  '/registration': typeof RegistrationRoute
+  '/shortlist': typeof ShortlistRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/workers/$workerId': typeof WorkersWorkerIdRoute
@@ -127,6 +143,8 @@ export interface FileRoutesById {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
+  '/registration': typeof RegistrationRoute
+  '/shortlist': typeof ShortlistRoute
   '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/workers/$workerId': typeof WorkersWorkerIdRoute
@@ -143,6 +161,8 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/register'
+    | '/registration'
+    | '/shortlist'
     | '/terms'
     | '/admin'
     | '/workers/$workerId'
@@ -157,6 +177,8 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/register'
+    | '/registration'
+    | '/shortlist'
     | '/terms'
     | '/admin'
     | '/workers/$workerId'
@@ -172,6 +194,8 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/register'
+    | '/registration'
+    | '/shortlist'
     | '/terms'
     | '/_authenticated/admin'
     | '/workers/$workerId'
@@ -188,6 +212,8 @@ export interface RootRouteChildren {
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   RegisterRoute: typeof RegisterRoute
+  RegistrationRoute: typeof RegistrationRoute
+  ShortlistRoute: typeof ShortlistRoute
   TermsRoute: typeof TermsRoute
   WorkersWorkerIdRoute: typeof WorkersWorkerIdRoute
   WorkersIndexRoute: typeof WorkersIndexRoute
@@ -258,6 +284,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/registration': {
+      id: '/registration'
+      path: '/registration'
+      fullPath: '/registration'
+      preLoaderRoute: typeof RegistrationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shortlist': {
+      id: '/shortlist'
+      path: '/shortlist'
+      fullPath: '/shortlist'
+      preLoaderRoute: typeof ShortlistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -310,6 +350,8 @@ const rootRouteChildren: RootRouteChildren = {
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   RegisterRoute: RegisterRoute,
+  RegistrationRoute: RegistrationRoute,
+  ShortlistRoute: ShortlistRoute,
   TermsRoute: TermsRoute,
   WorkersWorkerIdRoute: WorkersWorkerIdRoute,
   WorkersIndexRoute: WorkersIndexRoute,

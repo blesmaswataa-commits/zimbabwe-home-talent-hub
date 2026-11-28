@@ -1,35 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check } from "lucide-react";
-import { PageHeader, meta } from "@/components/site/page";
-
-export const Route = createFileRoute("/pricing")({
-  head: () => meta("Listing options for workers — HomeStaff Zimbabwe", "List your profile for free or boost it to the top of search results."),
-  component: Pricing,
-});
-
-const PLANS = [
-  { name: "Free listing", price: "Free", desc: "Your profile appears in search after approval.", perks: ["Reviewed public profile", "Appear in search results", "Employers can contact you"] },
-  { name: "7-day featured boost", price: "Paid", desc: "Show up above free profiles for 7 days.", perks: ["Everything in Free", "Featured badge", "Shown above free listings"], highlight: true },
-  { name: "30-day premium boost", price: "Paid", desc: "Top placement and homepage spotlight for 30 days.", perks: ["Everything in Featured", "Premium badge", "Top of search & homepage"] },
-];
-
-function Pricing() {
-  return (
-    <>
-      <PageHeader eyebrow="For workers" title="Get seen by more families">Boosts activate only after your payment is confirmed by our team.</PageHeader>
-      <div className="mx-auto grid max-w-6xl gap-4 px-4 py-12 md:grid-cols-3">
-        {PLANS.map((p) => (
-          <div key={p.name} className={`rounded-2xl border p-6 ${p.highlight ? "border-primary shadow-card" : "border-border"}`}>
-            <h2 className="font-bold text-navy">{p.name}</h2>
-            <p className="mt-2 text-3xl font-extrabold text-navy">{p.price}</p>
-            <p className="mt-2 text-sm text-muted-foreground">{p.desc}</p>
-            <ul className="mt-5 space-y-2 text-sm text-navy">
-              {p.perks.map((k) => <li key={k} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-primary" />{k}</li>)}
-            </ul>
-            <Link to="/register" className={`mt-6 flex h-11 items-center justify-center rounded-lg font-semibold ${p.highlight ? "bg-primary text-primary-foreground" : "border border-border text-navy"}`}>Get started</Link>
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
+import { createFileRoute,Link } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Check } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { PageHeader,meta } from '@/components/site/page';
+import { marketplaceQuery } from '@/lib/marketplace.queries';
+import { BOOST_PLANS } from '@/lib/marketplace';
+export const Route=createFileRoute('/pricing')({loader:({context})=>context.queryClient.ensureQueryData(marketplaceQuery),head:()=>meta('Worker listings and boost prices — HomeStaff Zimbabwe','Register free or choose a 7-day featured or 30-day premium boost, activated only after verified payment.'),component:Pricing});
+function Pricing(){const {data}=useSuspenseQuery(marketplaceQuery);const s=data.settings;const plans=[{name:'Free listing',price:'Free',desc:'Appear in search after our team approves your profile.',perks:['Reviewed public profile','Search by category and town','Employers can contact you'],paid:false},{name:'7-day featured boost',price:`$${s?.featured_price??BOOST_PLANS.featured.price}`,desc:'Appear above free profiles for 7 days.',perks:['Everything in Free','Featured badge','Higher search placement'],paid:true},{name:'30-day premium boost',price:`$${s?.premium_price??BOOST_PLANS.premium.price}`,desc:'Priority placement for 30 days.',perks:['Everything in Featured','Premium badge','Top search and homepage placement'],paid:true}];return <><PageHeader eyebrow="For workers" title="Worker listing options">Register free. Choose extra visibility when you need it.</PageHeader><div className="mx-auto max-w-6xl px-4 py-10"><div className="grid gap-5 md:grid-cols-3">{plans.map(p=><article key={p.name} className="flex flex-col rounded-lg border border-border p-6"><h2 className="font-bold text-navy">{p.name}</h2><p className="mt-4 text-3xl font-extrabold text-navy">{p.price}<span className="ml-2 text-sm font-medium text-muted-foreground">{p.paid?'USD':''}</span></p><p className="mt-3 text-sm text-muted-foreground">{p.desc}</p><ul className="mt-6 flex-1 space-y-3 text-sm">{p.perks.map(k=><li key={k} className="flex gap-2"><Check className="size-4 shrink-0 text-primary"/>{k}</li>)}</ul><Button asChild variant={p.paid?'outline':'default'} className="mt-7 h-11"><Link to="/register">{p.paid?'Register to get started':'Register free'}</Link></Button></article>)}</div><section className="mt-8 border-t border-border pt-6"><h2 className="font-bold text-navy">EcoCash payments, confirmed by our team</h2><p className="mt-3 max-w-3xl text-sm text-muted-foreground">After approval, open your private management link to select a boost, see the receiving details and submit your transaction reference. Your boost begins only after an admin verifies the actual payment. A boost increases visibility; it does not guarantee employment.</p><p className="mt-3 text-sm text-muted-foreground">Already registered? Use the private link you saved after submitting your profile.</p></section></div></>;}

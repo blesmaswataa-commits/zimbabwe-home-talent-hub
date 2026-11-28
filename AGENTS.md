@@ -30,7 +30,11 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## HomeStaff Zimbabwe
-- Worker data lives in src/lib/workers.ts (SAMPLE_WORKERS) until Lovable Cloud tables replace it; why: homepage/search built first.
+- Public marketplace reads use a publishable server client and approved-only RLS; private registration data lives separately and media stays in a private bucket, because pending listings and CVs must never leak.
+- Public submissions use validated, rate-limited server functions with fixed pending/free defaults; worker management uses hashed capability tokens, because the public site remains login-free.
+- React Query options own marketplace and admin reads; loaders prime them, because data must render reliably on direct navigation.
+- Boost expiry and confirmation are database-authoritative, atomic and admin-only; display derives expired boosts as free, because references alone are not payment proof.
+- Employer enquiries are private interview records, and shortlists are device-local; no employer account is required, because browsing remains public.
 - Shared site UI lives in src/components/site/; why: header/footer wrap every route via __root.tsx.
 - Search filters live in URL search params on /workers; why: shareable links.
 - Paid boosts (featured/premium) only activate after admin-confirmed payment; why: owner requirement, no fake confirmations.

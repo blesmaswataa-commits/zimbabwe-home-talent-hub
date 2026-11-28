@@ -1,8 +1,11 @@
 # Roadmap
 - [x] Homepage, navigation, worker search, profile page, design
-- [ ] Lovable Cloud: worker profiles table, photo/CV storage, pending approval
-- [ ] Worker registration form
-- [ ] Employer shortlist, contact & interview requests
+- [ ] Real worker profiles, private photo/CV uploads, pending approval and secure worker management
+- [ ] Complete worker registration and remove sample listings
+- [ ] Employer shortlist, WhatsApp contact & interview requests
 - [x] Admin sign-in + admin dashboard shell
-- [ ] Admin tools: approvals, payments, reports, stats (need worker table)
-- [ ] Boost prices (waiting on owner)
+- [ ] Admin tools: approvals, payments, reports, employers, stats and settings
+- [ ] Support inbox, privacy and terms, password recovery
+- [ ] Verify real registration → approval → public profile → interview/report flows
+- [ ] Configure confirmed boost prices ($5 / 7 days, $20 / 30 days) and support WhatsApp/email
+- [x] EcoCash receiving number and recipient name confirmed and configured

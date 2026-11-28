@@ -1,9 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { marketplaceQuery } from "@/lib/marketplace.queries";
+import { Button } from "@/components/ui/button";
+import { useShortlist } from "@/lib/shortlist";
 import { SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { WorkerCard } from "@/components/site/worker-card";
 import { meta } from "@/components/site/page";
-import { AVAILABILITY_LABEL, CATEGORIES, LOCATIONS, SAMPLE_WORKERS, searchWorkers } from "@/lib/workers";
+import { AVAILABILITY_LABEL, CATEGORIES, LOCATIONS, searchWorkers } from "@/lib/workers";
 
 type Search = { category?: string; location?: string; maxSalary?: number; minExperience?: number; availability?: string };
 
@@ -11,6 +15,7 @@ const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 const num = (v: unknown) => { const n = Number(v); return v !== undefined && v !== "" && Number.isFinite(n) ? n : undefined; };
 
 export const Route = createFileRoute("/workers/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(marketplaceQuery),
   validateSearch: (s: Record<string, unknown>): Search => {
     const out: Search = {};
     const c = str(s["category"]), l = str(s["location"]), a = str(s["availability"]);
@@ -29,7 +34,10 @@ function WorkersPage() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const [showFilters, setShowFilters] = useState(false);
-  const results = searchWorkers(SAMPLE_WORKERS, search);
+  const { data } = useSuspenseQuery(marketplaceQuery);
+  const { ids } = useShortlist();
+  const results = searchWorkers(data.workers, search);
+  const locations = [...new Set([...LOCATIONS, ...data.workers.map(w => w.city)])].sort();
   const set = (key: keyof Search, value: string) =>
     navigate({ to: ".", search: (prev) => { const n = { ...prev }; delete n[key]; return value ? { ...n, [key]: key === "maxSalary" || key === "minExperience" ? Number(value) : value } : n; } });
   const activeCount = Object.keys(search).length;
@@ -45,7 +53,7 @@ function WorkersPage() {
       <Field label="Location">
         <select className={selectCls} value={search.location ?? ""} onChange={(e) => set("location", e.target.value)}>
           <option value="">All of Zimbabwe</option>
-          {LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
+          {locations.map((l) => <option key={l} value={l}>{l}</option>)}
         </select>
       </Field>
       <Field label="Maximum salary (USD/month)">
@@ -75,12 +83,12 @@ function WorkersPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 md:py-12">
       <h1 className="text-2xl font-extrabold tracking-tight text-navy md:text-3xl">Find household workers</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Premium and featured profiles appear first.</p>
+      <div className="mt-2 flex flex-wrap justify-between gap-3"><p className="text-sm text-muted-foreground">Premium and featured profiles appear first.</p><Link to="/shortlist" className="text-sm font-semibold text-primary">My shortlist ({ids.length})</Link></div>
       <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
         <aside>
-          <button onClick={() => setShowFilters((s) => !s)} className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-border font-semibold text-navy lg:hidden">
+          <Button variant="outline" onClick={() => setShowFilters((s) => !s)} className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-border font-semibold text-navy lg:hidden">
             <SlidersHorizontal className="h-4 w-4" /> Filters{activeCount > 0 && ` (${activeCount})`}
-          </button>
+          </Button>
           <div className={`${showFilters ? "mt-4 block" : "hidden"} rounded-2xl border border-border p-5 lg:sticky lg:top-24 lg:mt-0 lg:block`}>{filters}</div>
         </aside>
         <section>

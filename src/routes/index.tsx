@@ -4,9 +4,12 @@ import { SearchBar } from "@/components/site/search-bar";
 import { WorkerCard } from "@/components/site/worker-card";
 import { meta } from "@/components/site/page";
 import { HowItWorks } from "@/components/site/how-it-works";
-import { CATEGORIES, SAMPLE_WORKERS } from "@/lib/workers";
+import { CATEGORIES } from "@/lib/workers";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { marketplaceQuery } from "@/lib/marketplace.queries";
 
 export const Route = createFileRoute("/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(marketplaceQuery),
   head: () => meta("HomeStaff Zimbabwe — Find trusted household workers", "Find trusted maids, nannies, cooks, gardeners and caregivers across Zimbabwe, or register to find your next employer."),
   component: Index,
 });
@@ -30,8 +33,9 @@ function SectionTitle({ eyebrow, title, link }: { eyebrow: string; title: string
 }
 
 function Index() {
-  const featured = SAMPLE_WORKERS.filter((w) => w.listing !== "free").slice(0, 3);
-  const recent = [...SAMPLE_WORKERS].sort((a, b) => a.registeredDaysAgo - b.registeredDaysAgo).slice(0, 4);
+  const { data } = useSuspenseQuery(marketplaceQuery);
+  const featured = data.workers.filter((w) => w.listing !== "free").slice(0, 3);
+  const recent = [...data.workers].sort((a, b) => a.registeredDaysAgo - b.registeredDaysAgo).slice(0, 4);
   return (
     <>
       <section className="relative overflow-hidden bg-[radial-gradient(ellipse_at_top_right,var(--primary-soft),transparent_60%)]">
@@ -75,6 +79,7 @@ function Index() {
           <SectionTitle eyebrow="Featured" title="Featured workers" link />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((w) => <WorkerCard key={w.id} worker={w} />)}
+            {featured.length === 0 && <p className="text-muted-foreground">Featured profiles will appear here after approval and confirmed payment.</p>}
           </div>
         </div>
       </section>
@@ -83,6 +88,7 @@ function Index() {
         <SectionTitle eyebrow="New on HomeStaff" title="Recently registered" link />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {recent.map((w) => <WorkerCard key={w.id} worker={w} />)}
+          {recent.length === 0 && <p className="text-muted-foreground">Be among the first workers on HomeStaff Zimbabwe. Registration is now open.</p>}
         </div>
         <Link to="/workers" className="mt-6 flex h-12 items-center justify-center rounded-xl border border-border font-semibold text-navy sm:hidden">View all workers</Link>
       </section>

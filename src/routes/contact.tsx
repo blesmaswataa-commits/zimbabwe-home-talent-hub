@@ -1,12 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { PageHeader, Prose, meta } from "@/components/site/page";
-
-export const Route = createFileRoute("/contact")({
-  head: () => meta("Contact HomeStaff Zimbabwe", "Questions, feedback or a report about a listing? Get in touch."),
-  component: () => (
-    <>
-      <PageHeader title="Contact">Questions, feedback or a report about a listing? Get in touch.</PageHeader>
-      <Prose><p>Contact details will be added here soon.</p><h2>Report a listing</h2><p>If you believe a profile is fraudulent, include the worker's name and the page link when you contact us.</p></Prose>
-    </>
-  ),
-});
+import { createFileRoute } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Mail,MessageCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { PageHeader,meta } from '@/components/site/page';
+import { MessageForm } from '@/components/site/message-form';
+import { marketplaceQuery } from '@/lib/marketplace.queries';
+import { phoneSchema,whatsappLink } from '@/lib/marketplace';
+export const Route=createFileRoute('/contact')({loader:({context})=>context.queryClient.ensureQueryData(marketplaceQuery),head:()=>meta('Contact HomeStaff Zimbabwe','Contact our team for worker registration help, employer enquiries or safety concerns.'),component:Contact});
+function Contact(){const {data}=useSuspenseQuery(marketplaceQuery);const contacts=data.settings?.support_contact.split('\n').filter(Boolean)??[];return <><PageHeader title="Contact HomeStaff Zimbabwe">Questions, registration help or concerns about a listing.</PageHeader><div className="mx-auto grid max-w-5xl gap-10 px-4 py-10 md:grid-cols-2"><section><h2 className="text-xl font-bold text-navy">Talk to our team</h2><div className="mt-5 flex flex-col items-start gap-3">{contacts.map(c=>c.includes('@')?<Button key={c} asChild variant="outline" className="max-w-full h-auto min-h-11 whitespace-normal break-all"><a href={`mailto:${c}`}><Mail/>{c}</a></Button>:phoneSchema.safeParse(c).success?<Button key={c} asChild variant="outline"><a href={whatsappLink(c,'Hello HomeStaff Zimbabwe, I need assistance.')} target="_blank" rel="noopener noreferrer"><MessageCircle/>{c}</a></Button>:<p key={c} className="text-muted-foreground">{c}</p>)}</div><h3 className="mt-8 font-bold text-navy">Report a listing</h3><p className="mt-2 text-sm text-muted-foreground">Use “Report this profile” on the worker's page, or include the worker's name and profile link in your message.</p><p className="mt-5 text-sm text-muted-foreground">For immediate danger or a crime, contact local emergency services. HomeStaff Zimbabwe is not an emergency service.</p></section><section><h2 className="mb-5 text-xl font-bold text-navy">Send a message</h2><MessageForm/></section></div></>;}

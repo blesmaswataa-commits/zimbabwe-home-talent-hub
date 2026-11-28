@@ -14,6 +14,174 @@ export type Database = {
   }
   public: {
     Tables: {
+      boost_payments: {
+        Row: {
+          amount: number
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          id: string
+          plan: string
+          reference: string
+          status: string
+          worker_id: string
+        }
+        Insert: {
+          amount: number
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          id?: string
+          plan: string
+          reference: string
+          status?: string
+          worker_id: string
+        }
+        Update: {
+          amount?: number
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          id?: string
+          plan?: string
+          reference?: string
+          status?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boost_payments_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_settings: {
+        Row: {
+          featured_price: number | null
+          id: number
+          payment_instructions: string
+          premium_price: number | null
+          support_contact: string
+        }
+        Insert: {
+          featured_price?: number | null
+          id?: number
+          payment_instructions?: string
+          premium_price?: number | null
+          support_contact?: string
+        }
+        Update: {
+          featured_price?: number | null
+          id?: number
+          payment_instructions?: string
+          premium_price?: number | null
+          support_contact?: string
+        }
+        Relationships: []
+      }
+      inbox: {
+        Row: {
+          contact: string
+          created_at: string
+          id: string
+          kind: string
+          message: string
+          name: string
+          status: string
+          worker_id: string | null
+        }
+        Insert: {
+          contact: string
+          created_at?: string
+          id?: string
+          kind: string
+          message: string
+          name: string
+          status?: string
+          worker_id?: string | null
+        }
+        Update: {
+          contact?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          message?: string
+          name?: string
+          status?: string
+          worker_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inbox_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interview_requests: {
+        Row: {
+          contact: string
+          created_at: string
+          employer_name: string
+          id: string
+          message: string
+          preferred_date: string
+          status: string
+          worker_id: string
+        }
+        Insert: {
+          contact: string
+          created_at?: string
+          employer_name: string
+          id?: string
+          message?: string
+          preferred_date: string
+          status?: string
+          worker_id: string
+        }
+        Update: {
+          contact?: string
+          created_at?: string
+          employer_name?: string
+          id?: string
+          message?: string
+          preferred_date?: string
+          status?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interview_requests_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      submission_limits: {
+        Row: {
+          count: number
+          key: string
+          window_start: string
+        }
+        Insert: {
+          count?: number
+          key: string
+          window_start?: string
+        }
+        Update: {
+          count?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -35,11 +203,112 @@ export type Database = {
         }
         Relationships: []
       }
+      worker_private: {
+        Row: {
+          consent_at: string
+          cv_path: string | null
+          reference_notes: string
+          review_note: string
+          token_hash: string
+          worker_id: string
+        }
+        Insert: {
+          consent_at?: string
+          cv_path?: string | null
+          reference_notes?: string
+          review_note?: string
+          token_hash: string
+          worker_id: string
+        }
+        Update: {
+          consent_at?: string
+          cv_path?: string | null
+          reference_notes?: string
+          review_note?: string
+          token_hash?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_private_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: true
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workers: {
+        Row: {
+          arrangement: string
+          availability: string
+          boost_expires_at: string | null
+          category: string
+          city: string
+          created_at: string
+          experience: number
+          id: string
+          intro: string
+          listing: string
+          name: string
+          phone: string
+          photo_path: string
+          salary: number
+          status: string
+          suburb: string
+        }
+        Insert: {
+          arrangement: string
+          availability: string
+          boost_expires_at?: string | null
+          category: string
+          city: string
+          created_at?: string
+          experience: number
+          id?: string
+          intro: string
+          listing?: string
+          name: string
+          phone: string
+          photo_path: string
+          salary: number
+          status?: string
+          suburb: string
+        }
+        Update: {
+          arrangement?: string
+          availability?: string
+          boost_expires_at?: string | null
+          category?: string
+          city?: string
+          created_at?: string
+          experience?: number
+          id?: string
+          intro?: string
+          listing?: string
+          name?: string
+          phone?: string
+          photo_path?: string
+          salary?: number
+          status?: string
+          suburb?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      consume_submission: {
+        Args: { _key: string; _limit: number }
+        Returns: boolean
+      }
+      decide_payment: {
+        Args: { _confirm: boolean; _id: string }
+        Returns: undefined
+      }
+      end_boost: { Args: { _worker: string }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

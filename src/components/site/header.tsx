@@ -1,13 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { LogoMark } from "./logo";
 
 const NAV = [
   { to: "/workers", label: "Find Workers" },
   { to: "/how-it-works", label: "How it works" },
   { to: "/pricing", label: "For Workers" },
-  { to: "/about", label: "About" },
+  { to: "/shortlist", label: "Shortlist" },
 ] as const;
 
 export function SiteHeader() {
@@ -33,9 +34,9 @@ export function SiteHeader() {
             Register as a Worker
           </Link>
         </div>
-        <button className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-border md:hidden" onClick={() => setOpen((o) => !o)} aria-label={open ? "Close menu" : "Open menu"}>
+        <Button variant="outline" size="icon" className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-border md:hidden" onClick={() => setOpen((o) => !o)} aria-label={open ? "Close menu" : "Open menu"}>
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        </Button>
       </div>
       {open && (
         <nav className="border-t border-border bg-background px-4 pb-5 pt-2 md:hidden">

@@ -37,26 +37,14 @@ export interface Worker {
   listing: Listing;
   registeredDaysAgo: number;
   verified: boolean;
+  photoUrl?: string | null;
+  phone?: string;
 }
 
 export const categoryLabel = (id: string) =>
   CATEGORIES.find((c) => c.id === id)?.short ?? "Worker";
 
 export const ARRANGEMENT_LABEL = { live_in: "Live-in", live_out: "Live-out", either: "Live-in or out" } as const;
-
-// SAMPLE profiles used until worker registration is connected to the database.
-export const SAMPLE_WORKERS: Worker[] = [
-  { id: "s1", name: "Tendai M.", category: "maid", city: "Harare", suburb: "Borrowdale", experience: 8, salary: 220, arrangement: "live_in", availability: "immediate", intro: "Experienced housekeeper, careful with laundry, ironing and deep cleaning. Good with pets.", listing: "premium", registeredDaysAgo: 12, verified: true },
-  { id: "s2", name: "Rudo C.", category: "nanny", city: "Harare", suburb: "Avondale", experience: 6, salary: 250, arrangement: "live_out", availability: "two_weeks", intro: "Loving nanny with first-aid training. Helps with homework and school runs.", listing: "featured", registeredDaysAgo: 20, verified: true },
-  { id: "s3", name: "Blessing N.", category: "gardener", city: "Bulawayo", suburb: "Suburbs", experience: 10, salary: 180, arrangement: "live_out", availability: "immediate", intro: "Lawn care, vegetable gardens, pool cleaning and general maintenance.", listing: "premium", registeredDaysAgo: 30, verified: true },
-  { id: "s4", name: "Chipo K.", category: "cook", city: "Harare", suburb: "Mount Pleasant", experience: 5, salary: 280, arrangement: "either", availability: "one_month", intro: "Cooks local and continental meals, baking, and meal prep for busy families.", listing: "featured", registeredDaysAgo: 9, verified: true },
-  { id: "s5", name: "Nyasha T.", category: "caregiver", city: "Mutare", suburb: "Murambi", experience: 7, salary: 300, arrangement: "live_in", availability: "immediate", intro: "Caregiver for the elderly, medication reminders, mobility support and companionship.", listing: "featured", registeredDaysAgo: 15, verified: true },
-  { id: "s6", name: "Farai D.", category: "assistant", city: "Gweru", suburb: "Mkoba", experience: 3, salary: 160, arrangement: "live_out", availability: "immediate", intro: "Reliable house assistant for errands, cleaning and light repairs.", listing: "free", registeredDaysAgo: 1, verified: false },
-  { id: "s7", name: "Memory S.", category: "nanny", city: "Bulawayo", suburb: "Hillside", experience: 4, salary: 200, arrangement: "live_in", availability: "two_weeks", intro: "Patient and caring with toddlers. Creates routines and healthy meals.", listing: "free", registeredDaysAgo: 2, verified: true },
-  { id: "s8", name: "Precious G.", category: "maid", city: "Chitungwiza", suburb: "Zengeza", experience: 2, salary: 150, arrangement: "live_out", availability: "immediate", intro: "Hardworking and honest. Cleaning, laundry and kitchen help.", listing: "free", registeredDaysAgo: 3, verified: false },
-  { id: "s9", name: "Tatenda R.", category: "cook", city: "Victoria Falls", suburb: "Chinotimba", experience: 9, salary: 320, arrangement: "either", availability: "one_month", intro: "Former lodge chef. Healthy family cooking and catering for guests.", listing: "free", registeredDaysAgo: 4, verified: true },
-  { id: "s10", name: "Sekai B.", category: "caregiver", city: "Harare", suburb: "Greendale", experience: 12, salary: 350, arrangement: "live_in", availability: "immediate", intro: "Nurse aide background. Post-surgery and dementia care experience.", listing: "free", registeredDaysAgo: 5, verified: true },
-];
 
 export interface WorkerFilters {
   category?: string;
