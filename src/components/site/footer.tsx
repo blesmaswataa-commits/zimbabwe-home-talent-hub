@@ -27,6 +27,7 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-2.5 text-sm text-navy-foreground/70">
             <li><Link to="/privacy" className="hover:text-navy-foreground">Privacy Policy</Link></li>
             <li><Link to="/terms" className="hover:text-navy-foreground">Terms</Link></li>
+            <li><Link to="/admin" className="hover:text-navy-foreground">Admin</Link></li>
           </ul>
         </div>
       </div>
