@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## HomeStaff Zimbabwe
+- Worker data lives in src/lib/workers.ts (SAMPLE_WORKERS) until Lovable Cloud tables replace it; why: homepage/search built first.
+- Shared site UI lives in src/components/site/; why: header/footer wrap every route via __root.tsx.
+- Search filters live in URL search params on /workers; why: shareable links.
+- Paid boosts (featured/premium) only activate after admin-confirmed payment; why: owner requirement, no fake confirmations.
