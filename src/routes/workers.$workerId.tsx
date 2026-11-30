@@ -1,19 +1,65 @@
-import { createFileRoute,Link,notFound } from '@tanstack/react-router';
-import { useSuspenseQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { ArrowLeft,Bookmark,Briefcase,CalendarCheck,Flag,Home,MapPin,MessageCircle } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { initials } from '@/components/site/worker-card';
-import { InterviewForm } from '@/components/site/interview-form';
-import { MessageForm } from '@/components/site/message-form';
-import { AVAILABILITY_LABEL,ARRANGEMENT_LABEL,categoryLabel } from '@/lib/workers';
-import { marketplaceQuery } from '@/lib/marketplace.queries';
-import { whatsappLink } from '@/lib/marketplace';
-import { useShortlist } from '@/lib/shortlist';
-import { meta } from '@/components/site/page';
-export const Route=createFileRoute('/workers/$workerId')({
- loader:async({params,context})=>{const data=await context.queryClient.ensureQueryData(marketplaceQuery);const worker=data.workers.find(w=>w.id===params.workerId);if(!worker)throw notFound();return {worker};},
- head:({loaderData})=>{const w=loaderData?.worker;const title=w?`${w.name} — ${categoryLabel(w.category)} in ${w.city} | HomeStaff Zimbabwe`:'Worker profile | HomeStaff Zimbabwe';const m=meta(title,w?.intro??'Household worker profile on HomeStaff Zimbabwe.');return {meta:[...m.meta,...(w?.photoUrl?.startsWith('https://')?[{property:'og:image',content:w.photoUrl},{name:'twitter:image',content:w.photoUrl}]:[])]};},
- notFoundComponent:()=> <div className="mx-auto max-w-md px-4 py-20 text-center"><h1 className="text-xl font-bold text-navy">Profile not found</h1><p className="mt-2 text-muted-foreground">This profile may not be approved or may have been removed.</p><Link to="/workers" className="mt-6 inline-block font-semibold text-primary">Back to workers</Link></div>,component:Profile,
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { ArrowLeft, BadgeCheck, Bookmark, Briefcase, CalendarCheck, Flag, Home, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { initials } from "@/components/site/worker-card";
+import { InterviewForm } from "@/components/site/interview-form";
+import { MessageForm } from "@/components/site/message-form";
+import { AVAILABILITY_LABEL, ARRANGEMENT_LABEL, categoryLabel } from "@/lib/workers";
+import { marketplaceQuery } from "@/lib/marketplace.queries";
+import { whatsappLink } from "@/lib/marketplace";
+import { useShortlist } from "@/lib/shortlist";
+import { meta } from "@/components/site/page";
+
+export const Route = createFileRoute("/workers/$workerId")({
+  loader: async ({ params, context }) => {
+    const data = await context.queryClient.ensureQueryData(marketplaceQuery);
+    const worker = data.workers.find((item) => item.id === params.workerId);
+    if (!worker) throw notFound();
+    return { worker };
+  },
+  head: ({ loaderData }) => {
+    const worker = loaderData?.worker;
+    const title = worker ? `${worker.name} — ${categoryLabel(worker.category)} in ${worker.city} | HomeStaff Zimbabwe` : "Worker profile | HomeStaff Zimbabwe";
+    const metadata = meta(title, worker?.intro ?? "Household worker profile on HomeStaff Zimbabwe.");
+    return { meta: [...metadata.meta, ...(worker?.photoUrl?.startsWith("https://") ? [{ property: "og:image", content: worker.photoUrl }, { name: "twitter:image", content: worker.photoUrl }] : [])] };
+  },
+  notFoundComponent: () => <div className="mx-auto max-w-md px-4 py-20 text-center"><h1 className="text-xl font-bold text-navy">Profile not found</h1><p className="mt-2 text-muted-foreground">This profile may not be approved or may have been removed.</p><Link to="/workers" className="mt-6 inline-block font-semibold text-primary">Back to workers</Link></div>,
+  component: Profile,
 });
-function Profile(){const {worker:initial}=Route.useLoaderData();const {data}=useSuspenseQuery(marketplaceQuery);const worker=data.workers.find(w=>w.id===initial.id);const {ids,toggle}=useShortlist();const [panel,setPanel]=useState<'interview'|'report'|null>(null);if(!worker)return <p className="p-10 text-center">This profile is no longer available.</p>;const saved=ids.includes(worker.id);const facts=[{icon:Briefcase,label:'Experience',value:`${worker.experience} years`},{icon:Home,label:'Arrangement',value:ARRANGEMENT_LABEL[worker.arrangement]},{icon:CalendarCheck,label:'Availability',value:AVAILABILITY_LABEL[worker.availability]},{icon:MapPin,label:'Location',value:`${worker.suburb}, ${worker.city}`}];return <div className="mx-auto max-w-4xl px-4 py-8 md:py-12"><Link to="/workers" className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft className="size-4"/>All workers</Link><div className="mt-7 flex flex-col gap-5 sm:flex-row sm:items-center">{worker.photoUrl?<img src={worker.photoUrl} alt={worker.name} className="size-28 shrink-0 rounded-lg object-cover"/>:<div className="grid size-28 place-items-center rounded-lg bg-primary-soft text-3xl font-bold text-primary">{initials(worker.name)}</div>}<div className="min-w-0 flex-1"><h1 className="break-words text-3xl font-extrabold text-navy">{worker.name}</h1><p className="mt-1 font-semibold text-primary">{categoryLabel(worker.category)}</p><p className="mt-2 text-2xl font-bold text-navy">${worker.salary}<span className="text-sm font-medium text-muted-foreground"> / month expected</span></p></div><Button variant="outline" aria-pressed={saved} onClick={()=>toggle(worker.id)}><Bookmark className={saved?'fill-primary text-primary':''}/>{saved?'Saved':'Shortlist'}</Button></div><div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">{facts.map(f=><div key={f.label} className="bg-secondary p-4"><f.icon className="size-4 text-primary"/><p className="mt-2 text-xs text-muted-foreground">{f.label}</p><p className="text-sm font-semibold text-navy">{f.value}</p></div>)}</div><section className="mt-8 border-b border-border pb-8"><h2 className="font-bold text-navy">About me</h2><p className="mt-3 whitespace-pre-line text-muted-foreground">{worker.intro}</p></section><div className="mt-6 flex flex-col gap-3 sm:flex-row">{worker.phone&&<Button asChild className="h-12"><a href={whatsappLink(worker.phone,`Hello ${worker.name}, I found your profile on HomeStaff Zimbabwe and would like to discuss household work.`)} target="_blank" rel="noopener noreferrer"><MessageCircle/>Contact on WhatsApp</a></Button>}<Button variant="outline" className="h-12" aria-expanded={panel==='interview'} onClick={()=>setPanel(panel==='interview'?null:'interview')}><CalendarCheck/>Request interview</Button></div><p className="mt-4 text-xs text-muted-foreground">A reviewed listing is not an identity check or hiring guarantee. Check ID and references, meet safely and agree on terms before hiring.</p><Button variant="ghost" className="mt-5 text-muted-foreground" aria-expanded={panel==='report'} onClick={()=>setPanel(panel==='report'?null:'report')}><Flag/>Report this profile</Button>{panel&&<section className="mt-5 max-w-xl border-t border-border pt-6"><h2 className="mb-5 text-xl font-bold text-navy">{panel==='interview'?'Request an interview':'Report a concern'}</h2>{panel==='interview'?<InterviewForm workerId={worker.id}/>:<MessageForm workerId={worker.id}/>}</section>}</div>;}
+
+function Profile() {
+  const { worker: initial } = Route.useLoaderData();
+  const { data } = useSuspenseQuery(marketplaceQuery);
+  const worker = data.workers.find((item) => item.id === initial.id);
+  const { ids, toggle } = useShortlist();
+  const [panel, setPanel] = useState<"interview" | "report" | null>(null);
+  if (!worker) return <p className="p-10 text-center">This profile is no longer available.</p>;
+  const saved = ids.includes(worker.id);
+  const facts = [
+    { icon: Briefcase, label: "Experience", value: `${worker.experience} ${worker.experience === 1 ? "year" : "years"}` },
+    { icon: Home, label: "Arrangement", value: ARRANGEMENT_LABEL[worker.arrangement] },
+    { icon: CalendarCheck, label: "Availability", value: AVAILABILITY_LABEL[worker.availability] },
+    { icon: MapPin, label: "Location", value: `${worker.suburb}, ${worker.city}` },
+  ];
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 md:py-12 lg:px-8">
+      <Link to="/workers" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition hover:text-primary"><ArrowLeft className="size-4" />All workers</Link>
+      <div className="mt-6 rounded-3xl border border-border bg-card p-5 shadow-card md:p-8">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+          {worker.photoUrl ? <img src={worker.photoUrl} alt={worker.name} className="size-32 shrink-0 rounded-2xl object-cover ring-4 ring-primary-soft" /> : <div className="grid size-32 shrink-0 place-items-center rounded-2xl bg-primary-soft text-4xl font-extrabold text-primary ring-4 ring-primary-soft/50">{initials(worker.name)}</div>}
+          <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="text-sm font-bold text-primary">{categoryLabel(worker.category)}</span>{worker.listing !== "free" && <span className="rounded-full bg-gold-soft px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-navy">{worker.listing}</span>}</div><h1 className="mt-2 break-words text-3xl font-extrabold tracking-tight text-navy md:text-4xl">{worker.name}</h1><p className="mt-3 text-2xl font-extrabold text-navy">${worker.salary}<span className="text-sm font-medium text-muted-foreground"> / month expected</span></p><p className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">{worker.verified ? <BadgeCheck className="size-4 text-primary" /> : <ShieldCheck className="size-4 text-primary" />}{worker.verified ? "Verified profile" : "Profile reviewed by HomeStaff"}</p></div>
+          <Button variant="outline" aria-pressed={saved} onClick={() => toggle(worker.id)} className="h-11 shrink-0 rounded-xl"><Bookmark className={saved ? "fill-primary text-primary" : ""} />{saved ? "Saved" : "Shortlist"}</Button>
+        </div>
+        <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">{facts.map((fact) => <div key={fact.label} className="rounded-xl bg-surface-muted p-4"><fact.icon className="size-4 text-primary" /><p className="mt-2 text-xs text-muted-foreground">{fact.label}</p><p className="mt-1 text-sm font-bold text-navy">{fact.value}</p></div>)}</div>
+      </div>
+      <section className="mt-8 border-b border-border pb-8"><h2 className="text-xl font-extrabold text-navy">About {worker.name.split(" ")[0]}</h2><p className="mt-3 whitespace-pre-line text-sm leading-7 text-muted-foreground md:text-base">{worker.intro}</p></section>
+      <div className="mt-7 flex flex-col gap-3 sm:flex-row">{worker.phone && <Button asChild className="h-12 rounded-xl"><a href={whatsappLink(worker.phone, `Hello ${worker.name}, I found your profile on HomeStaff Zimbabwe and would like to discuss household work.`)} target="_blank" rel="noopener noreferrer"><MessageCircle />Contact on WhatsApp</a></Button>}<Button variant="outline" className="h-12 rounded-xl" aria-expanded={panel === "interview"} onClick={() => setPanel(panel === "interview" ? null : "interview")}><CalendarCheck />Request interview</Button></div>
+      <div className="mt-5 rounded-xl border border-gold/30 bg-gold-soft p-4 text-xs leading-5 text-navy"><strong>Safety first:</strong> A reviewed listing is not an identity check or hiring guarantee. Check ID and references, meet safely and agree on terms before hiring.</div>
+      <Button variant="ghost" className="mt-5 text-muted-foreground" aria-expanded={panel === "report"} onClick={() => setPanel(panel === "report" ? null : "report")}><Flag />Report this profile</Button>
+      {panel && <section className="mt-5 max-w-xl rounded-2xl border border-border bg-surface-muted p-5"><h2 className="mb-5 text-xl font-extrabold text-navy">{panel === "interview" ? "Request an interview" : "Report a concern"}</h2>{panel === "interview" ? <InterviewForm workerId={worker.id} /> : <MessageForm workerId={worker.id} />}</section>}
+    </div>
+  );
+}

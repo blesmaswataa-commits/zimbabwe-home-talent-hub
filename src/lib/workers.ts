@@ -1,10 +1,12 @@
 export const CATEGORIES = [
-  { id: "maid", label: "Maids & Housekeepers", short: "Maid" },
-  { id: "nanny", label: "Nannies & Babysitters", short: "Nanny" },
-  { id: "cook", label: "Cooks", short: "Cook" },
-  { id: "gardener", label: "Gardeners", short: "Gardener" },
-  { id: "caregiver", label: "Caregivers", short: "Caregiver" },
-  { id: "assistant", label: "House Assistants", short: "House Assistant" },
+  { id: "maid", label: "Maid / Housekeeper", short: "Maid" },
+  { id: "nanny", label: "Nanny / Childcare", short: "Nanny" },
+  { id: "cook", label: "Cook", short: "Cook" },
+  { id: "caregiver", label: "Caregiver", short: "Caregiver" },
+  { id: "gardener", label: "Gardener", short: "Gardener" },
+  { id: "assistant", label: "House Assistant", short: "House Assistant" },
+  { id: "house_manager", label: "House Manager", short: "House Manager" },
+  { id: "other", label: "Other domestic services", short: "Domestic services" },
 ] as const;
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];

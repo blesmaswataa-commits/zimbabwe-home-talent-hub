@@ -5,47 +5,49 @@ import { Button } from "@/components/ui/button";
 import { LogoMark } from "./logo";
 
 const NAV = [
-  { to: "/workers", label: "Find Workers" },
+  { to: "/workers", label: "Find a Worker" },
+  { to: "/jobs", label: "Find a Job" },
   { to: "/how-it-works", label: "How it works" },
   { to: "/pricing", label: "For Workers" },
-  { to: "/shortlist", label: "Shortlist" },
 ] as const;
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
-        <Link to="/" className="flex min-w-0 items-center gap-2.5" onClick={() => setOpen(false)}>
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur-md">
+      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link to="/" className="flex min-w-0 items-center gap-2.5" onClick={() => setOpen(false)} aria-label="HomeStaff Zimbabwe home">
           <LogoMark />
-          <span className="truncate text-base font-extrabold tracking-tight text-navy">
+          <span className="truncate text-[15px] font-extrabold tracking-tight text-navy sm:text-base">
             HomeStaff<span className="text-primary"> Zimbabwe</span>
           </span>
         </Link>
-        <nav className="hidden items-center gap-7 md:flex">
-          {NAV.map((n) => (
-            <Link key={n.to} to={n.to} className="text-sm font-medium text-muted-foreground hover:text-navy" activeProps={{ className: "text-navy" }}>
-              {n.label}
+        <nav className="hidden items-center gap-6 lg:flex" aria-label="Main navigation">
+          {NAV.map((item) => (
+            <Link key={item.to} to={item.to} className="text-sm font-semibold text-muted-foreground transition-colors hover:text-navy" activeProps={{ className: "text-navy" }}>
+              {item.label}
             </Link>
           ))}
         </nav>
-        <div className="hidden md:block">
-          <Link to="/register" className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
-            Register as a Worker
+        <div className="hidden items-center gap-3 lg:flex">
+          <Link to="/shortlist" className="text-sm font-semibold text-muted-foreground transition-colors hover:text-navy">Shortlist</Link>
+          <Link to="/register" className="inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:bg-primary/90">
+            Register free
           </Link>
         </div>
-        <Button variant="outline" size="icon" className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-border md:hidden" onClick={() => setOpen((o) => !o)} aria-label={open ? "Close menu" : "Open menu"}>
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        <Button variant="outline" size="icon" className="grid size-10 shrink-0 place-items-center rounded-xl border-border lg:hidden" onClick={() => setOpen((value) => !value)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>
+          {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </Button>
       </div>
       {open && (
-        <nav className="border-t border-border bg-background px-4 pb-5 pt-2 md:hidden">
-          {NAV.map((n) => (
-            <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-medium text-navy">
-              {n.label}
+        <nav className="border-t border-border bg-background px-4 pb-5 pt-2 lg:hidden" aria-label="Mobile navigation">
+          {NAV.map((item) => (
+            <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">
+              {item.label}
             </Link>
           ))}
-          <Link to="/register" onClick={() => setOpen(false)} className="mt-4 flex h-12 items-center justify-center rounded-lg bg-primary font-semibold text-primary-foreground">
+          <Link to="/shortlist" onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">My shortlist</Link>
+          <Link to="/register" onClick={() => setOpen(false)} className="mt-4 flex h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground">
             Register as a Worker
           </Link>
         </nav>

@@ -2,18 +2,18 @@ import type { ReactNode } from "react";
 
 export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: ReactNode }) {
   return (
-    <section className="border-b border-border bg-secondary/60">
-      <div className="mx-auto max-w-6xl px-4 py-12 md:py-16">
-        {eyebrow && <p className="text-sm font-semibold uppercase tracking-wider text-primary">{eyebrow}</p>}
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-navy md:text-4xl">{title}</h1>
-        {children && <div className="mt-3 max-w-2xl text-muted-foreground">{children}</div>}
+    <section className="border-b border-border bg-surface-muted">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
+        {eyebrow && <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary"><span className="h-px w-5 bg-gold" />{eyebrow}</p>}
+        <h1 className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight text-navy md:text-4xl">{title}</h1>
+        {children && <div className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground md:text-base">{children}</div>}
       </div>
     </section>
   );
 }
 
 export function Prose({ children }: { children: ReactNode }) {
-  return <div className="mx-auto max-w-3xl space-y-4 px-4 py-12 text-muted-foreground [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-navy">{children}</div>;
+  return <div className="mx-auto max-w-3xl space-y-4 px-4 py-12 leading-7 text-muted-foreground [&_h2]:mt-8 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-navy">{children}</div>;
 }
 
 export function meta(title: string, description: string) {

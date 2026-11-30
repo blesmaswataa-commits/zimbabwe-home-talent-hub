@@ -66,6 +66,10 @@
   --color-navy: var(--navy);
   --color-navy-foreground: var(--navy-foreground);
   --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-navy-soft: var(--navy-soft);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
   --shadow-card: var(--shadow-card);
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --color-sidebar: var(--sidebar);
@@ -98,6 +102,10 @@
   --accent: oklch(0.96 0.035 152);
   --accent-foreground: oklch(0.36 0.1 152);
   --gold: oklch(0.78 0.15 75);
+  --gold-soft: oklch(0.96 0.035 82);
+  --navy-soft: oklch(0.94 0.018 262);
+  --surface: oklch(0.995 0.003 262);
+  --surface-muted: oklch(0.975 0.008 262);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(0.92 0.012 262);
@@ -129,6 +137,13 @@
   --popover-foreground: oklch(0.984 0.003 247.858);
   --primary: oklch(0.929 0.013 255.508);
   --primary-foreground: oklch(0.208 0.042 265.755);
+  --primary-soft: oklch(0.24 0.04 152);
+  --navy: oklch(0.94 0.018 262);
+  --navy-foreground: oklch(0.24 0.06 262);
+  --gold-soft: oklch(0.3 0.04 82);
+  --navy-soft: oklch(0.25 0.035 262);
+  --surface: oklch(0.18 0.035 262);
+  --surface-muted: oklch(0.22 0.035 262);
   --secondary: oklch(0.279 0.041 260.031);
   --secondary-foreground: oklch(0.984 0.003 247.858);
   --muted: oklch(0.279 0.041 260.031);

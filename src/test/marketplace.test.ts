@@ -1,5 +1,6 @@
 import { describe,it,expect } from 'vitest';
 import { activeListing, BOOST_PLANS, phoneSchema } from '@/lib/marketplace';
+import { CATEGORIES, searchWorkers, type Worker } from '@/lib/workers';
 describe('Operating rules',()=>{
  it('7-day featured costs $5',()=>{expect(BOOST_PLANS.featured.price).toBe(5);expect(BOOST_PLANS.featured.days).toBe(7);});
  it('30-day premium costs $20',()=>{expect(BOOST_PLANS.premium.price).toBe(20);expect(BOOST_PLANS.premium.days).toBe(30);});
@@ -7,4 +8,10 @@ describe('Operating rules',()=>{
  it('expired boosts fall back to free',()=>{expect(activeListing({status:'approved',listing:'featured',boost_expires_at:'2026-11-27T00:00:00Z'},Date.parse('2026-11-28'))).toBe('free');});
  it('unconfirmed boosts have no expiry and stay free',()=>{expect(activeListing({status:'approved',listing:'premium',boost_expires_at:null})).toBe('free');});
  it('Zimbabwe local phone numbers normalize for WhatsApp',()=>{expect(phoneSchema.parse('0772 123 456')).toBe('263772123456');});
+ it('includes house managers and other domestic services as searchable categories',()=>{expect(CATEGORIES.some(c=>c.id==='house_manager')).toBe(true);expect(CATEGORIES.some(c=>c.id==='other')).toBe(true);});
+ it('filters workers by category and location',()=>{
+  const base:Worker={id:'1',name:'Test Worker',category:'maid',city:'Harare',suburb:'Avondale',experience:4,salary:200,arrangement:'either',availability:'immediate',intro:'Experienced household worker available for a new role.',listing:'free',registeredDaysAgo:1,verified:false};
+  const other={...base,id:'2',category:'cook' as const,city:'Bulawayo'};
+  expect(searchWorkers([base,other],{category:'maid',location:'Harare'}).map(w=>w.id)).toEqual(['1']);
+ });
 });

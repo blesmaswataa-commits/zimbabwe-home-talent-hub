@@ -1,11 +1,8 @@
 # Roadmap
-- [x] Homepage, navigation, worker search, profile page, design
-- [ ] Real worker profiles, private photo/CV uploads, pending approval and secure worker management
-- [ ] Complete worker registration and remove sample listings
-- [ ] Employer shortlist, WhatsApp contact & interview requests
-- [x] Admin sign-in + admin dashboard shell
-- [ ] Admin tools: approvals, payments, reports, employers, stats and settings
-- [ ] Support inbox, privacy and terms, password recovery
-- [ ] Verify real registration → approval → public profile → interview/report flows
-- [ ] Configure confirmed boost prices ($5 / 7 days, $20 / 30 days) and support WhatsApp/email
-- [x] EcoCash receiving number and recipient name confirmed and configured
+- [x] Existing database, authentication, private files, pending approvals and admin permissions preserved
+- [x] Upgrade the mobile-first visual system with navy typography, green actions and restrained gold details
+- [x] Rebuild the homepage around employer and job-seeker journeys, live worker data and honest empty states
+- [x] Add the expanded domestic categories, searchable worker cards and explicit profile actions
+- [x] Add the public /jobs destination without inventing vacancies or exposing private employer data
+- [x] Verify marketplace rules, category filtering, routing and the Android-sized public layout
+- [ ] Verify a real registration → approval → public profile → interview/report flow with an admin session
