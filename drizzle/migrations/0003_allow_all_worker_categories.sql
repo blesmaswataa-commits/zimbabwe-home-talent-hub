@@ -1,0 +1,2 @@
+ALTER TABLE public.workers DROP CONSTRAINT IF EXISTS workers_category_check;
+ALTER TABLE public.workers ADD CONSTRAINT workers_category_check CHECK (category IN ('maid','nanny','cook','caregiver','gardener','assistant','house_manager','other'));

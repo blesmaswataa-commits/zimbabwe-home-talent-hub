@@ -22,6 +22,20 @@
       "when": 1795876590039,
       "tag": "0002_restrict_role_helpers",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796103327838,
+      "tag": "0003_allow_all_worker_categories",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796103402138,
+      "tag": "0004_fix_worker_photo_access",
+      "breakpoints": true
     }
   ]
 }

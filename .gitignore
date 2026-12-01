@@ -30,3 +30,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Environment files: keep private/local env files out of Git.
+# .env is Lovable-managed and holds only public (publishable) values needed by builds.
+.env.*
+!.env.example
