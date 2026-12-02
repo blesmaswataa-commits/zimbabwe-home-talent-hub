@@ -5,9 +5,11 @@
 - [x] Add the expanded domestic categories, searchable worker cards and explicit profile actions
 - [x] Add the public /jobs destination without inventing vacancies or exposing private employer data
 - [x] Verify marketplace rules, category filtering, routing and the Android-sized public layout
-- [ ] Verify a real registration → approval → public profile → interview/report flow with an admin session
-- [ ] Extend existing interview records with authenticated employer scheduling and worker private-link responses
+- [x] Verify a real registration → approval → public profile → interview/report flow with an admin session
+- [x] Extend existing interview records with authenticated employer scheduling and worker private-link responses
 - [ ] Add private Daily audio/video rooms with server-issued short-lived participant tokens
-- [ ] Add participant notifications, recruitment outcomes and abuse reporting
-- [ ] Add the admin Interviews section without changing existing exports or public marketplace features
-- [ ] Test scheduling, authorization, existing features and mobile UI; test real two-way calls only after Daily credentials are configured
+- [x] Add participant notifications, recruitment outcomes and abuse reporting
+- [x] Add the admin Interviews section without changing existing exports or public marketplace features
+- [x] Test scheduling, authorization, existing registration/uploads, CSV downloads and mobile UI
+- [ ] Configure Daily credentials and test genuine two-way video/audio calls (waiting for the owner's Daily connection)
+- [x] Schedule hourly in-app reminders for participants who are not currently viewing interviews

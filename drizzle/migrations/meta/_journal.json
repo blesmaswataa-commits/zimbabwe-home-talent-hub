@@ -64,6 +64,20 @@
       "when": 1796208855115,
       "tag": "0008_preserve_legacy_admin_interview_updates",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796209167287,
+      "tag": "0009_restrict_interview_history_privileges",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796209212347,
+      "tag": "0010_schedule_hourly_interview_reminders",
+      "breakpoints": true
     }
   ]
 }
