@@ -166,6 +166,11 @@ function InterviewItem({
           Outcome: {i.outcome.replaceAll("_", " ")}
         </p>
       )}
+      {participant === "employer" && i.outcome_notes && (
+        <p className="mt-2 whitespace-pre-line break-words text-sm text-muted-foreground">
+          Private notes: {i.outcome_notes}
+        </p>
+      )}
       <div className="mt-5 flex flex-wrap gap-2">
         {canRespond && (
           <>
@@ -225,11 +230,6 @@ function InterviewItem({
           Report abuse
         </Button>
       </div>
-      {i.status === "accepted" && !ended && (
-        <p className="mt-4 text-sm text-muted-foreground">
-          Calling is awaiting secure Daily configuration.
-        </p>
-      )}
       {panel && (
         <form onSubmit={submit} className="mt-5 space-y-4 border-t border-border pt-5">
           {panel === "propose" && <InterviewSchedule duration={i.duration_minutes} />}

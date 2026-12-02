@@ -41,4 +41,4 @@ use the editor.
 - Admin access = admin row in public.user_roles, checked via has_role(); no auto-grant on signup (bootstrap trigger removed once the owner admin existed); why: public signup must never grant privilege.
 - Account pages live under src/routes/_authenticated/ (client-only gate); /auth uses existing email/password accounts, and admin functions separately check has_role(), because employer sign-in must not grant administration privileges.
 - Interview transitions use a service-only row-locked database function and transactional history/notification triggers; why: stale or concurrent participant responses must not overwrite confirmation or bypass permissions.
-- Interview read responses project participant-safe fields and omit room credentials; why: neither public visitors nor admin oversight should receive private call tokens.
+- Interview read responses project participant-safe fields, return private outcome notes only to the owning employer and omit room credentials; why: worker notifications and admin oversight must not expose confidential assessments or private call tokens.

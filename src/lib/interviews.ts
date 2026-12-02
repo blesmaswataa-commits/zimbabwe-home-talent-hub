@@ -93,4 +93,4 @@ export type InterviewView = Pick<
   | "proposed_by"
   | "outcome"
   | "created_at"
-> & { worker_name: string };
+> & { worker_name: string; outcome_notes?: string };

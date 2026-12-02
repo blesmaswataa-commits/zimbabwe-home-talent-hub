@@ -7,9 +7,10 @@
 - [x] Verify marketplace rules, category filtering, routing and the Android-sized public layout
 - [x] Verify a real registration → approval → public profile → interview/report flow with an admin session
 - [x] Extend existing interview records with authenticated employer scheduling and worker private-link responses
-- [ ] Add private Daily audio/video rooms with server-issued short-lived participant tokens
+- Deferred by user: live audio/video calling; this release is scheduling only
 - [x] Add participant notifications, recruitment outcomes and abuse reporting
 - [x] Add the admin Interviews section without changing existing exports or public marketplace features
 - [x] Test scheduling, authorization, existing registration/uploads, CSV downloads and mobile UI
-- [ ] Configure Daily credentials and test genuine two-way video/audio calls (waiting for the owner's Daily connection)
+- [x] Finish cancellation, recruitment outcome and approaching-reminder checks with temporary records
 - [x] Schedule hourly in-app reminders for participants who are not currently viewing interviews
+- [ ] Report the recorded credits used for this interview implementation

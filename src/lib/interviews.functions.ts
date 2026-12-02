@@ -64,7 +64,7 @@ export const getEmployerInterviews = createServerFn({ method: "POST" })
       .order("created_at", { ascending: false });
     check(rows.error);
     // Privileged names lookup is bounded to interviews read under the participant's RLS.
-    const interviews = await interviewViews(client, rows.data ?? []);
+    const interviews = await interviewViews(client, rows.data ?? [], true);
     const notifications = await context.supabase
       .from("interview_notifications")
       .select("id,interview_id,kind,message,created_at")

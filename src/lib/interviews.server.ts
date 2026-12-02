@@ -34,6 +34,7 @@ export async function workerInterview(
 export async function interviewViews(
   client: SupabaseClient<Database>,
   rows: InterviewRow[],
+  includeEmployerNotes = false,
 ): Promise<InterviewView[]> {
   const ids = [...new Set(rows.map((row) => row.worker_id))];
   const names = new Map<string, string>();
@@ -55,5 +56,6 @@ export async function interviewViews(
     proposed_by: row.proposed_by,
     outcome: row.outcome,
     created_at: row.created_at,
+    ...(includeEmployerNotes ? { outcome_notes: row.outcome_notes } : {}),
   }));
 }
