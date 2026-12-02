@@ -26,6 +26,7 @@ export type Database = {
           status: string
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           confirmed_at?: string | null
@@ -66,6 +67,7 @@ export type Database = {
           premium_price: number | null
           support_contact: string
         }
+        ComputedFields: never
         Insert: {
           featured_price?: number | null
           id?: number
@@ -93,6 +95,7 @@ export type Database = {
           status: string
           worker_id: string | null
         }
+        ComputedFields: never
         Insert: {
           contact: string
           created_at?: string
@@ -134,6 +137,7 @@ export type Database = {
           status: string
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           contact: string
           created_at?: string
@@ -170,6 +174,7 @@ export type Database = {
           key: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           key: string
@@ -189,6 +194,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -212,6 +218,7 @@ export type Database = {
           token_hash: string
           worker_id: string
         }
+        ComputedFields: never
         Insert: {
           consent_at?: string
           cv_path?: string | null
@@ -257,6 +264,7 @@ export type Database = {
           status: string
           suburb: string
         }
+        ComputedFields: never
         Insert: {
           arrangement: string
           availability: string

@@ -8,7 +8,9 @@ export const getMarketplace = createServerFn({method:'GET'}).handler(async()=>{
  const client = publicClient(process.env['SUPABASE_URL'], process.env['SUPABASE_PUBLISHABLE_KEY']);
  const [workers,settings] = await Promise.all([client.from('workers').select('*').order('created_at',{ascending:false}),client.from('business_settings').select('*').eq('id',1).single()]);
  check(workers.error);check(settings.error);
- const profiles = await Promise.all((workers.data??[]).map(async w=>toWorker(w,await signedFile(client,w.photo_path))));
+ // Bucket is private with no public read rule; sign photos server-side only for rows RLS already returned as approved.
+ const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+ const profiles = await Promise.all((workers.data??[]).filter(w=>w.status==='approved').map(async w=>toWorker(w,await signedFile(supabaseAdmin,w.photo_path))));
  return {workers:profiles,settings:settings.data};
 });
 export const registerWorker = createServerFn({method:'POST'}).inputValidator((input:FormData)=>{ if(!(input instanceof FormData)) throw new Error('Invalid form.'); return input; }).handler(async({data})=>{

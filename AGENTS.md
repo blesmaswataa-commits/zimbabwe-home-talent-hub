@@ -38,5 +38,5 @@ use the editor.
 - Shared site UI lives in src/components/site/; why: header/footer wrap every route via __root.tsx.
 - Search filters live in URL search params on /workers; why: shareable links.
 - Paid boosts (featured/premium) only activate after admin-confirmed payment; why: owner requirement, no fake confirmations.
-- Admin access = admin row in public.user_roles, checked via has_role(); the first account ever created is auto-granted admin by a trigger; why: owner bootstrap without manual SQL.
+- Admin access = admin row in public.user_roles, checked via has_role(); no auto-grant on signup (bootstrap trigger removed once the owner admin existed); why: public signup must never grant privilege.
 - Admin pages live under src/routes/_authenticated/ (client-only gate); sign-in at /auth, email/password only; why: admin-only accounts, public site stays login-free.
