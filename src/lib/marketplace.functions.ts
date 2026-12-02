@@ -89,3 +89,13 @@ export const adminAction=createServerFn({method:'POST'}).middleware([requireSupa
  if(data.action==='settings') check((await client.from('business_settings').update(data.settings).eq('id',1)).error);
  return {ok:true};
 });
+const exportSchema=z.object({kind:z.enum(['workers','employers','payments','reports'])});
+export const exportAdminCsv=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((data:unknown)=>exportSchema.parse(data)).handler(async({data,context})=>{
+ const client=context.supabase;const role=await client.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(role.error || !role.data) throw new Error('Admin access required.');
+ const names=async()=>{const r=await client.from('workers').select('id,name');check(r.error);return new Map((r.data??[]).map(w=>[w.id,w.name]));};
+ if(data.kind==='workers'){const r=await client.from('workers').select('id,name,phone,category,city,suburb,experience,salary,arrangement,availability,status,listing,boost_expires_at,created_at').order('created_at',{ascending:false});check(r.error);return {rows:(r.data??[]) as Record<string,string|number|boolean|null>[],columns:['id','name','phone','category','city','suburb','experience','salary','arrangement','availability','status','listing','boost_expires_at','created_at']};}
+ const n=await names();
+ if(data.kind==='employers'){const r=await client.from('interview_requests').select('id,employer_name,contact,worker_id,preferred_date,status,created_at').order('created_at',{ascending:false});check(r.error);return {rows:(r.data??[]).map(i=>({...i,worker:n.get(i.worker_id)??''})) as Record<string,string|number|boolean|null>[],columns:['id','employer_name','contact','worker','preferred_date','status','created_at']};}
+ if(data.kind==='payments'){const r=await client.from('boost_payments').select('id,worker_id,plan,amount,reference,status,confirmed_at,created_at').order('created_at',{ascending:false});check(r.error);return {rows:(r.data??[]).map(p=>({...p,worker:n.get(p.worker_id)??''})) as Record<string,string|number|boolean|null>[],columns:['id','worker','plan','amount','reference','status','confirmed_at','created_at']};}
+ const r=await client.from('inbox').select('id,name,contact,worker_id,message,status,created_at').eq('kind','report').order('created_at',{ascending:false});check(r.error);return {rows:(r.data??[]).map(i=>({...i,profile:i.worker_id?n.get(i.worker_id)??'':''})) as Record<string,string|number|boolean|null>[],columns:['id','name','contact','profile','message','status','created_at']};
+});
