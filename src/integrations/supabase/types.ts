@@ -126,6 +126,42 @@ export type Database = {
           },
         ]
       }
+      interview_events: {
+        Row: {
+          actor_type: string
+          created_at: string
+          id: string
+          interview_id: string
+          kind: string
+          note: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_type: string
+          created_at?: string
+          id?: string
+          interview_id: string
+          kind: string
+          note?: string
+        }
+        Update: {
+          actor_type?: string
+          created_at?: string
+          id?: string
+          interview_id?: string
+          kind?: string
+          note?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interview_events_interview_id_fkey"
+            columns: ["interview_id"]
+            isOneToOne: false
+            referencedRelation: "interview_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       interview_notifications: {
         Row: {
           created_at: string
@@ -189,6 +225,7 @@ export type Database = {
           report_resolved_at: string | null
           reported_at: string | null
           reported_by: string | null
+          revision: number
           room_name: string | null
           starts_at: string | null
           status: string
@@ -216,6 +253,7 @@ export type Database = {
           report_resolved_at?: string | null
           reported_at?: string | null
           reported_by?: string | null
+          revision?: number
           room_name?: string | null
           starts_at?: string | null
           status?: string
@@ -242,6 +280,7 @@ export type Database = {
           report_resolved_at?: string | null
           reported_at?: string | null
           reported_by?: string | null
+          revision?: number
           room_name?: string | null
           starts_at?: string | null
           status?: string
@@ -398,6 +437,52 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_legacy_interview_status: {
+        Args: { _admin: string; _id: string; _status: string }
+        Returns: undefined
+      }
+      apply_interview_action: {
+        Args: {
+          _action: string
+          _actor: string
+          _actor_id: string
+          _id: string
+          _payload?: Json
+        }
+        Returns: {
+          accepted_at: string | null
+          cancelled_at: string | null
+          completed_at: string | null
+          contact: string
+          created_at: string
+          duration_minutes: number
+          employer_id: string | null
+          employer_name: string
+          id: string
+          interview_type: string
+          message: string
+          outcome: string | null
+          outcome_notes: string
+          preferred_date: string
+          proposed_by: string | null
+          report_reason: string
+          report_resolved_at: string | null
+          reported_at: string | null
+          reported_by: string | null
+          revision: number
+          room_name: string | null
+          starts_at: string | null
+          status: string
+          updated_at: string
+          worker_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "interview_requests"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       consume_submission: {
         Args: { _key: string; _limit: number }
         Returns: boolean
@@ -413,6 +498,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      interview_due_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
     }
     Enums: {

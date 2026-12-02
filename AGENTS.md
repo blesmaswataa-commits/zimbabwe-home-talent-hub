@@ -34,9 +34,11 @@ use the editor.
 - Public submissions use validated, rate-limited server functions with fixed pending/free defaults; worker management uses hashed capability tokens, because the public site remains login-free.
 - React Query options own marketplace and admin reads; loaders prime them, because data must render reliably on direct navigation.
 - Boost expiry and confirmation are database-authoritative, atomic and admin-only; display derives expired boosts as free, because references alone are not payment proof.
-- Employer enquiries are private interview records, and shortlists are device-local; no employer account is required, because browsing remains public.
+- Marketplace browsing and device-local shortlists remain public; scheduled interviews require employer authentication and workers' hashed private-link capabilities, because each invitation needs an independently verified participant identity.
 - Shared site UI lives in src/components/site/; why: header/footer wrap every route via __root.tsx.
 - Search filters live in URL search params on /workers; why: shareable links.
 - Paid boosts (featured/premium) only activate after admin-confirmed payment; why: owner requirement, no fake confirmations.
 - Admin access = admin row in public.user_roles, checked via has_role(); no auto-grant on signup (bootstrap trigger removed once the owner admin existed); why: public signup must never grant privilege.
-- Admin pages live under src/routes/_authenticated/ (client-only gate); sign-in at /auth, email/password only; why: admin-only accounts, public site stays login-free.
+- Account pages live under src/routes/_authenticated/ (client-only gate); /auth uses existing email/password accounts, and admin functions separately check has_role(), because employer sign-in must not grant administration privileges.
+- Interview transitions use a service-only row-locked database function and transactional history/notification triggers; why: stale or concurrent participant responses must not overwrite confirmation or bypass permissions.
+- Interview read responses project participant-safe fields and omit room credentials; why: neither public visitors nor admin oversight should receive private call tokens.

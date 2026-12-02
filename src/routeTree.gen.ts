@@ -23,6 +23,7 @@ import { Route as RegistrationRouteImport } from './routes/registration'
 import { Route as ShortlistRouteImport } from './routes/shortlist'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedInterviewsRouteImport } from './routes/_authenticated/interviews'
 import { Route as WorkersIndexRouteImport } from './routes/workers.index'
 import { Route as WorkersWorkerIdRouteImport } from './routes/workers.$workerId'
 
@@ -95,6 +96,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedInterviewsRoute = AuthenticatedInterviewsRouteImport.update({
+  id: '/interviews',
+  path: '/interviews',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const WorkersIndexRoute = WorkersIndexRouteImport.update({
   id: '/workers/',
   path: '/workers/',
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/shortlist': typeof ShortlistRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/interviews': typeof AuthenticatedInterviewsRoute
   '/workers/$workerId': typeof WorkersWorkerIdRoute
   '/workers/': typeof WorkersIndexRoute
 }
@@ -137,6 +144,7 @@ export interface FileRoutesByTo {
   '/shortlist': typeof ShortlistRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/interviews': typeof AuthenticatedInterviewsRoute
   '/workers/$workerId': typeof WorkersWorkerIdRoute
   '/workers': typeof WorkersIndexRoute
 }
@@ -156,6 +164,7 @@ export interface FileRoutesById {
   '/shortlist': typeof ShortlistRoute
   '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/interviews': typeof AuthenticatedInterviewsRoute
   '/workers/$workerId': typeof WorkersWorkerIdRoute
   '/workers/': typeof WorkersIndexRoute
 }
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
     | '/shortlist'
     | '/terms'
     | '/admin'
+    | '/interviews'
     | '/workers/$workerId'
     | '/workers/'
   fileRoutesByTo: FileRoutesByTo
@@ -192,6 +202,7 @@ export interface FileRouteTypes {
     | '/shortlist'
     | '/terms'
     | '/admin'
+    | '/interviews'
     | '/workers/$workerId'
     | '/workers'
   id:
@@ -210,6 +221,7 @@ export interface FileRouteTypes {
     | '/shortlist'
     | '/terms'
     | '/_authenticated/admin'
+    | '/_authenticated/interviews'
     | '/workers/$workerId'
     | '/workers/'
   fileRoutesById: FileRoutesById
@@ -332,6 +344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/interviews': {
+      id: '/_authenticated/interviews'
+      path: '/interviews'
+      fullPath: '/interviews'
+      preLoaderRoute: typeof AuthenticatedInterviewsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/workers/': {
       id: '/workers/'
       path: '/workers'
@@ -351,10 +370,12 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedInterviewsRoute: typeof AuthenticatedInterviewsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedInterviewsRoute: AuthenticatedInterviewsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

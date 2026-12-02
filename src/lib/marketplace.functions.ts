@@ -1,103 +1,380 @@
-import { createServerFn } from '@tanstack/react-start';
-import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { activeListing, registrationSchema, messageSchema, interviewSchema, managementSchema, paymentSchema, settingsSchema, toWorker } from './marketplace';
-import { authorizeManagement, check, hash, limit, publicClient, signedFile, validFile } from './marketplace.server';
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import {
+  activeListing,
+  registrationSchema,
+  messageSchema,
+  managementSchema,
+  paymentSchema,
+  settingsSchema,
+  toWorker,
+} from "./marketplace";
+export { requestInterview } from "./interviews.functions";
+import {
+  authorizeManagement,
+  check,
+  hash,
+  limit,
+  publicClient,
+  signedFile,
+  validFile,
+} from "./marketplace.server";
 
-export const getMarketplace = createServerFn({method:'GET'}).handler(async()=>{
- const client = publicClient(process.env['SUPABASE_URL'], process.env['SUPABASE_PUBLISHABLE_KEY']);
- const [workers,settings] = await Promise.all([client.from('workers').select('*').order('created_at',{ascending:false}),client.from('business_settings').select('*').eq('id',1).single()]);
- check(workers.error);check(settings.error);
- // Bucket is private with no public read rule; sign photos server-side only for rows RLS already returned as approved.
- const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
- const profiles = await Promise.all((workers.data??[]).filter(w=>w.status==='approved').map(async w=>toWorker(w,await signedFile(supabaseAdmin,w.photo_path))));
- return {workers:profiles,settings:settings.data};
+export const getMarketplace = createServerFn({ method: "GET" }).handler(async () => {
+  const client = publicClient(process.env["SUPABASE_URL"], process.env["SUPABASE_PUBLISHABLE_KEY"]);
+  const [workers, settings] = await Promise.all([
+    client.from("workers").select("*").order("created_at", { ascending: false }),
+    client.from("business_settings").select("*").eq("id", 1).single(),
+  ]);
+  check(workers.error);
+  check(settings.error);
+  // Bucket is private with no public read rule; sign photos server-side only for rows RLS already returned as approved.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const profiles = await Promise.all(
+    (workers.data ?? [])
+      .filter((w) => w.status === "approved")
+      .map(async (w) => toWorker(w, await signedFile(supabaseAdmin, w.photo_path))),
+  );
+  return { workers: profiles, settings: settings.data };
 });
-export const registerWorker = createServerFn({method:'POST'}).inputValidator((input:FormData)=>{ if(!(input instanceof FormData)) throw new Error('Invalid form.'); return input; }).handler(async({data})=>{
- const fields = registrationSchema.parse(Object.fromEntries(data.entries()));
- const photo = await validFile(data.get('photo'),true), cv = await validFile(data.get('cv'),false);
- if(!photo) throw new Error('Photo is required.');
- // Explicitly public, bounded submission endpoint. Privileged writes never accept status, boost or ownership from the caller.
- const {supabaseAdmin:client} = await import('@/integrations/supabase/client.server');
- await limit(client,'registration',5);
- const id=crypto.randomUUID(), token=crypto.randomUUID(), paths:string[]=[];
- try {
-  const photoPath=`${id}/photo.${photo.extension}`;
-  check((await client.storage.from('worker-files').upload(photoPath,photo.bytes,{contentType:photo.mime})).error); paths.push(photoPath);
-  let cvPath:string|null=null;
-  if(cv){cvPath=`${id}/cv.pdf`;check((await client.storage.from('worker-files').upload(cvPath,cv.bytes,{contentType:cv.mime})).error);paths.push(cvPath);}
-  const {consent,website,reference_notes,...profile}=fields;
-  check((await client.from('workers').insert({...profile,id,photo_path:photoPath,status:'pending',listing:'free'})).error);
-  const privateResult=await client.from('worker_private').insert({worker_id:id,token_hash:await hash(token),reference_notes,cv_path:cvPath});
-  if(privateResult.error){await client.from('workers').delete().eq('id',id);check(privateResult.error);}
-  return {id,token};
- } catch(e){if(paths.length) await client.storage.from('worker-files').remove(paths);throw e;}
-});
-export const submitMessage = createServerFn({method:'POST'}).inputValidator((data:unknown)=>messageSchema.parse(data)).handler(async({data})=>{
- const {supabaseAdmin:client}=await import('@/integrations/supabase/client.server');await limit(client,'inbox',10);
- const {website,...message}=data;
- if(message.worker_id){const {data:w}=await client.from('workers').select('id').eq('id',message.worker_id).eq('status','approved').maybeSingle();if(!w) throw new Error('This listing is not available.');}
- check((await client.from('inbox').insert(message)).error);return {ok:true};
-});
-export const requestInterview=createServerFn({method:'POST'}).inputValidator((data:unknown)=>interviewSchema.parse(data)).handler(async({data})=>{
- const {supabaseAdmin:client}=await import('@/integrations/supabase/client.server');await limit(client,'interview',10);
- const {data:w}=await client.from('workers').select('id').eq('id',data.worker_id).eq('status','approved').maybeSingle();if(!w) throw new Error('This listing is not available.');
- const {website,...request}=data;check((await client.from('interview_requests').insert(request)).error);return {ok:true};
-});
-export const manageRegistration=createServerFn({method:'POST'}).inputValidator((data:unknown)=>managementSchema.parse(data)).handler(async({data})=>{
- const {supabaseAdmin:client}=await import('@/integrations/supabase/client.server');await limit(client,'management',60);
- const privateData=await authorizeManagement(client,data.id,data.token);
- const worker=await client.from('workers').select('*').eq('id',data.id).single();check(worker.error);if(!worker.data) throw new Error('Profile not found.');
- const payments=await client.from('boost_payments').select('id,plan,amount,reference,status,created_at').eq('worker_id',data.id).order('created_at',{ascending:false});check(payments.error);
- return {worker:toWorker(worker.data,await signedFile(client,worker.data.photo_path)),status:worker.data.status,review_note:privateData.review_note,payments:payments.data??[]};
-});
-export const withdrawRegistration=createServerFn({method:'POST'}).inputValidator((data:unknown)=>managementSchema.parse(data)).handler(async({data})=>{
- const {supabaseAdmin:client}=await import('@/integrations/supabase/client.server');await limit(client,'management',60);await authorizeManagement(client,data.id,data.token);
- check((await client.from('workers').update({status:'removed'}).eq('id',data.id)).error);return {ok:true};
-});
-export const submitPayment=createServerFn({method:'POST'}).inputValidator((data:unknown)=>paymentSchema.parse(data)).handler(async({data})=>{
- const {supabaseAdmin:client}=await import('@/integrations/supabase/client.server');await limit(client,'payment',10);await authorizeManagement(client,data.id,data.token);
- const {data:w}=await client.from('workers').select('*').eq('id',data.id).single();if(!w || w.status!=='approved') throw new Error('Your profile must be approved first.');
- if(activeListing(w)!=='free') throw new Error('Wait until your current boost expires.');
- const {data:s}=await client.from('business_settings').select('*').eq('id',1).single();
- const amount=data.plan==='featured'?s?.featured_price:s?.premium_price;
- if(!amount || !s?.payment_instructions.trim()) throw new Error('Paid boosts are not open yet.');
- check((await client.from('boost_payments').insert({worker_id:data.id,plan:data.plan,amount,reference:data.reference})).error);return {ok:true};
-});
-export const getAdminData=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
- const client=context.supabase;
- const role=await client.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(role.error || !role.data) throw new Error('Admin access required.');
- const [workers,privateRows,payments,interviews,inbox,settings]=await Promise.all([client.from('workers').select('*').order('created_at',{ascending:false}),client.from('worker_private').select('worker_id,cv_path,reference_notes,review_note'),client.from('boost_payments').select('*').order('created_at',{ascending:false}),client.from('interview_requests').select('*').order('created_at',{ascending:false}),client.from('inbox').select('*').order('created_at',{ascending:false}),client.from('business_settings').select('*').eq('id',1).single()]);
- [workers,privateRows,payments,interviews,inbox,settings].forEach(r=>check(r.error));
- const profiles=await Promise.all((workers.data??[]).map(async w=>{const p=privateRows.data?.find(p=>p.worker_id===w.id);return {...toWorker(w,await signedFile(client,w.photo_path)),status:w.status,created_at:w.created_at,boost_expires_at:w.boost_expires_at,reference_notes:p?.reference_notes??'',review_note:p?.review_note??'',cvUrl:await signedFile(client,p?.cv_path??null)};}));
- return {workers:profiles,payments:payments.data??[],interviews:interviews.data??[],inbox:inbox.data??[],settings:settings.data};
-});
-const actionSchema=z.discriminatedUnion('action',[
- z.object({action:z.literal('moderate'),id:z.string().uuid(),status:z.enum(['approved','rejected','removed']),note:z.string().max(1500)}),
- z.object({action:z.literal('payment'),id:z.string().uuid(),confirm:z.boolean()}),
- z.object({action:z.literal('end_boost'),id:z.string().uuid()}),
- z.object({action:z.literal('interview'),id:z.string().uuid(),status:z.enum(['new','contacted','closed'])}),
- z.object({action:z.literal('inbox'),id:z.string().uuid(),status:z.enum(['new','resolved'])}),
- z.object({action:z.literal('settings'),settings:settingsSchema}),
+export const registerWorker = createServerFn({ method: "POST" })
+  .inputValidator((input: FormData) => {
+    if (!(input instanceof FormData)) throw new Error("Invalid form.");
+    return input;
+  })
+  .handler(async ({ data }) => {
+    const fields = registrationSchema.parse(Object.fromEntries(data.entries()));
+    const photo = await validFile(data.get("photo"), true),
+      cv = await validFile(data.get("cv"), false);
+    if (!photo) throw new Error("Photo is required.");
+    // Explicitly public, bounded submission endpoint. Privileged writes never accept status, boost or ownership from the caller.
+    const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
+    await limit(client, "registration", 5);
+    const id = crypto.randomUUID(),
+      token = crypto.randomUUID(),
+      paths: string[] = [];
+    try {
+      const photoPath = `${id}/photo.${photo.extension}`;
+      check(
+        (
+          await client.storage
+            .from("worker-files")
+            .upload(photoPath, photo.bytes, { contentType: photo.mime })
+        ).error,
+      );
+      paths.push(photoPath);
+      let cvPath: string | null = null;
+      if (cv) {
+        cvPath = `${id}/cv.pdf`;
+        check(
+          (
+            await client.storage
+              .from("worker-files")
+              .upload(cvPath, cv.bytes, { contentType: cv.mime })
+          ).error,
+        );
+        paths.push(cvPath);
+      }
+      const { consent, website, reference_notes, ...profile } = fields;
+      check(
+        (
+          await client
+            .from("workers")
+            .insert({ ...profile, id, photo_path: photoPath, status: "pending", listing: "free" })
+        ).error,
+      );
+      const privateResult = await client
+        .from("worker_private")
+        .insert({ worker_id: id, token_hash: await hash(token), reference_notes, cv_path: cvPath });
+      if (privateResult.error) {
+        await client.from("workers").delete().eq("id", id);
+        check(privateResult.error);
+      }
+      return { id, token };
+    } catch (e) {
+      if (paths.length) await client.storage.from("worker-files").remove(paths);
+      throw e;
+    }
+  });
+export const submitMessage = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => messageSchema.parse(data))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
+    await limit(client, "inbox", 10);
+    const { website, ...message } = data;
+    if (message.worker_id) {
+      const { data: w } = await client
+        .from("workers")
+        .select("id")
+        .eq("id", message.worker_id)
+        .eq("status", "approved")
+        .maybeSingle();
+      if (!w) throw new Error("This listing is not available.");
+    }
+    check((await client.from("inbox").insert(message)).error);
+    return { ok: true };
+  });
+export const manageRegistration = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => managementSchema.parse(data))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
+    await limit(client, "management", 60);
+    const privateData = await authorizeManagement(client, data.id, data.token);
+    const worker = await client.from("workers").select("*").eq("id", data.id).single();
+    check(worker.error);
+    if (!worker.data) throw new Error("Profile not found.");
+    const payments = await client
+      .from("boost_payments")
+      .select("id,plan,amount,reference,status,created_at")
+      .eq("worker_id", data.id)
+      .order("created_at", { ascending: false });
+    check(payments.error);
+    return {
+      worker: toWorker(worker.data, await signedFile(client, worker.data.photo_path)),
+      status: worker.data.status,
+      review_note: privateData.review_note,
+      payments: payments.data ?? [],
+    };
+  });
+export const withdrawRegistration = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => managementSchema.parse(data))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
+    await limit(client, "management", 60);
+    await authorizeManagement(client, data.id, data.token);
+    check((await client.from("workers").update({ status: "removed" }).eq("id", data.id)).error);
+    return { ok: true };
+  });
+export const submitPayment = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => paymentSchema.parse(data))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
+    await limit(client, "payment", 10);
+    await authorizeManagement(client, data.id, data.token);
+    const { data: w } = await client.from("workers").select("*").eq("id", data.id).single();
+    if (!w || w.status !== "approved") throw new Error("Your profile must be approved first.");
+    if (activeListing(w) !== "free") throw new Error("Wait until your current boost expires.");
+    const { data: s } = await client.from("business_settings").select("*").eq("id", 1).single();
+    const amount = data.plan === "featured" ? s?.featured_price : s?.premium_price;
+    if (!amount || !s?.payment_instructions.trim())
+      throw new Error("Paid boosts are not open yet.");
+    check(
+      (
+        await client
+          .from("boost_payments")
+          .insert({ worker_id: data.id, plan: data.plan, amount, reference: data.reference })
+      ).error,
+    );
+    return { ok: true };
+  });
+export const getAdminData = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const client = context.supabase;
+    const role = await client.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (role.error || !role.data) throw new Error("Admin access required.");
+    const [workers, privateRows, payments, interviews, inbox, settings, interviewEvents] =
+      await Promise.all([
+        client.from("workers").select("*").order("created_at", { ascending: false }),
+        client.from("worker_private").select("worker_id,cv_path,reference_notes,review_note"),
+        client.from("boost_payments").select("*").order("created_at", { ascending: false }),
+        client
+          .from("interview_requests")
+          .select(
+            "id,worker_id,employer_id,employer_name,contact,preferred_date,message,status,created_at,interview_type,starts_at,duration_minutes,outcome,reported_at,report_reason,report_resolved_at",
+          )
+          .order("created_at", { ascending: false }),
+        client.from("inbox").select("*").order("created_at", { ascending: false }),
+        client.from("business_settings").select("*").eq("id", 1).single(),
+        client.from("interview_events").select("*").order("created_at", { ascending: false }),
+      ]);
+    [workers, privateRows, payments, interviews, inbox, settings, interviewEvents].forEach((r) =>
+      check(r.error),
+    );
+    const profiles = await Promise.all(
+      (workers.data ?? []).map(async (w) => {
+        const p = privateRows.data?.find((p) => p.worker_id === w.id);
+        return {
+          ...toWorker(w, await signedFile(client, w.photo_path)),
+          status: w.status,
+          created_at: w.created_at,
+          boost_expires_at: w.boost_expires_at,
+          reference_notes: p?.reference_notes ?? "",
+          review_note: p?.review_note ?? "",
+          cvUrl: await signedFile(client, p?.cv_path ?? null),
+        };
+      }),
+    );
+    return {
+      workers: profiles,
+      payments: payments.data ?? [],
+      interviews: interviews.data ?? [],
+      inbox: inbox.data ?? [],
+      settings: settings.data,
+      interviewEvents: interviewEvents.data ?? [],
+    };
+  });
+const actionSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("moderate"),
+    id: z.string().uuid(),
+    status: z.enum(["approved", "rejected", "removed"]),
+    note: z.string().max(1500),
+  }),
+  z.object({ action: z.literal("payment"), id: z.string().uuid(), confirm: z.boolean() }),
+  z.object({ action: z.literal("end_boost"), id: z.string().uuid() }),
+  z.object({
+    action: z.literal("interview"),
+    id: z.string().uuid(),
+    status: z.enum(["new", "contacted", "closed"]),
+  }),
+  z.object({
+    action: z.literal("inbox"),
+    id: z.string().uuid(),
+    status: z.enum(["new", "resolved"]),
+  }),
+  z.object({ action: z.literal("settings"), settings: settingsSchema }),
 ]);
 export type AdminAction = z.infer<typeof actionSchema>;
-export const adminAction=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((data:unknown)=>actionSchema.parse(data)).handler(async({data,context})=>{
- const client=context.supabase;const role=await client.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(role.error || !role.data) throw new Error('Admin access required.');
- if(data.action==='moderate'){check((await client.from('worker_private').update({review_note:data.note}).eq('worker_id',data.id)).error);check((await client.from('workers').update({status:data.status}).eq('id',data.id)).error);}
- if(data.action==='payment') check((await client.rpc('decide_payment',{_id:data.id,_confirm:data.confirm})).error);
- if(data.action==='end_boost') check((await client.rpc('end_boost',{_worker:data.id})).error);
- if(data.action==='interview') check((await client.from('interview_requests').update({status:data.status}).eq('id',data.id)).error);
- if(data.action==='inbox') check((await client.from('inbox').update({status:data.status}).eq('id',data.id)).error);
- if(data.action==='settings') check((await client.from('business_settings').update(data.settings).eq('id',1)).error);
- return {ok:true};
-});
-const exportSchema=z.object({kind:z.enum(['workers','employers','payments','reports'])});
-export const exportAdminCsv=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((data:unknown)=>exportSchema.parse(data)).handler(async({data,context})=>{
- const client=context.supabase;const role=await client.rpc('has_role',{_user_id:context.userId,_role:'admin'});if(role.error || !role.data) throw new Error('Admin access required.');
- const names=async()=>{const r=await client.from('workers').select('id,name');check(r.error);return new Map((r.data??[]).map(w=>[w.id,w.name]));};
- if(data.kind==='workers'){const r=await client.from('workers').select('id,name,phone,category,city,suburb,experience,salary,arrangement,availability,status,listing,boost_expires_at,created_at').order('created_at',{ascending:false});check(r.error);return {rows:(r.data??[]) as Record<string,string|number|boolean|null>[],columns:['id','name','phone','category','city','suburb','experience','salary','arrangement','availability','status','listing','boost_expires_at','created_at']};}
- const n=await names();
- if(data.kind==='employers'){const r=await client.from('interview_requests').select('id,employer_name,contact,worker_id,preferred_date,status,created_at').order('created_at',{ascending:false});check(r.error);return {rows:(r.data??[]).map(i=>({...i,worker:n.get(i.worker_id)??''})) as Record<string,string|number|boolean|null>[],columns:['id','employer_name','contact','worker','preferred_date','status','created_at']};}
- if(data.kind==='payments'){const r=await client.from('boost_payments').select('id,worker_id,plan,amount,reference,status,confirmed_at,created_at').order('created_at',{ascending:false});check(r.error);return {rows:(r.data??[]).map(p=>({...p,worker:n.get(p.worker_id)??''})) as Record<string,string|number|boolean|null>[],columns:['id','worker','plan','amount','reference','status','confirmed_at','created_at']};}
- const r=await client.from('inbox').select('id,name,contact,worker_id,message,status,created_at').eq('kind','report').order('created_at',{ascending:false});check(r.error);return {rows:(r.data??[]).map(i=>({...i,profile:i.worker_id?n.get(i.worker_id)??'':''})) as Record<string,string|number|boolean|null>[],columns:['id','name','contact','profile','message','status','created_at']};
-});
+export const adminAction = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => actionSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const client = context.supabase;
+    const role = await client.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (role.error || !role.data) throw new Error("Admin access required.");
+    if (data.action === "moderate") {
+      check(
+        (
+          await client
+            .from("worker_private")
+            .update({ review_note: data.note })
+            .eq("worker_id", data.id)
+        ).error,
+      );
+      check((await client.from("workers").update({ status: data.status }).eq("id", data.id)).error);
+    }
+    if (data.action === "payment")
+      check((await client.rpc("decide_payment", { _id: data.id, _confirm: data.confirm })).error);
+    if (data.action === "end_boost")
+      check((await client.rpc("end_boost", { _worker: data.id })).error);
+    if (data.action === "interview") {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      check(
+        (
+          await supabaseAdmin.rpc("admin_legacy_interview_status", {
+            _id: data.id,
+            _admin: context.userId,
+            _status: data.status,
+          })
+        ).error,
+      );
+    }
+    if (data.action === "inbox")
+      check((await client.from("inbox").update({ status: data.status }).eq("id", data.id)).error);
+    if (data.action === "settings")
+      check((await client.from("business_settings").update(data.settings).eq("id", 1)).error);
+    return { ok: true };
+  });
+const exportSchema = z.object({ kind: z.enum(["workers", "employers", "payments", "reports"]) });
+export const exportAdminCsv = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => exportSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const client = context.supabase;
+    const role = await client.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (role.error || !role.data) throw new Error("Admin access required.");
+    const names = async () => {
+      const r = await client.from("workers").select("id,name");
+      check(r.error);
+      return new Map((r.data ?? []).map((w) => [w.id, w.name]));
+    };
+    if (data.kind === "workers") {
+      const r = await client
+        .from("workers")
+        .select(
+          "id,name,phone,category,city,suburb,experience,salary,arrangement,availability,status,listing,boost_expires_at,created_at",
+        )
+        .order("created_at", { ascending: false });
+      check(r.error);
+      return {
+        rows: (r.data ?? []) as Record<string, string | number | boolean | null>[],
+        columns: [
+          "id",
+          "name",
+          "phone",
+          "category",
+          "city",
+          "suburb",
+          "experience",
+          "salary",
+          "arrangement",
+          "availability",
+          "status",
+          "listing",
+          "boost_expires_at",
+          "created_at",
+        ],
+      };
+    }
+    const n = await names();
+    if (data.kind === "employers") {
+      const r = await client
+        .from("interview_requests")
+        .select("id,employer_name,contact,worker_id,preferred_date,status,created_at")
+        .order("created_at", { ascending: false });
+      check(r.error);
+      return {
+        rows: (r.data ?? []).map((i) => ({ ...i, worker: n.get(i.worker_id) ?? "" })) as Record<
+          string,
+          string | number | boolean | null
+        >[],
+        columns: [
+          "id",
+          "employer_name",
+          "contact",
+          "worker",
+          "preferred_date",
+          "status",
+          "created_at",
+        ],
+      };
+    }
+    if (data.kind === "payments") {
+      const r = await client
+        .from("boost_payments")
+        .select("id,worker_id,plan,amount,reference,status,confirmed_at,created_at")
+        .order("created_at", { ascending: false });
+      check(r.error);
+      return {
+        rows: (r.data ?? []).map((p) => ({ ...p, worker: n.get(p.worker_id) ?? "" })) as Record<
+          string,
+          string | number | boolean | null
+        >[],
+        columns: [
+          "id",
+          "worker",
+          "plan",
+          "amount",
+          "reference",
+          "status",
+          "confirmed_at",
+          "created_at",
+        ],
+      };
+    }
+    const r = await client
+      .from("inbox")
+      .select("id,name,contact,worker_id,message,status,created_at")
+      .eq("kind", "report")
+      .order("created_at", { ascending: false });
+    check(r.error);
+    return {
+      rows: (r.data ?? []).map((i) => ({
+        ...i,
+        profile: i.worker_id ? (n.get(i.worker_id) ?? "") : "",
+      })) as Record<string, string | number | boolean | null>[],
+      columns: ["id", "name", "contact", "profile", "message", "status", "created_at"],
+    };
+  });

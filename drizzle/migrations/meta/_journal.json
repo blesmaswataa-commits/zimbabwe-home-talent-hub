@@ -50,6 +50,20 @@
       "when": 1796182774984,
       "tag": "0006_upgrade_interview_system",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796208635244,
+      "tag": "0007_secure_interview_transitions_and_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796208855115,
+      "tag": "0008_preserve_legacy_admin_interview_updates",
+      "breakpoints": true
     }
   ]
 }

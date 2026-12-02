@@ -1,36 +1,654 @@
-import { createFileRoute,useNavigate } from '@tanstack/react-router';
-import { useSuspenseQuery,useQueryClient } from '@tanstack/react-query';
-import { useServerFn } from '@tanstack/react-start';
-import { useState,type FormEvent } from 'react';
-import { BadgeCheck,CreditCard,Flag,LogOut,Save,Search,Settings,ShieldCheck,Star,Users,Mail,CalendarCheck } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Field,inputClass,FormError,errorMessage } from '@/components/site/forms';
-import { meta } from '@/components/site/page';
-import { adminQuery } from '@/lib/marketplace.queries';
-import { adminAction, exportAdminCsv, type AdminAction } from '@/lib/marketplace.functions';
-import { categoryLabel,ARRANGEMENT_LABEL,AVAILABILITY_LABEL } from '@/lib/workers';
-import { supabase } from '@/integrations/supabase/client';
-import { downloadCsv } from '@/lib/csv';
-import { Download } from 'lucide-react';
-export const Route=createFileRoute('/_authenticated/admin')({head:()=>({meta:[...meta('Admin dashboard — HomeStaff Zimbabwe','Manage worker approvals, EcoCash payments, employers and safety reports.').meta,{name:'robots',content:'noindex'}]}),beforeLoad:async({context})=>{const {data,error}=await supabase.rpc('has_role',{_user_id:context.user.id,_role:'admin'});return {isAdmin:!error && !!data};},loader:({context})=>context.isAdmin?context.queryClient.ensureQueryData(adminQuery):null,component:Admin});
-const tabs=[{id:'workers',label:'Workers',icon:Users},{id:'payments',label:'Payments',icon:CreditCard},{id:'boosts',label:'Boosts',icon:Star},{id:'employers',label:'Employers',icon:CalendarCheck},{id:'reports',label:'Reports',icon:Flag},{id:'inbox',label:'Inbox',icon:Mail},{id:'settings',label:'Settings',icon:Settings}] as const;
-type Tab=typeof tabs[number]['id'];
-function Admin(){const {isAdmin,user}=Route.useRouteContext();const navigate=useNavigate();const qc=useQueryClient();async function out(){await qc.cancelQueries();qc.clear();await supabase.auth.signOut();await navigate({to:'/auth',replace:true});}return <div className="mx-auto max-w-6xl px-4 py-8"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="flex items-center gap-2 text-sm font-semibold text-primary"><ShieldCheck className="size-4"/>Admin area</p><h1 className="mt-1 text-3xl font-extrabold text-navy">Dashboard</h1><p className="mt-2 break-all text-sm text-muted-foreground">{user.email}</p></div><Button variant="outline" onClick={out}><LogOut/>Sign out</Button></div>{isAdmin?<Operations/>:<div className="py-12"><h2 className="text-xl font-bold text-navy">No admin access</h2><p className="mt-3 text-muted-foreground">This account is signed in but cannot manage HomeStaff Zimbabwe.</p></div>}</div>;}
-function Operations(){
- const {data}=useSuspenseQuery(adminQuery);const qc=useQueryClient();const act=useServerFn(adminAction);const exp=useServerFn(exportAdminCsv);async function csv(kind:'workers'|'employers'|'payments'|'reports',name:string){setError(null);try{const r=await exp({data:{kind}});downloadCsv(name,r.rows,r.columns);}catch(e){setError(errorMessage(e));}}const [tab,setTab]=useState<Tab>('workers'),[status,setStatus]=useState('pending'),[search,setSearch]=useState(''),[selected,setSelected]=useState<string|null>(null),[note,setNote]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null),[notice,setNotice]=useState('');
- async function run(action:AdminAction){setBusy(true);setError(null);setNotice('');try{await act({data:action});await qc.invalidateQueries({queryKey:['admin-data']});await qc.invalidateQueries({queryKey:['marketplace']});setNotice('Saved.');}catch(e){setError(errorMessage(e));}finally{setBusy(false);}}
- const w=data.workers.find(w=>w.id===selected);const workerName=(id:string)=>data.workers.find(w=>w.id===id)?.name??'Removed worker';const revenue=data.payments.filter(p=>p.status==='confirmed').reduce((sum,p)=>sum+p.amount,0);const boosts=data.workers.filter(w=>w.listing!=='free' && w.status==='approved');
- const filtered=data.workers.filter(w=>(status==='all'||w.status===status) && `${w.name} ${w.city} ${w.phone}`.toLowerCase().includes(search.toLowerCase()));
- const employers=[...new Map(data.interviews.map(i=>[i.contact,i])).values()];
- function choose(id:string){setSelected(id);setNote(data.workers.find(w=>w.id===id)?.review_note??'');}
- async function saveSettings(e:FormEvent<HTMLFormElement>){e.preventDefault();const fd=new FormData(e.currentTarget);await run({action:'settings',settings:{support_contact:String(fd.get('support_contact')??''),payment_instructions:String(fd.get('payment_instructions')??''),featured_price:fd.get('featured_price')?Number(fd.get('featured_price')):null,premium_price:fd.get('premium_price')?Number(fd.get('premium_price')):null}});}
- return <><div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-5">{[{label:'Total workers',value:data.workers.length},{label:'Pending approval',value:data.workers.filter(w=>w.status==='pending').length},{label:'Active listings',value:data.workers.filter(w=>w.status==='approved').length},{label:'Active boosts',value:boosts.length},{label:'Confirmed revenue',value:`$${revenue.toFixed(2)}`}].map(s=><div key={s.label} className="rounded-lg border border-border p-4"><p className="text-xs text-muted-foreground">{s.label}</p><p className="mt-2 text-2xl font-bold text-navy">{s.value}</p></div>)}</div><div role="tablist" aria-label="Admin sections" className="mt-8 flex flex-wrap gap-1 border-b border-border pb-3">{tabs.map(t=><Button key={t.id} role="tab" aria-selected={tab===t.id} variant={tab===t.id?'default':'ghost'} onClick={()=>{setTab(t.id);setSelected(null);setNotice('');setError(null);}}><t.icon/>{t.label}{t.id==='reports'&&data.inbox.some(i=>i.kind==='report'&&i.status==='new')&&<span className="font-bold">•</span>}</Button>)}</div><div className="mt-4 flex flex-wrap gap-2"><span className="w-full text-sm font-semibold text-navy">Export CSV</span><Button size="sm" variant="outline" onClick={()=>void csv('workers','worker-registrations')}><Download/>Worker registrations</Button><Button size="sm" variant="outline" onClick={()=>void csv('employers','employers')}><Download/>Employers</Button><Button size="sm" variant="outline" onClick={()=>void csv('payments','boost-payments')}><Download/>Boost payments</Button><Button size="sm" variant="outline" onClick={()=>void csv('reports','moderation-reports')}><Download/>Moderation reports</Button></div><div className="mt-4"><FormError error={error}/>{notice&&<p role="status" className="mb-4 text-sm font-semibold text-primary">{notice}</p>}</div><section role="tabpanel" className="py-4">
- {tab==='workers'&&<><div className="flex flex-col gap-3 sm:flex-row"><label className="relative flex-1"><span className="sr-only">Search registrations</span><Search className="absolute left-3 top-3.5 size-4 text-muted-foreground"/><input placeholder="Search name, city or phone" value={search} onChange={e=>setSearch(e.target.value)} className={`${inputClass} pl-10`}/></label><select aria-label="Registration status" value={status} onChange={e=>setStatus(e.target.value)} className={`${inputClass} sm:w-48`}>{['pending','approved','rejected','removed','all'].map(s=><option key={s} value={s}>{s==='all'?'All registrations':s[0]?.toUpperCase()+s.slice(1)}</option>)}</select></div><div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"><div className="divide-y divide-border">{filtered.length===0&&<Empty text="No registrations in this view."/>}{filtered.map(worker=><div key={worker.id} className="flex items-center gap-3 py-4">{worker.photoUrl&&<img src={worker.photoUrl} alt={worker.name} className="size-14 rounded-lg object-cover"/>}<div className="min-w-0 flex-1"><p className="break-words font-bold text-navy">{worker.name}</p><p className="text-sm text-muted-foreground">{categoryLabel(worker.category)} · {worker.city}</p><p className="text-xs capitalize text-primary">{worker.status}</p></div><Button variant={selected===worker.id?'default':'outline'} size="sm" onClick={()=>choose(worker.id)}>Review</Button></div>)}</div>{w&&<div className="space-y-5 lg:border-l lg:border-border lg:pl-6">{w.photoUrl&&<img src={w.photoUrl} alt={w.name} className="aspect-square w-full max-w-xs rounded-lg object-cover"/>}<div><h2 className="text-xl font-bold text-navy">{w.name}</h2><p className="mt-2 text-sm text-muted-foreground">{w.phone} · {w.suburb}, {w.city}</p><p className="mt-2 text-sm text-muted-foreground">{categoryLabel(w.category)} · {w.experience} years · ${w.salary}/month</p><p className="mt-2 text-sm text-muted-foreground">{ARRANGEMENT_LABEL[w.arrangement]} · {AVAILABILITY_LABEL[w.availability]}</p><p className="mt-3 whitespace-pre-line text-muted-foreground">{w.intro}</p></div>{w.cvUrl&&<Button asChild variant="outline"><a href={w.cvUrl} target="_blank" rel="noopener noreferrer">View private CV</a></Button>}{w.reference_notes&&<div><h3 className="font-bold text-navy">Private references</h3><p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">{w.reference_notes}</p></div>}<Field label="Review note (visible to the worker)"><textarea value={note} onChange={e=>setNote(e.target.value)} maxLength={1500} rows={3} className={inputClass}/></Field><div className="flex flex-wrap gap-2"><Button disabled={busy||w.status==='approved'} onClick={()=>run({action:'moderate',id:w.id,status:'approved',note})}><BadgeCheck/>Approve</Button><Button variant="outline" disabled={busy} onClick={()=>run({action:'moderate',id:w.id,status:'rejected',note})}>Reject</Button><Button variant="destructive" disabled={busy} onClick={()=>{if(window.confirm(`Remove ${w.name} from public listings?`))void run({action:'moderate',id:w.id,status:'removed',note});}}>Remove listing</Button></div></div>}</div></>}
- {tab==='payments'&&<><h2 className="text-xl font-bold text-navy">Manual EcoCash payments</h2><p className="mt-2 text-sm text-muted-foreground">Verify the money in your EcoCash account before confirming. A transaction reference alone is not proof of receipt.</p>{data.payments.length===0?<Empty text="No payment references submitted."/>:data.payments.map(p=><div key={p.id} className="flex flex-col justify-between gap-4 border-b border-border py-5 sm:flex-row"><div><h3 className="font-bold text-navy">{workerName(p.worker_id)}</h3><p className="mt-1 text-sm text-muted-foreground">{p.plan} · USD {p.amount} · {new Date(p.created_at).toLocaleDateString('en-GB')}</p><p className="mt-2 break-all text-sm">Reference: {p.reference}</p><p className="mt-1 text-xs font-semibold capitalize text-primary">{p.status}</p></div>{p.status==='pending'&&<div className="flex flex-wrap items-center gap-2"><Button disabled={busy} onClick={()=>{if(window.confirm(`Have you verified receipt of USD ${p.amount} for reference ${p.reference} in your EcoCash account? Only confirm if the funds have arrived.`))void run({action:'payment',id:p.id,confirm:true});}}>Confirm receipt</Button><Button variant="outline" disabled={busy} onClick={()=>run({action:'payment',id:p.id,confirm:false})}>Reject</Button></div>}</div>)}</>}
- {tab==='boosts'&&<><h2 className="text-xl font-bold text-navy">Active featured & premium listings</h2>{boosts.length===0?<Empty text="No active paid boosts."/>:boosts.map(w=><div key={w.id} className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-5"><div><p className="font-bold text-navy">{w.name}</p><p className="mt-1 text-sm text-muted-foreground">{w.listing} · Ends {w.boost_expires_at?new Date(w.boost_expires_at).toLocaleString('en-GB'):''}</p></div><Button variant="outline" disabled={busy} onClick={()=>{if(window.confirm('End this boost now? This does not issue a refund.'))void run({action:'end_boost',id:w.id});}}>End boost</Button></div>)}</>}
- {tab==='employers'&&<><h2 className="text-xl font-bold text-navy">Employers & interview requests</h2><p className="mt-2 text-sm text-muted-foreground">{employers.length} employer contacts · {data.interviews.length} requests</p>{data.interviews.length===0?<Empty text="No interview requests yet."/>:data.interviews.map(i=><div key={i.id} className="flex flex-col justify-between gap-4 border-b border-border py-5 sm:flex-row"><div><h3 className="font-bold text-navy">{i.employer_name}</h3><p className="mt-1 break-all text-sm">{i.contact}</p><p className="mt-2 text-sm text-muted-foreground">Worker: {workerName(i.worker_id)} · Preferred: {i.preferred_date}</p><p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">{i.message}</p></div><select aria-label={`Request status for ${i.employer_name}`} disabled={busy} value={i.status} onChange={e=>run({action:'interview',id:i.id,status:e.target.value as 'new'|'contacted'|'closed'})} className={`${inputClass} sm:w-40 sm:self-start`}>{['new','contacted','closed'].map(s=><option key={s} value={s}>{s}</option>)}</select></div>)}</>}
- {(tab==='reports'||tab==='inbox')&&<><h2 className="text-xl font-bold text-navy">{tab==='reports'?'Safety reports':'Support messages'}</h2>{data.inbox.filter(i=>i.kind===(tab==='reports'?'report':'support')).length===0&&<Empty text="No messages in this view."/>}{data.inbox.filter(i=>i.kind===(tab==='reports'?'report':'support')).map(i=><div key={i.id} className="border-b border-border py-5"><div className="flex flex-wrap items-start justify-between gap-4"><div><h3 className="font-bold text-navy">{i.name}</h3><p className="mt-1 break-all text-sm">{i.contact}</p>{i.worker_id&&<p className="mt-2 text-sm font-semibold">Profile: {workerName(i.worker_id)}</p>}<p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">{i.message}</p><p className="mt-2 text-xs capitalize text-primary">{i.status}</p></div><div className="flex flex-wrap gap-2">{i.status==='new'&&<Button variant="outline" disabled={busy} onClick={()=>run({action:'inbox',id:i.id,status:'resolved'})}>Mark resolved</Button>}{i.worker_id&&<Button variant="destructive" disabled={busy} onClick={()=>{if(i.worker_id&&window.confirm('Remove this reported listing from public view?'))void run({action:'moderate',id:i.worker_id,status:'removed',note:'Listing removed following a safety review. Please contact our team.'});}}>Remove listing</Button>}</div></div></div>)}</>}
- {tab==='settings'&&<form onSubmit={saveSettings} className="max-w-2xl space-y-5"><h2 className="text-xl font-bold text-navy">Business settings</h2><Field label="Public support contacts" hint="One WhatsApp number or email per line."><textarea name="support_contact" rows={3} maxLength={200} defaultValue={data.settings?.support_contact??''} className={inputClass}/></Field><div className="grid gap-5 sm:grid-cols-2"><Field label="7-day featured price (USD)"><input name="featured_price" type="number" min="0.01" max="10000" step="0.01" defaultValue={data.settings?.featured_price??''} className={inputClass}/></Field><Field label="30-day premium price (USD)"><input name="premium_price" type="number" min="0.01" max="10000" step="0.01" defaultValue={data.settings?.premium_price??''} className={inputClass}/></Field></div><Field label="EcoCash payment instructions" hint="Include receiving number and registered name. Clear this field to pause new paid boost requests."><textarea name="payment_instructions" rows={7} maxLength={1000} defaultValue={data.settings?.payment_instructions??''} className={inputClass}/></Field><Button type="submit" disabled={busy}><Save/>{busy?'Saving…':'Save settings'}</Button></form>}
- </section></>;
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState, type FormEvent } from "react";
+import {
+  BadgeCheck,
+  CreditCard,
+  Flag,
+  LogOut,
+  Save,
+  Search,
+  Settings,
+  ShieldCheck,
+  Star,
+  Users,
+  Mail,
+  CalendarCheck,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Field, inputClass, FormError, errorMessage } from "@/components/site/forms";
+import { meta } from "@/components/site/page";
+import { adminQuery } from "@/lib/marketplace.queries";
+import { adminAction, exportAdminCsv, type AdminAction } from "@/lib/marketplace.functions";
+import { categoryLabel, ARRANGEMENT_LABEL, AVAILABILITY_LABEL } from "@/lib/workers";
+import { supabase } from "@/integrations/supabase/client";
+import { downloadCsv } from "@/lib/csv";
+import { Download } from "lucide-react";
+import { AdminInterviews } from "@/components/site/admin-interviews";
+export const Route = createFileRoute("/_authenticated/admin")({
+  head: () => ({
+    meta: [
+      ...meta(
+        "Admin dashboard — HomeStaff Zimbabwe",
+        "Manage worker approvals, EcoCash payments, employers and safety reports.",
+      ).meta,
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  beforeLoad: async ({ context }) => {
+    const { data, error } = await supabase.rpc("has_role", {
+      _user_id: context.user.id,
+      _role: "admin",
+    });
+    return { isAdmin: !error && !!data };
+  },
+  loader: ({ context }) =>
+    context.isAdmin ? context.queryClient.ensureQueryData(adminQuery) : null,
+  component: Admin,
+});
+const tabs = [
+  { id: "workers", label: "Workers", icon: Users },
+  { id: "payments", label: "Payments", icon: CreditCard },
+  { id: "boosts", label: "Boosts", icon: Star },
+  { id: "employers", label: "Employers", icon: Users },
+  { id: "interviews", label: "Interviews", icon: CalendarCheck },
+  { id: "reports", label: "Reports", icon: Flag },
+  { id: "inbox", label: "Inbox", icon: Mail },
+  { id: "settings", label: "Settings", icon: Settings },
+] as const;
+type Tab = (typeof tabs)[number]["id"];
+function Admin() {
+  const { isAdmin, user } = Route.useRouteContext();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  async function out() {
+    await qc.cancelQueries();
+    qc.clear();
+    await supabase.auth.signOut();
+    await navigate({ to: "/auth", replace: true });
+  }
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 text-sm font-semibold text-primary">
+            <ShieldCheck className="size-4" />
+            Admin area
+          </p>
+          <h1 className="mt-1 text-3xl font-extrabold text-navy">Dashboard</h1>
+          <p className="mt-2 break-all text-sm text-muted-foreground">{user.email}</p>
+        </div>
+        <Button variant="outline" onClick={out}>
+          <LogOut />
+          Sign out
+        </Button>
+      </div>
+      {isAdmin ? (
+        <Operations />
+      ) : (
+        <div className="py-12">
+          <h2 className="text-xl font-bold text-navy">No admin access</h2>
+          <p className="mt-3 text-muted-foreground">
+            This account is signed in but cannot manage HomeStaff Zimbabwe.
+          </p>
+        </div>
+      )}
+    </div>
+  );
 }
-function Empty({text}:{text:string}){return <p className="py-10 text-center text-sm text-muted-foreground">{text}</p>;}
+function Operations() {
+  const { data } = useSuspenseQuery(adminQuery);
+  const qc = useQueryClient();
+  const act = useServerFn(adminAction);
+  const exp = useServerFn(exportAdminCsv);
+  async function csv(kind: "workers" | "employers" | "payments" | "reports", name: string) {
+    setError(null);
+    try {
+      const r = await exp({ data: { kind } });
+      downloadCsv(name, r.rows, r.columns);
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }
+  const [tab, setTab] = useState<Tab>("workers"),
+    [status, setStatus] = useState("pending"),
+    [search, setSearch] = useState(""),
+    [selected, setSelected] = useState<string | null>(null),
+    [note, setNote] = useState(""),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState<string | null>(null),
+    [notice, setNotice] = useState("");
+  async function run(action: AdminAction) {
+    setBusy(true);
+    setError(null);
+    setNotice("");
+    try {
+      await act({ data: action });
+      await qc.invalidateQueries({ queryKey: ["admin-data"] });
+      await qc.invalidateQueries({ queryKey: ["marketplace"] });
+      setNotice("Saved.");
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  const w = data.workers.find((w) => w.id === selected);
+  const workerName = (id: string) =>
+    data.workers.find((w) => w.id === id)?.name ?? "Removed worker";
+  const revenue = data.payments
+    .filter((p) => p.status === "confirmed")
+    .reduce((sum, p) => sum + p.amount, 0);
+  const boosts = data.workers.filter((w) => w.listing !== "free" && w.status === "approved");
+  const filtered = data.workers.filter(
+    (w) =>
+      (status === "all" || w.status === status) &&
+      `${w.name} ${w.city} ${w.phone}`.toLowerCase().includes(search.toLowerCase()),
+  );
+  const employers = [
+    ...new Map(data.interviews.map((i) => [i.employer_id ?? i.contact, i])).values(),
+  ];
+  function choose(id: string) {
+    setSelected(id);
+    setNote(data.workers.find((w) => w.id === id)?.review_note ?? "");
+  }
+  async function saveSettings(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    await run({
+      action: "settings",
+      settings: {
+        support_contact: String(fd.get("support_contact") ?? ""),
+        payment_instructions: String(fd.get("payment_instructions") ?? ""),
+        featured_price: fd.get("featured_price") ? Number(fd.get("featured_price")) : null,
+        premium_price: fd.get("premium_price") ? Number(fd.get("premium_price")) : null,
+      },
+    });
+  }
+  return (
+    <>
+      <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-5">
+        {[
+          { label: "Total workers", value: data.workers.length },
+          {
+            label: "Pending approval",
+            value: data.workers.filter((w) => w.status === "pending").length,
+          },
+          {
+            label: "Active listings",
+            value: data.workers.filter((w) => w.status === "approved").length,
+          },
+          { label: "Active boosts", value: boosts.length },
+          { label: "Confirmed revenue", value: `$${revenue.toFixed(2)}` },
+        ].map((s) => (
+          <div key={s.label} className="rounded-lg border border-border p-4">
+            <p className="text-xs text-muted-foreground">{s.label}</p>
+            <p className="mt-2 text-2xl font-bold text-navy">{s.value}</p>
+          </div>
+        ))}
+      </div>
+      <div
+        role="tablist"
+        aria-label="Admin sections"
+        className="mt-8 flex flex-wrap gap-1 border-b border-border pb-3"
+      >
+        {tabs.map((t) => (
+          <Button
+            key={t.id}
+            role="tab"
+            aria-selected={tab === t.id}
+            variant={tab === t.id ? "default" : "ghost"}
+            onClick={() => {
+              setTab(t.id);
+              setSelected(null);
+              setNotice("");
+              setError(null);
+            }}
+          >
+            <t.icon />
+            {t.label}
+            {t.id === "reports" &&
+              data.inbox.some((i) => i.kind === "report" && i.status === "new") && (
+                <span className="font-bold">•</span>
+              )}
+          </Button>
+        ))}
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <span className="w-full text-sm font-semibold text-navy">Export CSV</span>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => void csv("workers", "worker-registrations")}
+        >
+          <Download />
+          Worker registrations
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => void csv("employers", "employers")}>
+          <Download />
+          Employers
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => void csv("payments", "boost-payments")}>
+          <Download />
+          Boost payments
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => void csv("reports", "moderation-reports")}
+        >
+          <Download />
+          Moderation reports
+        </Button>
+      </div>
+      <div className="mt-4">
+        <FormError error={error} />
+        {notice && (
+          <p role="status" className="mb-4 text-sm font-semibold text-primary">
+            {notice}
+          </p>
+        )}
+      </div>
+      <section role="tabpanel" className="py-4">
+        {tab === "workers" && (
+          <>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <label className="relative flex-1">
+                <span className="sr-only">Search registrations</span>
+                <Search className="absolute left-3 top-3.5 size-4 text-muted-foreground" />
+                <input
+                  placeholder="Search name, city or phone"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className={`${inputClass} pl-10`}
+                />
+              </label>
+              <select
+                aria-label="Registration status"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                className={`${inputClass} sm:w-48`}
+              >
+                {["pending", "approved", "rejected", "removed", "all"].map((s) => (
+                  <option key={s} value={s}>
+                    {s === "all" ? "All registrations" : s[0]?.toUpperCase() + s.slice(1)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+              <div className="divide-y divide-border">
+                {filtered.length === 0 && <Empty text="No registrations in this view." />}
+                {filtered.map((worker) => (
+                  <div key={worker.id} className="flex items-center gap-3 py-4">
+                    {worker.photoUrl && (
+                      <img
+                        src={worker.photoUrl}
+                        alt={worker.name}
+                        className="size-14 rounded-lg object-cover"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words font-bold text-navy">{worker.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {categoryLabel(worker.category)} · {worker.city}
+                      </p>
+                      <p className="text-xs capitalize text-primary">{worker.status}</p>
+                    </div>
+                    <Button
+                      variant={selected === worker.id ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => choose(worker.id)}
+                    >
+                      Review
+                    </Button>
+                  </div>
+                ))}
+              </div>
+              {w && (
+                <div className="space-y-5 lg:border-l lg:border-border lg:pl-6">
+                  {w.photoUrl && (
+                    <img
+                      src={w.photoUrl}
+                      alt={w.name}
+                      className="aspect-square w-full max-w-xs rounded-lg object-cover"
+                    />
+                  )}
+                  <div>
+                    <h2 className="text-xl font-bold text-navy">{w.name}</h2>
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {w.phone} · {w.suburb}, {w.city}
+                    </p>
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {categoryLabel(w.category)} · {w.experience} years · ${w.salary}/month
+                    </p>
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {ARRANGEMENT_LABEL[w.arrangement]} · {AVAILABILITY_LABEL[w.availability]}
+                    </p>
+                    <p className="mt-3 whitespace-pre-line text-muted-foreground">{w.intro}</p>
+                  </div>
+                  {w.cvUrl && (
+                    <Button asChild variant="outline">
+                      <a href={w.cvUrl} target="_blank" rel="noopener noreferrer">
+                        View private CV
+                      </a>
+                    </Button>
+                  )}
+                  {w.reference_notes && (
+                    <div>
+                      <h3 className="font-bold text-navy">Private references</h3>
+                      <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">
+                        {w.reference_notes}
+                      </p>
+                    </div>
+                  )}
+                  <Field label="Review note (visible to the worker)">
+                    <textarea
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      maxLength={1500}
+                      rows={3}
+                      className={inputClass}
+                    />
+                  </Field>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      disabled={busy || w.status === "approved"}
+                      onClick={() =>
+                        run({ action: "moderate", id: w.id, status: "approved", note })
+                      }
+                    >
+                      <BadgeCheck />
+                      Approve
+                    </Button>
+                    <Button
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() =>
+                        run({ action: "moderate", id: w.id, status: "rejected", note })
+                      }
+                    >
+                      Reject
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      disabled={busy}
+                      onClick={() => {
+                        if (window.confirm(`Remove ${w.name} from public listings?`))
+                          void run({ action: "moderate", id: w.id, status: "removed", note });
+                      }}
+                    >
+                      Remove listing
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+        {tab === "payments" && (
+          <>
+            <h2 className="text-xl font-bold text-navy">Manual EcoCash payments</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Verify the money in your EcoCash account before confirming. A transaction reference
+              alone is not proof of receipt.
+            </p>
+            {data.payments.length === 0 ? (
+              <Empty text="No payment references submitted." />
+            ) : (
+              data.payments.map((p) => (
+                <div
+                  key={p.id}
+                  className="flex flex-col justify-between gap-4 border-b border-border py-5 sm:flex-row"
+                >
+                  <div>
+                    <h3 className="font-bold text-navy">{workerName(p.worker_id)}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {p.plan} · USD {p.amount} ·{" "}
+                      {new Date(p.created_at).toLocaleDateString("en-GB")}
+                    </p>
+                    <p className="mt-2 break-all text-sm">Reference: {p.reference}</p>
+                    <p className="mt-1 text-xs font-semibold capitalize text-primary">{p.status}</p>
+                  </div>
+                  {p.status === "pending" && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        disabled={busy}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              `Have you verified receipt of USD ${p.amount} for reference ${p.reference} in your EcoCash account? Only confirm if the funds have arrived.`,
+                            )
+                          )
+                            void run({ action: "payment", id: p.id, confirm: true });
+                        }}
+                      >
+                        Confirm receipt
+                      </Button>
+                      <Button
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() => run({ action: "payment", id: p.id, confirm: false })}
+                      >
+                        Reject
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </>
+        )}
+        {tab === "boosts" && (
+          <>
+            <h2 className="text-xl font-bold text-navy">Active featured & premium listings</h2>
+            {boosts.length === 0 ? (
+              <Empty text="No active paid boosts." />
+            ) : (
+              boosts.map((w) => (
+                <div
+                  key={w.id}
+                  className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-5"
+                >
+                  <div>
+                    <p className="font-bold text-navy">{w.name}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {w.listing} · Ends{" "}
+                      {w.boost_expires_at
+                        ? new Date(w.boost_expires_at).toLocaleString("en-GB")
+                        : ""}
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => {
+                      if (window.confirm("End this boost now? This does not issue a refund."))
+                        void run({ action: "end_boost", id: w.id });
+                    }}
+                  >
+                    End boost
+                  </Button>
+                </div>
+              ))
+            )}
+          </>
+        )}
+        {tab === "employers" && (
+          <>
+            <h2 className="text-xl font-bold text-navy">Employers & interview requests</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {employers.length} employer contacts · {data.interviews.length} requests
+            </p>
+            {data.interviews.length === 0 ? (
+              <Empty text="No interview requests yet." />
+            ) : (
+              data.interviews.map((i) => (
+                <div
+                  key={i.id}
+                  className="flex flex-col justify-between gap-4 border-b border-border py-5 sm:flex-row"
+                >
+                  <div>
+                    <h3 className="font-bold text-navy">{i.employer_name}</h3>
+                    <p className="mt-1 break-all text-sm">{i.contact}</p>
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      Worker: {workerName(i.worker_id)} · Preferred: {i.preferred_date}
+                    </p>
+                    <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">
+                      {i.message}
+                    </p>
+                  </div>
+                  {!i.employer_id && ["new", "contacted", "closed"].includes(i.status) ? (
+                    <select
+                      aria-label={`Request status for ${i.employer_name}`}
+                      disabled={busy}
+                      value={i.status}
+                      onChange={(e) =>
+                        run({
+                          action: "interview",
+                          id: i.id,
+                          status: e.target.value as "new" | "contacted" | "closed",
+                        })
+                      }
+                      className={`${inputClass} sm:w-40 sm:self-start`}
+                    >
+                      {["new", "contacted", "closed"].map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <Button variant="outline" onClick={() => setTab("interviews")}>
+                      Manage interviews
+                    </Button>
+                  )}
+                </div>
+              ))
+            )}
+          </>
+        )}
+        {tab === "interviews" && <AdminInterviews data={data} />}
+        {(tab === "reports" || tab === "inbox") && (
+          <>
+            <h2 className="text-xl font-bold text-navy">
+              {tab === "reports" ? "Safety reports" : "Support messages"}
+            </h2>
+            {data.inbox.filter((i) => i.kind === (tab === "reports" ? "report" : "support"))
+              .length === 0 && <Empty text="No messages in this view." />}
+            {data.inbox
+              .filter((i) => i.kind === (tab === "reports" ? "report" : "support"))
+              .map((i) => (
+                <div key={i.id} className="border-b border-border py-5">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                      <h3 className="font-bold text-navy">{i.name}</h3>
+                      <p className="mt-1 break-all text-sm">{i.contact}</p>
+                      {i.worker_id && (
+                        <p className="mt-2 text-sm font-semibold">
+                          Profile: {workerName(i.worker_id)}
+                        </p>
+                      )}
+                      <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">
+                        {i.message}
+                      </p>
+                      <p className="mt-2 text-xs capitalize text-primary">{i.status}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {i.status === "new" && (
+                        <Button
+                          variant="outline"
+                          disabled={busy}
+                          onClick={() => run({ action: "inbox", id: i.id, status: "resolved" })}
+                        >
+                          Mark resolved
+                        </Button>
+                      )}
+                      {i.worker_id && (
+                        <Button
+                          variant="destructive"
+                          disabled={busy}
+                          onClick={() => {
+                            if (
+                              i.worker_id &&
+                              window.confirm("Remove this reported listing from public view?")
+                            )
+                              void run({
+                                action: "moderate",
+                                id: i.worker_id,
+                                status: "removed",
+                                note: "Listing removed following a safety review. Please contact our team.",
+                              });
+                          }}
+                        >
+                          Remove listing
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+          </>
+        )}
+        {tab === "settings" && (
+          <form onSubmit={saveSettings} className="max-w-2xl space-y-5">
+            <h2 className="text-xl font-bold text-navy">Business settings</h2>
+            <Field label="Public support contacts" hint="One WhatsApp number or email per line.">
+              <textarea
+                name="support_contact"
+                rows={3}
+                maxLength={200}
+                defaultValue={data.settings?.support_contact ?? ""}
+                className={inputClass}
+              />
+            </Field>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field label="7-day featured price (USD)">
+                <input
+                  name="featured_price"
+                  type="number"
+                  min="0.01"
+                  max="10000"
+                  step="0.01"
+                  defaultValue={data.settings?.featured_price ?? ""}
+                  className={inputClass}
+                />
+              </Field>
+              <Field label="30-day premium price (USD)">
+                <input
+                  name="premium_price"
+                  type="number"
+                  min="0.01"
+                  max="10000"
+                  step="0.01"
+                  defaultValue={data.settings?.premium_price ?? ""}
+                  className={inputClass}
+                />
+              </Field>
+            </div>
+            <Field
+              label="EcoCash payment instructions"
+              hint="Include receiving number and registered name. Clear this field to pause new paid boost requests."
+            >
+              <textarea
+                name="payment_instructions"
+                rows={7}
+                maxLength={1000}
+                defaultValue={data.settings?.payment_instructions ?? ""}
+                className={inputClass}
+              />
+            </Field>
+            <Button type="submit" disabled={busy}>
+              <Save />
+              {busy ? "Saving…" : "Save settings"}
+            </Button>
+          </form>
+        )}
+      </section>
+    </>
+  );
+}
+function Empty({ text }: { text: string }) {
+  return <p className="py-10 text-center text-sm text-muted-foreground">{text}</p>;
+}
