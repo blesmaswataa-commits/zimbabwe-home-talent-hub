@@ -126,36 +126,126 @@ export type Database = {
           },
         ]
       }
+      interview_notifications: {
+        Row: {
+          created_at: string
+          dedupe_key: string
+          id: string
+          interview_id: string
+          kind: string
+          message: string
+          recipient_id: string
+          recipient_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dedupe_key: string
+          id?: string
+          interview_id: string
+          kind: string
+          message: string
+          recipient_id: string
+          recipient_type: string
+        }
+        Update: {
+          created_at?: string
+          dedupe_key?: string
+          id?: string
+          interview_id?: string
+          kind?: string
+          message?: string
+          recipient_id?: string
+          recipient_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interview_notifications_interview_id_fkey"
+            columns: ["interview_id"]
+            isOneToOne: false
+            referencedRelation: "interview_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       interview_requests: {
         Row: {
+          accepted_at: string | null
+          cancelled_at: string | null
+          completed_at: string | null
           contact: string
           created_at: string
+          duration_minutes: number
+          employer_id: string | null
           employer_name: string
           id: string
+          interview_type: string
           message: string
+          outcome: string | null
+          outcome_notes: string
           preferred_date: string
+          proposed_by: string | null
+          report_reason: string
+          report_resolved_at: string | null
+          reported_at: string | null
+          reported_by: string | null
+          room_name: string | null
+          starts_at: string | null
           status: string
+          updated_at: string
           worker_id: string
         }
         ComputedFields: never
         Insert: {
+          accepted_at?: string | null
+          cancelled_at?: string | null
+          completed_at?: string | null
           contact: string
           created_at?: string
+          duration_minutes?: number
+          employer_id?: string | null
           employer_name: string
           id?: string
+          interview_type?: string
           message?: string
+          outcome?: string | null
+          outcome_notes?: string
           preferred_date: string
+          proposed_by?: string | null
+          report_reason?: string
+          report_resolved_at?: string | null
+          reported_at?: string | null
+          reported_by?: string | null
+          room_name?: string | null
+          starts_at?: string | null
           status?: string
+          updated_at?: string
           worker_id: string
         }
         Update: {
+          accepted_at?: string | null
+          cancelled_at?: string | null
+          completed_at?: string | null
           contact?: string
           created_at?: string
+          duration_minutes?: number
+          employer_id?: string | null
           employer_name?: string
           id?: string
+          interview_type?: string
           message?: string
+          outcome?: string | null
+          outcome_notes?: string
           preferred_date?: string
+          proposed_by?: string | null
+          report_reason?: string
+          report_resolved_at?: string | null
+          reported_at?: string | null
+          reported_by?: string | null
+          room_name?: string | null
+          starts_at?: string | null
           status?: string
+          updated_at?: string
           worker_id?: string
         }
         Relationships: [

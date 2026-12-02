@@ -6,3 +6,8 @@
 - [x] Add the public /jobs destination without inventing vacancies or exposing private employer data
 - [x] Verify marketplace rules, category filtering, routing and the Android-sized public layout
 - [ ] Verify a real registration → approval → public profile → interview/report flow with an admin session
+- [ ] Extend existing interview records with authenticated employer scheduling and worker private-link responses
+- [ ] Add private Daily audio/video rooms with server-issued short-lived participant tokens
+- [ ] Add participant notifications, recruitment outcomes and abuse reporting
+- [ ] Add the admin Interviews section without changing existing exports or public marketplace features
+- [ ] Test scheduling, authorization, existing features and mobile UI; test real two-way calls only after Daily credentials are configured
