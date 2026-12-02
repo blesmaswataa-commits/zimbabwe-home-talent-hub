@@ -13,4 +13,4 @@
 - [x] Test scheduling, authorization, existing registration/uploads, CSV downloads and mobile UI
 - [x] Finish cancellation, recruitment outcome and approaching-reminder checks with temporary records
 - [x] Schedule hourly in-app reminders for participants who are not currently viewing interviews
-- [ ] Report the recorded credits used for this interview implementation
+- [x] Report the recorded credits used for this interview implementation
