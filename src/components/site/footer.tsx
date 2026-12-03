@@ -32,7 +32,6 @@ export function SiteFooter() {
             <li><Link to="/contact" className="transition hover:text-navy-foreground">Contact</Link></li>
             <li><Link to="/privacy" className="transition hover:text-navy-foreground">Privacy Policy</Link></li>
             <li><Link to="/terms" className="transition hover:text-navy-foreground">Terms</Link></li>
-            <li><Link to="/admin" className="transition hover:text-navy-foreground">Admin sign-in</Link></li>
           </ul>
         </div>
         <div>
@@ -40,7 +39,7 @@ export function SiteFooter() {
           <p className="mt-4 text-sm leading-6 text-navy-foreground/70">Need help hiring or creating your profile? We are here to help.</p>
           <div className="mt-4 space-y-3 text-sm">
             <a href="https://wa.me/263777831863" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-semibold text-navy-foreground transition hover:text-gold"><MessageCircle className="size-4 text-gold" /> WhatsApp support <ArrowUpRight className="size-3.5" /></a>
-            <a href="mailto:Blemassi5@gmail.com" className="flex items-center gap-2 break-all text-navy-foreground/70 transition hover:text-navy-foreground"><Mail className="size-4 shrink-0 text-gold" /> Blemassi5@gmail.com</a>
+            <a href="mailto:homestaf@homestaffzimbabwe.co.zw" className="flex items-center gap-2 break-all text-navy-foreground/70 transition hover:text-navy-foreground"><Mail className="size-4 shrink-0 text-gold" /> homestaf@homestaffzimbabwe.co.zw</a>
           </div>
         </div>
       </div>
