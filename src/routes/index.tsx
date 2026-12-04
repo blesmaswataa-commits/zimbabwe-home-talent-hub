@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck, Baby, Briefcase, ChefHat, ClipboardCheck, Flower2, HeartHandshake, Home, MapPin, Search, ShieldCheck, Sparkles, UserPlus, Users, Wrench } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { ArrowRight, BadgeCheck, ClipboardCheck, MessageCircle, Search, ShieldCheck, Sparkles, UserPlus, Users } from "lucide-react";
+import { ImageSlot } from "@/components/site/image-slot";
+import { CATEGORY_PHOTOS, HERO_PHOTO } from "@/lib/site-images";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { SearchBar } from "@/components/site/search-bar";
 import { WorkerCard } from "@/components/site/worker-card";
@@ -9,7 +10,6 @@ import { HowItWorks } from "@/components/site/how-it-works";
 import { SectionHeading } from "@/components/site/section-heading";
 import { EmptyState } from "@/components/site/empty-state";
 import { JobsEmpty } from "@/components/site/jobs-empty";
-import { CATEGORIES, LOCATIONS } from "@/lib/workers";
 import { marketplaceQuery } from "@/lib/marketplace.queries";
 
 export const Route = createFileRoute("/")({
@@ -18,16 +18,14 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  maid: Home,
-  nanny: Baby,
-  cook: ChefHat,
-  caregiver: HeartHandshake,
-  gardener: Flower2,
-  assistant: Wrench,
-  house_manager: Briefcase,
-  other: Sparkles,
-};
+const HOME_CATEGORIES = [
+  { key: "maid", label: "Maid", category: "maid" },
+  { key: "nanny", label: "Nanny", category: "nanny" },
+  { key: "cook", label: "Cook", category: "cook" },
+  { key: "gardener", label: "Gardener", category: "gardener" },
+  { key: "caregiver", label: "Caregiver", category: "caregiver" },
+  { key: "housekeeper", label: "Housekeeper", category: "maid" },
+] as const;
 
 function Index() {
   const { data } = useSuspenseQuery(marketplaceQuery);
@@ -36,77 +34,66 @@ function Index() {
 
   return (
     <>
-      <section className="overflow-hidden border-b border-border bg-surface-muted">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-16 lg:px-8">
-          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)]">
-            <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-bold text-navy shadow-sm">
-                <ShieldCheck className="size-3.5 text-primary" aria-hidden="true" /> Every profile reviewed before it goes live
-              </span>
-              <h1 className="mt-5 max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight text-navy sm:text-5xl lg:text-[3.65rem]">
-                Find Trusted Domestic Workers in <span className="text-primary">Zimbabwe</span>
-              </h1>
-              <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground md:text-lg">
-                Connect with reliable maids, nannies, cooks, caregivers and housekeepers. Search with confidence, or create a free profile and find your next employer.
-              </p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <Link to="/workers" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-navy px-6 text-sm font-bold text-navy-foreground transition hover:bg-navy/90">
-                  <Search className="size-4" /> Find a Worker
-                </Link>
-                <Link to="/jobs" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 text-sm font-bold text-navy transition hover:border-primary hover:text-primary">
-                  <UserPlus className="size-4" /> Find a Job
-                </Link>
-              </div>
-              <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5"><BadgeCheck className="size-4 text-primary" /> Free to browse</span>
-                <span className="inline-flex items-center gap-1.5"><MapPin className="size-4 text-primary" /> Across Zimbabwe</span>
-                <span className="inline-flex items-center gap-1.5"><Users className="size-4 text-primary" /> Direct connections</span>
-              </div>
+      <section className="relative isolate overflow-hidden bg-hero-gradient text-navy-foreground">
+        {HERO_PHOTO && (
+          <>
+            <ImageSlot photo={HERO_PHOTO} width={1600} height={900} priority className="absolute inset-0 -z-20 size-full" captionClassName="bottom-3 right-3" />
+            <div className="absolute inset-0 -z-10 bg-forest-deep/75" aria-hidden="true" />
+          </>
+        )}
+        <div className="absolute inset-x-0 top-0 h-1 bg-gold" aria-hidden="true" />
+        <div className="mx-auto max-w-7xl px-4 pb-14 pt-12 sm:px-6 md:pb-20 md:pt-20 lg:px-8">
+          <div className="max-w-3xl animate-fade-up">
+            <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-navy-foreground/10 px-3 py-1.5 text-xs font-bold text-gold">
+              <ShieldCheck className="size-3.5" aria-hidden="true" /> Every profile reviewed before it goes live
+            </span>
+            <h1 className="mt-5 text-[2.15rem] font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
+              Real Workers. <span className="text-gold">Reviewed Profiles.</span> Trusted Connections.
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-7 text-navy-foreground/80 md:text-lg">
+              Find reliable domestic workers or discover genuine employment opportunities across Zimbabwe.
+            </p>
+            <div className="mt-8 grid gap-3 sm:flex">
+              <Link to="/workers" className="inline-flex h-13 min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-7 text-sm font-extrabold tracking-wide text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
+                <Search className="size-4" aria-hidden="true" /> FIND WORKERS
+              </Link>
+              <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-navy-foreground/40 bg-navy-foreground/10 px-7 text-sm font-extrabold tracking-wide text-navy-foreground transition hover:-translate-y-0.5 hover:bg-navy-foreground/20">
+                <UserPlus className="size-4" aria-hidden="true" /> FIND EMPLOYMENT
+              </Link>
             </div>
-            <div className="hidden lg:block">
-              <div className="relative rounded-3xl bg-navy p-7 text-navy-foreground shadow-xl">
-                <span className="absolute right-7 top-7 size-2 rounded-full bg-gold" aria-hidden="true" />
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">The HomeStaff standard</p>
-                <h2 className="mt-4 max-w-xs text-2xl font-extrabold leading-tight">Good information makes better beginnings.</h2>
-                <div className="mt-7 space-y-5">
-                  <div className="flex gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-navy-foreground/10 text-gold"><ClipboardCheck className="size-4" /></span><div><h3 className="text-sm font-bold">Reviewed profiles</h3><p className="mt-1 text-sm leading-5 text-navy-foreground/65">Registrations stay private until our team approves them.</p></div></div>
-                  <div className="flex gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-navy-foreground/10 text-gold"><Search className="size-4" /></span><div><h3 className="text-sm font-bold">Search that fits your home</h3><p className="mt-1 text-sm leading-5 text-navy-foreground/65">Compare category, town, salary and availability.</p></div></div>
-                  <div className="flex gap-3"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-navy-foreground/10 text-gold"><HeartHandshake className="size-4" /></span><div><h3 className="text-sm font-bold">A direct conversation</h3><p className="mt-1 text-sm leading-5 text-navy-foreground/65">Shortlist, contact and request an interview in one place.</p></div></div>
-                </div>
-                <div className="mt-7 grid grid-cols-2 gap-3 border-t border-navy-foreground/10 pt-5">
-                  <div><p className="text-2xl font-extrabold text-gold">{data.workers.length}</p><p className="mt-1 text-xs text-navy-foreground/60">approved profiles</p></div>
-                  <div><p className="text-2xl font-extrabold text-gold">{LOCATIONS.length}</p><p className="mt-1 text-xs text-navy-foreground/60">towns & cities</p></div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="mt-9 rounded-2xl border border-border/80 bg-card p-3 shadow-card md:p-4">
-            <div className="mb-3 flex items-center justify-between gap-3 px-1"><div><h2 className="text-sm font-extrabold text-navy">Start with what your home needs</h2><p className="mt-0.5 text-xs text-muted-foreground">Search reviewed worker profiles in a few taps.</p></div><span className="hidden text-xs font-semibold text-muted-foreground sm:block">No account needed</span></div>
-            <SearchBar />
           </div>
         </div>
       </section>
 
       <section className="border-b border-border bg-card">
-        <div className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-border px-4 sm:px-6 lg:px-8">
-          <div className="px-2 py-5 text-center sm:px-5"><p className="text-lg font-extrabold text-navy sm:text-xl">{data.workers.length}</p><p className="mt-1 text-[11px] font-semibold text-muted-foreground sm:text-xs">Approved profiles</p></div>
-          <div className="px-2 py-5 text-center sm:px-5"><p className="text-lg font-extrabold text-navy sm:text-xl">{CATEGORIES.length}</p><p className="mt-1 text-[11px] font-semibold text-muted-foreground sm:text-xs">Domestic categories</p></div>
-          <div className="px-2 py-5 text-center sm:px-5"><p className="text-lg font-extrabold text-navy sm:text-xl">100%</p><p className="mt-1 text-[11px] font-semibold text-muted-foreground sm:text-xs">Free to browse</p></div>
+        <ul className="mx-auto grid max-w-7xl gap-3 px-4 py-5 sm:grid-cols-3 sm:px-6 lg:px-8">
+          <li className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><BadgeCheck className="size-5" aria-hidden="true" /></span><span className="text-sm font-bold text-navy">Reviewed Profiles</span></li>
+          <li className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><ClipboardCheck className="size-5" aria-hidden="true" /></span><span className="text-sm font-bold text-navy">Admin-approved listings</span></li>
+          <li><a href="https://wa.me/263777831863" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl transition hover:text-primary"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-soft text-navy"><MessageCircle className="size-5" aria-hidden="true" /></span><span className="text-sm font-bold text-navy">WhatsApp support</span></a></li>
+        </ul>
+      </section>
+
+      <section className="bg-surface-muted">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-border/80 bg-card p-3 shadow-card md:p-4">
+            <div className="mb-3 px-1"><h2 className="text-sm font-extrabold text-navy">Start with what your home needs</h2><p className="mt-0.5 text-xs text-muted-foreground">Search reviewed worker profiles in a few taps. No account needed.</p></div>
+            <SearchBar />
+          </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
-        <SectionHeading eyebrow="Find the right fit" title="Browse by job category" description="From everyday household support to specialist care, start with the skills your home needs." />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {CATEGORIES.map((category) => {
-            const Icon = CATEGORY_ICONS[category.id] ?? Sparkles;
-            return (
-              <Link key={category.id} to="/workers" search={{ category: category.id }} className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card sm:flex-col sm:items-start sm:gap-4 sm:p-5">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary transition group-hover:bg-primary group-hover:text-primary-foreground sm:size-11"><Icon className="size-5" /></span>
-                <span className="text-sm font-bold leading-snug text-navy">{category.label}</span>
-              </Link>
-            );
-          })}
+        <SectionHeading eyebrow="Find the right fit" title="Browse by job category" description="Start with the skills your home needs." action={<Link to="/workers" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">See all categories <ArrowRight className="size-4" /></Link>} />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+          {HOME_CATEGORIES.map((item) => (
+            <Link key={item.key} to="/workers" search={{ category: item.category }} className="reveal group overflow-hidden rounded-2xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card motion-reduce:transform-none">
+              <ImageSlot photo={CATEGORY_PHOTOS[item.key] ?? null} width={600} height={400} className="aspect-[3/2] w-full" />
+              <span className="flex items-center justify-between gap-2 p-3.5 sm:p-4">
+                <span className="text-sm font-extrabold text-navy sm:text-base">{item.label}</span>
+                <ArrowRight className="size-4 shrink-0 text-primary transition group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
 

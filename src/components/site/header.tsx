@@ -14,7 +14,7 @@ const NAV = [
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b-2 border-gold/60 bg-background/95 backdrop-blur-md">
       <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
@@ -23,8 +23,8 @@ export function SiteHeader() {
           aria-label="HomeStaff Zimbabwe home"
         >
           <LogoMark />
-          <span className="truncate text-[15px] font-extrabold tracking-tight text-navy sm:text-base">
-            HomeStaff<span className="text-primary"> Zimbabwe</span>
+          <span className="truncate text-[15px] font-extrabold tracking-tight text-forest-deep sm:text-base">
+            HomeStaff<span className="text-forest"> Zimbabwe</span>
           </span>
         </Link>
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Main navigation">
