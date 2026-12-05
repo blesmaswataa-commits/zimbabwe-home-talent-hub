@@ -48,7 +48,7 @@ function Auth() {
     if (!data.user) return;
     const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
     await navigate({
-      to: next === "register" ? "/register" : next === "interviews" || !role.data ? "/interviews" : "/admin",
+      to: next === "register" ? "/register" : next === "shortlist" ? "/shortlist" : next === "interviews" || !role.data ? "/interviews" : "/admin",
       replace: true,
     });
   }
