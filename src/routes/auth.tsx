@@ -107,7 +107,7 @@ function Auth() {
           {mode !== "reset" && (
             <Field label={passwordLabel} hint={mode === "signup" ? "Use at least 8 characters. You will confirm this password below." : undefined}>
               <div className="relative">
-                <input type={passwordType} required minLength={8} autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass + " pr-12"} />
+                <input type={passwordType} required minLength={mode === "signin" ? undefined : 8} autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass + " pr-12"} />
                 <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="absolute inset-y-0 right-0 grid w-12 place-items-center text-muted-foreground hover:text-navy">{showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}</button>
               </div>
             </Field>
