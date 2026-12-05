@@ -47,3 +47,17 @@ export const createJobPost = createServerFn({ method: "POST" })
     if (result.error) throw new Error(result.error.message);
     return { id: String(result.data), status: "pending" as const };
   });
+
+export const getPublicJobPosts = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as unknown as RpcClient;
+    const result = await db.rpc("homestaff_public_job_posts");
+    if (result.error) throw new Error("Unable to load vacancies right now.");
+    return (Array.isArray(result.data) ? result.data : []) as Array<{
+      id: string; title: string; category: string; city: string; suburb: string;
+      salary_min: number | null; salary_max: number | null; salary_currency: string;
+      arrangement: string; employment_type: string; description: string; requirements: string;
+      application_deadline: string | null; created_at: string; views: number; likes: number; applications: number;
+    }>;
+  });
