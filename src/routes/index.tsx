@@ -55,13 +55,19 @@ function Index() {
             <p className="mt-5 max-w-xl text-base leading-7 text-navy-foreground/80 md:text-lg">
               {t("hero.description")}
             </p>
-            <div className="mt-8 grid gap-3 sm:flex">
-              <Link to="/workers" className="inline-flex h-13 min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-7 text-sm font-extrabold tracking-wide text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
-                <Search className="size-4" aria-hidden="true" /> {t("hero.findWorkers")}
-              </Link>
-              <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-navy-foreground/40 bg-navy-foreground/10 px-7 text-sm font-extrabold tracking-wide text-navy-foreground transition hover:-translate-y-0.5 hover:bg-navy-foreground/20">
-                <UserPlus className="size-4" aria-hidden="true" /> {t("hero.findJobs")}
-              </Link>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-2">
+                <Link to="/workers" className="inline-flex h-13 min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-7 text-sm font-extrabold tracking-wide text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
+                  <Search className="size-4" aria-hidden="true" /> {t("hero.findWorkers")}
+                </Link>
+                <Link to="/auth" search={{ next: "account" }} className="text-center text-xs font-semibold text-navy-foreground underline decoration-navy-foreground/50 underline-offset-4 hover:text-gold-soft">Already have an employer or worker account? Sign in</Link>
+              </div>
+              <div className="flex flex-col gap-2">
+                <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-navy-foreground/40 bg-navy-foreground/10 px-7 text-sm font-extrabold tracking-wide text-navy-foreground transition hover:-translate-y-0.5 hover:bg-navy-foreground/20">
+                  <UserPlus className="size-4" aria-hidden="true" /> {t("hero.findJobs")}
+                </Link>
+                <Link to="/auth" search={{ next: "account" }} className="text-center text-xs font-semibold text-navy-foreground underline decoration-navy-foreground/50 underline-offset-4 hover:text-gold-soft">Already registered? Sign in to your worker account</Link>
+              </div>
             </div>
           </div>
         </div>
