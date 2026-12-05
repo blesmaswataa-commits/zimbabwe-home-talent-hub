@@ -11,6 +11,7 @@ import { SectionHeading } from "@/components/site/section-heading";
 import { EmptyState } from "@/components/site/empty-state";
 import { JobsEmpty } from "@/components/site/jobs-empty";
 import { marketplaceQuery } from "@/lib/marketplace.queries";
+import { useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(marketplaceQuery),
@@ -19,16 +20,17 @@ export const Route = createFileRoute("/")({
 });
 
 const HOME_CATEGORIES = [
-  { key: "maid", label: "Maid", category: "maid" },
-  { key: "nanny", label: "Nanny", category: "nanny" },
-  { key: "cook", label: "Cook", category: "cook" },
-  { key: "gardener", label: "Gardener", category: "gardener" },
-  { key: "caregiver", label: "Caregiver", category: "caregiver" },
-  { key: "housekeeper", label: "Housekeeper", category: "maid" },
+  { key: "maid", label: "categories.maid", category: "maid" },
+  { key: "nanny", label: "categories.nanny", category: "nanny" },
+  { key: "cook", label: "categories.cook", category: "cook" },
+  { key: "gardener", label: "categories.gardener", category: "gardener" },
+  { key: "caregiver", label: "categories.caregiver", category: "caregiver" },
+  { key: "housekeeper", label: "categories.housekeeper", category: "maid" },
 ] as const;
 
 function Index() {
   const { data } = useSuspenseQuery(marketplaceQuery);
+  const { t } = useLanguage();
   const featured = data.workers.filter((worker) => worker.listing !== "free").slice(0, 3);
   const recent = [...data.workers].sort((a, b) => a.registeredDaysAgo - b.registeredDaysAgo).slice(0, 4);
 
@@ -45,20 +47,20 @@ function Index() {
         <div className="mx-auto max-w-7xl px-4 pb-14 pt-12 sm:px-6 md:pb-20 md:pt-20 lg:px-8">
           <div className="max-w-3xl animate-fade-up">
             <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-navy-foreground/10 px-3 py-1.5 text-xs font-bold text-gold">
-              <ShieldCheck className="size-3.5" aria-hidden="true" /> Every profile reviewed before it goes live
+              <ShieldCheck className="size-3.5" aria-hidden="true" /> {t("hero.eyebrow")}
             </span>
             <h1 className="mt-5 text-[2.15rem] font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-              Real Workers. <span className="text-gold">Reviewed Profiles.</span> Trusted Connections.
+              {t("hero.title1")} <span className="text-gold">{t("hero.title2")}</span> {t("hero.title3")}
             </h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-navy-foreground/80 md:text-lg">
-              Find reliable domestic workers or discover genuine employment opportunities across Zimbabwe.
+              {t("hero.description")}
             </p>
             <div className="mt-8 grid gap-3 sm:flex">
               <Link to="/workers" className="inline-flex h-13 min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-7 text-sm font-extrabold tracking-wide text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
-                <Search className="size-4" aria-hidden="true" /> FIND WORKERS
+                <Search className="size-4" aria-hidden="true" /> {t("hero.findWorkers")}
               </Link>
               <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-navy-foreground/40 bg-navy-foreground/10 px-7 text-sm font-extrabold tracking-wide text-navy-foreground transition hover:-translate-y-0.5 hover:bg-navy-foreground/20">
-                <UserPlus className="size-4" aria-hidden="true" /> FIND EMPLOYMENT
+                <UserPlus className="size-4" aria-hidden="true" /> {t("hero.findJobs")}
               </Link>
             </div>
           </div>
@@ -67,29 +69,29 @@ function Index() {
 
       <section className="border-b border-border bg-card">
         <ul className="mx-auto grid max-w-7xl gap-3 px-4 py-5 sm:grid-cols-3 sm:px-6 lg:px-8">
-          <li className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><BadgeCheck className="size-5" aria-hidden="true" /></span><span className="text-sm font-bold text-navy">Reviewed Profiles</span></li>
-          <li className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><ClipboardCheck className="size-5" aria-hidden="true" /></span><span className="text-sm font-bold text-navy">Admin-approved listings</span></li>
-          <li><a href="https://wa.me/263777831863" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl transition hover:text-primary"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-soft text-navy"><MessageCircle className="size-5" aria-hidden="true" /></span><span className="text-sm font-bold text-navy">WhatsApp support</span></a></li>
+          <li className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><BadgeCheck className="size-5" aria-hidden="true" /></span><span className="text-sm font-bold text-navy">{t("trust.reviewed")}</span></li>
+          <li className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><ClipboardCheck className="size-5" aria-hidden="true" /></span><span className="text-sm font-bold text-navy">{t("trust.approved")}</span></li>
+          <li><a href="https://wa.me/263777831863" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl transition hover:text-primary"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-soft text-navy"><MessageCircle className="size-5" aria-hidden="true" /></span><span className="text-sm font-bold text-navy">{t("trust.whatsapp")}</span></a></li>
         </ul>
       </section>
 
       <section className="bg-surface-muted">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="rounded-2xl border border-border/80 bg-card p-3 shadow-card md:p-4">
-            <div className="mb-3 px-1"><h2 className="text-sm font-extrabold text-navy">Start with what your home needs</h2><p className="mt-0.5 text-xs text-muted-foreground">Search reviewed worker profiles in a few taps. No account needed.</p></div>
+            <div className="mb-3 px-1"><h2 className="text-sm font-extrabold text-navy">{t("search.title")}</h2><p className="mt-0.5 text-xs text-muted-foreground">{t("search.description")}</p></div>
             <SearchBar />
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
-        <SectionHeading eyebrow="Find the right fit" title="Browse by job category" description="Start with the skills your home needs." action={<Link to="/workers" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">See all categories <ArrowRight className="size-4" /></Link>} />
+        <SectionHeading eyebrow={t("categories.eyebrow")} title={t("categories.title")} description={t("categories.description")} action={<Link to="/workers" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">{t("categories.all")} <ArrowRight className="size-4" /></Link>} />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
           {HOME_CATEGORIES.map((item) => (
             <Link key={item.key} to="/workers" search={{ category: item.category }} className="reveal group overflow-hidden rounded-2xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card motion-reduce:transform-none">
               <ImageSlot photo={CATEGORY_PHOTOS[item.key] ?? null} width={600} height={400} className="aspect-[3/2] w-full" />
               <span className="flex items-center justify-between gap-2 p-3.5 sm:p-4">
-                <span className="text-sm font-extrabold text-navy sm:text-base">{item.label}</span>
+                <span className="text-sm font-extrabold text-navy sm:text-base">{t(item.label)}</span>
                 <ArrowRight className="size-4 shrink-0 text-primary transition group-hover:translate-x-0.5" aria-hidden="true" />
               </span>
             </Link>
@@ -99,20 +101,20 @@ function Index() {
 
       <section className="border-y border-border bg-surface-muted py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading eyebrow="Extra visibility" title="Featured workers" description="Paid visibility only appears after our team confirms payment. Every profile still goes through review." action={<Link to="/workers" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">View all <ArrowRight className="size-4" /></Link>} />
+          <SectionHeading eyebrow={t("featured.eyebrow")} title={t("featured.title")} description={t("featured.description")} action={<Link to="/workers" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">{t("featured.viewAll")} <ArrowRight className="size-4" /></Link>} />
           {featured.length > 0 ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{featured.map((worker) => <WorkerCard key={worker.id} worker={worker} />)}</div> : <EmptyState icon={Sparkles} title="Featured profiles are coming soon"><p>Paid boosts activate only after payment is confirmed. Browse all approved workers to find your next household helper.</p><Link to="/workers" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">Browse approved workers <ArrowRight className="size-4" /></Link></EmptyState>}
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
-        <SectionHeading eyebrow="Fresh opportunities" title="Latest jobs" description="A place for reviewed household vacancies and new ways to connect with employers." action={<Link to="/jobs" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">Find a job <ArrowRight className="size-4" /></Link>} />
+        <SectionHeading eyebrow={t("jobs.eyebrow")} title={t("jobs.title")} description={t("jobs.description")} action={<Link to="/jobs" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">Find a job <ArrowRight className="size-4" /></Link>} />
         <JobsEmpty compact />
       </section>
 
       <section className="border-y border-border bg-surface-muted py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading eyebrow="New on HomeStaff" title="Recently reviewed workers" description="Meet the newest approved profiles on the marketplace." action={<Link to="/workers" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">View all <ArrowRight className="size-4" /></Link>} />
-          {recent.length > 0 ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{recent.map((worker) => <WorkerCard key={worker.id} worker={worker} />)}</div> : <EmptyState icon={Users} title="Your profile could be next"><p>Registration is free. Submit your details and our team will review your profile before it appears publicly.</p><Link to="/register" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-bold text-navy hover:border-primary">Register as a Worker <ArrowRight className="size-4" /></Link></EmptyState>}
+          <SectionHeading eyebrow={t("recent.eyebrow")} title={t("recent.title")} description={t("recent.description")} action={<Link to="/workers" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">View all <ArrowRight className="size-4" /></Link>} />
+          {recent.length > 0 ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{recent.map((worker) => <WorkerCard key={worker.id} worker={worker} />)}</div> : <EmptyState icon={Users} title="Your profile could be next"><p>Registration is free. Submit your details and our team will review your profile before it appears publicly.</p><Link to="/register" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-bold text-navy hover:border-primary">{t("cta.button")} <ArrowRight className="size-4" /></Link></EmptyState>}
         </div>
       </section>
 
@@ -121,7 +123,7 @@ function Index() {
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
         <div className="grid gap-6 rounded-3xl bg-primary p-7 text-primary-foreground md:grid-cols-[1fr_auto] md:items-center md:p-10">
-          <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-soft">For workers</p><h2 className="mt-2 text-2xl font-extrabold md:text-3xl">Ready for your next opportunity?</h2><p className="mt-2 max-w-lg text-sm leading-6 text-primary-foreground/85">Create a free profile and let families across Zimbabwe find you. Your information stays private until our team approves it.</p></div>
+          <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-gold-soft">{t("cta.eyebrow")}</p><h2 className="mt-2 text-2xl font-extrabold md:text-3xl">{t("cta.title")}</h2><p className="mt-2 max-w-lg text-sm leading-6 text-primary-foreground/85">{t("cta.description")}</p></div>
           <Link to="/register" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-background px-6 text-sm font-bold text-navy transition hover:bg-gold-soft">Register as a Worker <ArrowRight className="size-4" /></Link>
         </div>
       </section>
