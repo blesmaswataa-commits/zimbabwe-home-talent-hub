@@ -217,6 +217,13 @@ export const getAdminData = createServerFn({ method: "POST" })
     [workers, privateRows, payments, interviews, inbox, settings, interviewEvents].forEach((r) =>
       check(r.error),
     );
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const jobDb = supabaseAdmin as unknown as {
+      rpc: (name: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+    };
+    const jobResult = await jobDb.rpc("homestaff_admin_job_posts");
+    if (jobResult.error) throw new Error(jobResult.error.message);
+    const jobPosts = Array.isArray(jobResult.data) ? jobResult.data : [];
     const profiles = await Promise.all(
       (workers.data ?? []).map(async (w) => {
         const p = privateRows.data?.find((p) => p.worker_id === w.id);
@@ -238,6 +245,7 @@ export const getAdminData = createServerFn({ method: "POST" })
       inbox: inbox.data ?? [],
       settings: settings.data,
       interviewEvents: interviewEvents.data ?? [],
+      jobPosts,
     };
   });
 const actionSchema = z.discriminatedUnion("action", [
@@ -260,6 +268,7 @@ const actionSchema = z.discriminatedUnion("action", [
     status: z.enum(["new", "resolved"]),
   }),
   z.object({ action: z.literal("settings"), settings: settingsSchema }),
+  z.object({ action: z.literal("job_moderate"), id: z.string().uuid(), status: z.enum(["approved", "rejected", "closed"]), note: z.string().max(1500) }),
 ]);
 export type AdminAction = z.infer<typeof actionSchema>;
 export const adminAction = createServerFn({ method: "POST" })
@@ -300,6 +309,16 @@ export const adminAction = createServerFn({ method: "POST" })
       check((await client.from("inbox").update({ status: data.status }).eq("id", data.id)).error);
     if (data.action === "settings")
       check((await client.from("business_settings").update(data.settings).eq("id", 1)).error);
+    if (data.action === "job_moderate") {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const jobDb = supabaseAdmin as unknown as {
+        rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+      };
+      const result = await jobDb.rpc("homestaff_moderate_job_post", {
+        _job_id: data.id, _status: data.status, _admin_note: data.note,
+      });
+      if (result.error) throw new Error(result.error.message);
+    }
     return { ok: true };
   });
 const exportSchema = z.object({ kind: z.enum(["workers", "employers", "payments", "reports"]) });
