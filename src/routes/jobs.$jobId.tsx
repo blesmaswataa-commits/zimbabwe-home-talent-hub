@@ -2,12 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, Eye, Heart, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bookmark, BriefcaseBusiness, CalendarDays, Eye, Heart, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/site/empty-state";
 import { meta } from "@/components/site/page";
 import { publicJobPostsQuery } from "@/lib/marketplace.queries";
-import { recordPublicJobView, submitJobApplication } from "@/lib/job-posts.functions";
+import { recordPublicJobView, submitJobApplication, getJobInteractionState, toggleJobLike, toggleJobSave } from "@/lib/job-posts.functions";
 import { CATEGORIES } from "@/lib/workers";
 
 export const Route = createFileRoute("/jobs/$jobId")({
@@ -20,16 +20,29 @@ function JobDetailPage() {
   const { jobId } = Route.useParams();
   const { data: jobs } = useSuspenseQuery(publicJobPostsQuery);
   const recordView = useServerFn(recordPublicJobView);
+  const readInteraction = useServerFn(getJobInteractionState);
+  const likeJob = useServerFn(toggleJobLike);
+  const saveJob = useServerFn(toggleJobSave);
   const apply = useServerFn(submitJobApplication);
   const [coverMessage, setCoverMessage] = useState("");
   const [applicationError, setApplicationError] = useState<string | null>(null);
   const [applied, setApplied] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [liked, setLiked] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [likeCount, setLikeCount] = useState(job?.likes ?? 0);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [interactionBusy, setInteractionBusy] = useState(false);
   const job = jobs.find((item) => item.id === jobId);
   const visibleJobId = job?.id;
   useEffect(() => {
-    if (visibleJobId) void recordView({ data: { id: visibleJobId } }).catch(() => undefined);
-  }, [visibleJobId, recordView]);
+    if (!visibleJobId) return;
+    void recordView({ data: { id: visibleJobId } }).catch(() => undefined);
+    void readInteraction({ data: { job_id: visibleJobId } }).then((state) => {
+      setLiked(state.liked); setSaved(state.saved);
+    }).catch(() => undefined);
+    setLikeCount(job?.likes ?? 0);
+  }, [visibleJobId, recordView, readInteraction, job?.likes]);
   if (!job) return (
     <main className="mx-auto max-w-3xl px-4 py-14">
       <EmptyState icon={BriefcaseBusiness} title="Vacancy not available">
@@ -58,8 +71,23 @@ function JobDetailPage() {
         {job.requirements && <section className="mt-7"><h2 className="text-lg font-extrabold text-navy">Requirements</h2><p className="mt-3 whitespace-pre-line text-sm leading-7 text-muted-foreground">{job.requirements}</p></section>}
         <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-border pt-5 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1"><Eye className="size-4" />{job.views} views</span>
-          <span className="inline-flex items-center gap-1"><Heart className="size-4" />{job.likes} likes</span>
+          <span className="inline-flex items-center gap-1"><Heart className="size-4" />{likeCount} likes</span>
           <span>{job.applications} applications</span>
+        </div>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Button type="button" variant="outline" disabled={interactionBusy} onClick={async () => {
+            setInteractionBusy(true); setSaveError(null);
+            try { const result = await likeJob({ data: { job_id: job.id } }); setLiked(result.liked); setLikeCount((count) => Math.max(0, count + (result.liked ? 1 : -1))); }
+            catch { setSaveError("Sign in to like or save this vacancy."); }
+            finally { setInteractionBusy(false); }
+          }}><Heart className={liked ? "fill-current" : ""} /> {liked ? "Liked" : "Like"} ({likeCount})</Button>
+          <Button type="button" variant="outline" disabled={interactionBusy} onClick={async () => {
+            setInteractionBusy(true); setSaveError(null);
+            try { const result = await saveJob({ data: { job_id: job.id } }); setSaved(result.saved); }
+            catch { setSaveError("Sign in to like or save this vacancy."); }
+            finally { setInteractionBusy(false); }
+          }}><Bookmark className={saved ? "fill-current" : ""} /> {saved ? "Saved" : "Save job"}</Button>
+          {saveError && <p role="alert" className="text-xs text-destructive">{saveError} <Link to="/auth" search={{ next: "applications" }} className="font-bold underline">Sign in</Link>.</p>}
         </div>
         <div className="mt-7 rounded-xl bg-primary-soft p-4">
           <h2 className="font-bold text-navy">Interested in this vacancy?</h2>
