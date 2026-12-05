@@ -24,7 +24,7 @@ import {
 export const getMarketplace = createServerFn({ method: "GET" }).handler(async () => {
   const client = publicClient(process.env["SUPABASE_URL"], process.env["SUPABASE_PUBLISHABLE_KEY"]);
   const [workers, settings] = await Promise.all([
-    client.from("workers").select("*").order("created_at", { ascending: false }),
+    client.from("workers").select("id,name,category,city,suburb,experience,salary,arrangement,availability,intro,photo_path,status,listing,boost_expires_at,created_at").order("created_at", { ascending: false }),
     client.from("business_settings").select("*").eq("id", 1).single(),
   ]);
   check(workers.error);
@@ -34,10 +34,24 @@ export const getMarketplace = createServerFn({ method: "GET" }).handler(async ()
   const profiles = await Promise.all(
     (workers.data ?? [])
       .filter((w) => w.status === "approved")
-      .map(async (w) => toWorker(w, await signedFile(supabaseAdmin, w.photo_path))),
+      .map(async (w) => toWorker({ ...w, phone: "", auth_user_id: null } as import("./marketplace").WorkerRow, await signedFile(supabaseAdmin, w.photo_path))),
   );
   return { workers: profiles, settings: settings.data };
 });
+const workerContactSchema = z.object({ workerId: z.string().uuid() });
+export const getWorkerContact = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => workerContactSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    const result = await context.supabase
+      .from("workers")
+      .select("phone")
+      .eq("id", data.workerId)
+      .eq("status", "approved")
+      .maybeSingle();
+    if (result.error || !result.data) throw new Error("This worker is not available.");
+    return { phone: result.data.phone };
+  });
 export const registerWorker = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: FormData) => {
