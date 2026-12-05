@@ -42,6 +42,7 @@ function PostJobPage() {
         application_deadline: String(fd.get("application_deadline") ?? "") || null,
       } });
       setSubmitted(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
       event.currentTarget.reset();
     } catch (e) {
       setError(errorMessage(e));
