@@ -47,21 +47,21 @@ export function InterviewForm({ workerId }: { workerId: string }) {
       setBusy(false);
     }
   }
-  if (signedIn === null) return <p role="status">Checking sign-in…</p>;
+  if (signedIn === null) return <p role="status">{t("interview.checking")}</p>;
   if (!signedIn)
     return (
       <Button asChild>
         <Link to="/auth" search={{ next: "interviews" }}>
-          Sign in to request an interview
+          {t("interview.signIn")}
         </Link>
       </Button>
     );
   if (sent)
     return (
       <div role="status" className="space-y-3 text-navy">
-        <p>Request sent. Your interview is not confirmed until the worker accepts.</p>
+        <p>{t("interview.sent")}</p>
         <Button asChild variant="outline">
-          <Link to="/interviews">View my interviews</Link>
+          <Link to="/interviews">{t("interview.view")}</Link>
         </Button>
       </div>
     );
@@ -84,7 +84,7 @@ export function InterviewForm({ workerId }: { workerId: string }) {
       <FormError error={error} />
       <Button type="submit" disabled={busy} className="h-11">
         <CalendarCheck />
-        {busy ? {t("interview.sending")} : {t("interview.send")}}
+        {busy ? t("interview.sending") : t("interview.send")}
       </Button>
     </form>
   );
