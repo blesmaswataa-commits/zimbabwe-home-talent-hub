@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { CATEGORIES, type Listing, type Worker } from './workers';
 import type { Database } from '@/integrations/supabase/types';
 
-export const BOOST_PLANS = { featured: { days: 7, price: 5 }, premium: { days: 30, price: 20 } } as const;
+export const BOOST_PLANS = { featured: { days: 7, price: 1 }, premium: { days: 30, price: 3 } } as const;
 export const phoneSchema = z.string().trim().regex(/^\+?[0-9 ()-]{9,20}$/, 'Enter a valid phone number, including country code.').transform(v => { const n = v.replace(/\D/g, ''); return n.startsWith('0') ? `263${n.slice(1)}` : n; });
 export const registrationSchema = z.object({
  name: z.string().trim().min(2).max(100), phone: phoneSchema,
