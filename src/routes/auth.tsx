@@ -38,7 +38,7 @@ function Auth() {
         if (!data.user) return;
         const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
         await navigate({
-          to: next === "interviews" || !role.data ? "/interviews" : "/admin",
+          to: next === "register" ? "/register" : next === "interviews" || !role.data ? "/interviews" : "/admin",
           replace: true,
         });
       });
@@ -66,7 +66,7 @@ function Auth() {
         const r = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/auth?next=interviews` },
+          options: { emailRedirectTo: `${window.location.origin}/auth?next=${next === 'register' ? 'register' : 'interviews'}` },
         });
         if (r.error) throw r.error;
         if (r.data.session) await destination();
