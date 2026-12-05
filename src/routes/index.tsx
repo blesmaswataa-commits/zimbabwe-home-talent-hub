@@ -39,12 +39,12 @@ function Index() {
       <section className="relative isolate flex min-h-[500px] items-center overflow-hidden bg-hero-gradient text-navy-foreground md:min-h-[600px]">
         {HERO_PHOTO && (
           <>
-            <ImageSlot photo={HERO_PHOTO} width={1600} height={900} priority className="absolute inset-0 -z-20 size-full" captionClassName="bottom-3 right-3" />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-forest-deep/95 via-forest-deep/75 to-forest-deep/35" aria-hidden="true" />
+            <ImageSlot photo={HERO_PHOTO} width={1600} height={900} priority className="absolute inset-0 z-0 size-full" captionClassName="bottom-3 right-3" />
+            <div className="absolute inset-0 z-10 bg-gradient-to-r from-forest-deep/95 via-forest-deep/75 to-forest-deep/35" aria-hidden="true" />
           </>
         )}
         <div className="absolute inset-x-0 top-0 h-1 bg-gold" aria-hidden="true" />
-        <div className="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+        <div className="relative z-20 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
           <div className="max-w-3xl animate-fade-up">
             <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-navy-foreground/10 px-3 py-1.5 text-xs font-bold text-gold">
               <ShieldCheck className="size-3.5" aria-hidden="true" /> {t("hero.eyebrow")}
