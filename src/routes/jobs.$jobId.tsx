@@ -58,7 +58,7 @@ function JobDetailPage() {
         <div className="mt-7 rounded-xl bg-primary-soft p-4">
           <h2 className="font-bold text-navy">Interested in this vacancy?</h2>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">Sign in to apply. Never pay a recruitment fee to submit an application.</p>
-          <Button asChild className="mt-4"><Link to="/auth">Sign in to apply <ArrowRight className="size-4" /></Link></Button>
+          <Button asChild className="mt-4"><Link to="/auth" search={{ next: "applications" }}>Sign in to apply <ArrowRight className="size-4" /></Link></Button>
         </div>
       </article>
     </main>
