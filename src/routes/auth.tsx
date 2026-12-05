@@ -6,9 +6,9 @@ import { inputClass, Field, FormError, errorMessage } from "@/components/site/fo
 import { meta } from "@/components/site/page";
 import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; next?: "interviews" } => ({
+  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; next?: "interviews" | "register" } => ({
     ...(s["recovery"] === true || s["recovery"] === "true" ? { recovery: true } : {}),
-    ...(s["next"] === "interviews" ? { next: "interviews" as const } : {}),
+    ...(s["next"] === "interviews" || s["next"] === "register" ? { next: s["next"] as "interviews" | "register" } : {}),
   }),
   head: () => ({
     meta: [
@@ -48,7 +48,7 @@ function Auth() {
     if (!data.user) return;
     const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
     await navigate({
-      to: next === "interviews" || !role.data ? "/interviews" : "/admin",
+      to: next === "register" ? "/register" : next === "interviews" || !role.data ? "/interviews" : "/admin",
       replace: true,
     });
   }
@@ -111,7 +111,7 @@ function Auth() {
               ? "Reset password"
               : "Choose a new password"}
       </h1>
-      <p className="mt-2 text-sm text-muted-foreground">HomeStaff Zimbabwe · Employers & team</p>
+      <p className="mt-2 text-sm text-muted-foreground">HomeStaff Zimbabwe · Workers, employers & team</p>
       <form onSubmit={send} className="mt-7 space-y-5">
         {mode !== "recovery" && (
           <Field label="Email">
