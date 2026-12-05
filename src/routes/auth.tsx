@@ -7,9 +7,9 @@ import { meta } from "@/components/site/page";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/language";
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; next?: "interviews" | "register" | "shortlist" } => ({
+  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; next?: "interviews" | "register" | "shortlist" | "applications" } => ({
     ...(s["recovery"] === true || s["recovery"] === "true" ? { recovery: true } : {}),
-    ...(s["next"] === "interviews" || s["next"] === "register" || s["next"] === "shortlist" ? { next: s["next"] as "interviews" | "register" | "shortlist" } : {}),
+    ...(s["next"] === "interviews" || s["next"] === "register" || s["next"] === "shortlist" || s["next"] === "applications" ? { next: s["next"] as "interviews" | "register" | "shortlist" | "applications" } : {}),
   }),
   head: () => ({
     meta: [
@@ -40,7 +40,7 @@ function Auth() {
         if (!data.user) return;
         const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
         await navigate({
-          to: next === "register" ? "/register" : next === "shortlist" ? "/shortlist" : next === "interviews" || !role.data ? "/interviews" : "/admin",
+          to: next === "register" ? "/register" : next === "shortlist" ? "/shortlist" : next === "applications" ? "/applications" : next === "interviews" || !role.data ? "/interviews" : "/admin",
           replace: true,
         });
       });
@@ -68,7 +68,7 @@ function Auth() {
         const r = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/auth?next=${next === 'register' ? 'register' : next === 'shortlist' ? 'shortlist' : 'interviews'}` },
+          options: { emailRedirectTo: `${window.location.origin}/auth?next=${next === 'register' ? 'register' : next === 'shortlist' ? 'shortlist' : next === 'applications' ? 'applications' : 'interviews'}` },
         });
         if (r.error) throw r.error;
         if (r.data.session) await destination();
