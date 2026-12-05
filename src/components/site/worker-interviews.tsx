@@ -3,12 +3,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { getWorkerInterviews, workerInterviewAction } from "@/lib/interviews.functions";
 import { InterviewList } from "./interview-list";
 import { FormError, errorMessage } from "./forms";
+import { useLanguage } from "@/lib/language";
 
 export function WorkerInterviews({
   managementKey,
 }: {
   managementKey: { id: string; token: string };
 }) {
+  const { t } = useLanguage();
   const read = useServerFn(getWorkerInterviews),
     action = useServerFn(workerInterviewAction);
   const qc = useQueryClient();
