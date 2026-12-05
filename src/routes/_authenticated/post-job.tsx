@@ -57,6 +57,7 @@ function PostJobPage() {
         <p className="mt-3 text-sm leading-6 text-muted-foreground">Your vacancy is now <strong>Pending</strong>. It will only appear publicly after HomeStaff approves it.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button onClick={() => setSubmitted(false)}>Post another vacancy</Button>
+          <Button asChild variant="outline"><Link to="/my-vacancies">My vacancies</Link></Button>
           <Button asChild variant="outline"><Link to="/jobs">View job listings</Link></Button>
         </div>
       </div>
