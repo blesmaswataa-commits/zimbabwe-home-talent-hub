@@ -19,7 +19,7 @@ export function ImageSlot({
   return (
     <div className={`relative overflow-hidden ${className}`}>
       <picture>
-        {photo.mobile && <source media="(max-width: 640px)" srcSet={photo.mobile} type="image/webp" />}
+        {photo.mobile && <source media="(max-width: 640px)" srcSet={photo.mobile} />}
         <img
           src={photo.desktop}
           alt={photo.alt}
