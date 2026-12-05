@@ -376,6 +376,7 @@ export type Database = {
       }
       workers: {
         Row: {
+          auth_user_id: string | null
           arrangement: string
           availability: string
           boost_expires_at: string | null
@@ -395,6 +396,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          auth_user_id?: string | null
           arrangement: string
           availability: string
           boost_expires_at?: string | null
