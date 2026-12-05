@@ -132,3 +132,39 @@ export const updateJobApplicationStatus = createServerFn({ method: "POST" })
     if (result.error) throw new Error(result.error.message);
     return { ok: true };
   });
+
+const jobInteractionSchema = z.object({ job_id: z.string().uuid() });
+export const toggleJobLike = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => jobInteractionSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as unknown as RpcClient;
+    const result = await db.rpc("homestaff_toggle_job_like", { _user_id: context.userId, _job_id: data.job_id });
+    if (result.error) throw new Error(result.error.message);
+    return { liked: !!result.data };
+  });
+export const toggleJobSave = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => jobInteractionSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as unknown as RpcClient;
+    const result = await db.rpc("homestaff_toggle_job_save", { _user_id: context.userId, _job_id: data.job_id });
+    if (result.error) throw new Error(result.error.message);
+    return { saved: !!result.data };
+  });
+export const getMySavedJobs = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as unknown as RpcClient;
+    const result = await db.rpc("homestaff_my_saved_jobs", { _user_id: context.userId });
+    if (result.error) throw new Error("Unable to load saved vacancies.");
+    return (Array.isArray(result.data) ? result.data : []) as Array<{
+      id: string; title: string; category: string; city: string; suburb: string;
+      salary_min: number | null; salary_max: number | null; salary_currency: string;
+      arrangement: string; employment_type: string; description: string; application_deadline: string | null;
+      created_at: string;
+    }>;
+  });
