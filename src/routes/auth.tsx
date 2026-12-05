@@ -66,7 +66,7 @@ function Auth() {
         const r = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/auth?next=${next === 'register' ? 'register' : 'interviews'}` },
+          options: { emailRedirectTo: `${window.location.origin}/auth?next=${next === 'register' ? 'register' : next === 'shortlist' ? 'shortlist' : 'interviews'}` },
         });
         if (r.error) throw r.error;
         if (r.data.session) await destination();
