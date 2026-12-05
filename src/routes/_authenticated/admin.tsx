@@ -196,22 +196,22 @@ function Operations() {
         aria-label="Admin sections"
         className="mt-8 flex flex-wrap gap-1 border-b border-border pb-3"
       >
-        {tabs.map((t) => (
+        {tabs.map((tabItem) => (
           <Button
-            key={t.id}
+            key={tabItem.id}
             role="tab"
-            aria-selected={tab === t.id}
-            variant={tab === t.id ? "default" : "ghost"}
+            aria-selected={tab === tabItem.id}
+            variant={tab === tabItem.id ? "default" : "ghost"}
             onClick={() => {
-              setTab(t.id);
+              setTab(tabItem.id);
               setSelected(null);
               setNotice("");
               setError(null);
             }}
           >
-            <t.icon />
-            {t("admin." + t.id)}
-            {t.id === "reports" &&
+            <tabItem.icon />
+            {t("admin." + tabItem.id)}
+            {tabItem.id === "reports" &&
               data.inbox.some((i) => i.kind === "report" && i.status === "new") && (
                 <span className="font-bold">•</span>
               )}
