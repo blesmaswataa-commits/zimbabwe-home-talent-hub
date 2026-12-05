@@ -22,9 +22,13 @@ AS $$
       WHERE user_id = _user_id
         AND role = _role
     );
-$$;
+$;
+--> statement-breakpoint
 
 REVOKE ALL ON FUNCTION public.has_role(uuid, public.app_role) FROM PUBLIC;
+--> statement-breakpoint
 REVOKE ALL ON FUNCTION public.has_role(uuid, public.app_role) FROM anon;
+--> statement-breakpoint
 GRANT EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) TO authenticated;
+--> statement-breakpoint
 GRANT EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) TO service_role;
