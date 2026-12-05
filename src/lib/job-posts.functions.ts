@@ -168,3 +168,14 @@ export const getMySavedJobs = createServerFn({ method: "GET" })
       created_at: string;
     }>;
   });
+
+export const getJobInteractionState = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => jobInteractionSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as unknown as RpcClient;
+    const result = await db.rpc("homestaff_job_interaction_state", { _user_id: context.userId, _job_id: data.job_id });
+    if (result.error) throw new Error("Unable to load saved status.");
+    return (result.data ?? { liked: false, saved: false }) as { liked: boolean; saved: boolean };
+  });
