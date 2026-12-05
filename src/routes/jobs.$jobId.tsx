@@ -95,7 +95,7 @@ function JobDetailPage() {
             <p className="mt-1 text-sm leading-6 text-muted-foreground">Send a short message to the employer. You must be signed in to apply. Never pay a recruitment fee to submit an application.</p>
             <form className="mt-4 space-y-3" onSubmit={async (event: FormEvent<HTMLFormElement>) => {
               event.preventDefault(); setSubmitting(true); setApplicationError(null);
-              try { await apply({ data: { job_id: job.id, worker_id: null, cover_message: coverMessage } }); setApplied(true); }
+              try { await apply({ data: { job_id: job.id, worker_id: null, cover_message: coverMessage } }); setApplied(true); window.scrollTo({ top: 0, behavior: "smooth" }); }
               catch (e) { setApplicationError(e instanceof Error ? e.message : "Unable to submit your application."); }
               finally { setSubmitting(false); }
             }}>
