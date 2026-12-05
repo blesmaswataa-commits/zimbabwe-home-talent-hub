@@ -125,7 +125,7 @@ function Auth() {
             />
           </Field>
         )}
-        {mode !== "recovery" && (
+        {mode !== "reset" && (
           <Field label={mode === "recovery" ? "New password" : "Password"}>
             <input
               type="password"
