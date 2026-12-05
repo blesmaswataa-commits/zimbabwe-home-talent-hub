@@ -1,22 +1,33 @@
 /**
- * Licensed homepage photos. Leave a slot as null to show the green gradient.
- * Put WebP files in /public/images and set the paths here. Set `stock: true`
- * for stock photos so the "Illustrative photo" caption is shown.
+ * Licensed Pexels photos for the public marketplace.
+ * Keep the selected domestic-cleaning photo in a category card, not the hero.
+ * Pexels images are served from their image CDN and remain labelled as illustrative.
  */
 export type SitePhoto = {
-  desktop: string; // ~1600x900 WebP, aim for <= 200 KB
-  mobile?: string; // ~780x1000 WebP for phones
+  desktop: string;
+  mobile?: string;
   alt: string;
   stock: boolean;
 };
 
+// No hero photo was selected; retain the branded forest-green hero.
 export const HERO_PHOTO: SitePhoto | null = null;
 
+const pexels = (id: number, width = 900) =>
+  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${width}`;
+
+const photo = (id: number, alt: string): SitePhoto => ({
+  desktop: pexels(id),
+  alt,
+  stock: true,
+});
+
 export const CATEGORY_PHOTOS: Record<string, SitePhoto | null> = {
-  maid: null,
-  nanny: null,
-  cook: null,
-  gardener: null,
-  caregiver: null,
-  housekeeper: null,
+  // Selected domestic-cleaning image discussed for this section (not the hero).
+  maid: photo(6195125, "Domestic cleaner working in a home kitchen"),
+  nanny: photo(7414391, "Babysitter providing attentive care to a young child"),
+  cook: photo(12911581, "Home cook preparing breakfast in a modern kitchen"),
+  gardener: photo(7156426, "Gardener tending plants in a greenhouse"),
+  caregiver: photo(29372727, "Caregiver supporting an older woman at home"),
+  housekeeper: photo(9462621, "Housekeeper making a bed in a bright bedroom"),
 };
