@@ -3,12 +3,13 @@ import { Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "./logo";
+import { useLanguage } from "@/lib/language";
 
 const NAV = [
-  { to: "/workers", label: "Find a Worker" },
-  { to: "/jobs", label: "Find a Job" },
-  { to: "/how-it-works", label: "How it works" },
-  { to: "/pricing", label: "For Workers" },
+  { to: "/workers", label: "nav.workers" },
+  { to: "/jobs", label: "nav.jobs" },
+  { to: "/how-it-works", label: "nav.how" },
+  { to: "/pricing", label: "nav.forWorkers" },
 ] as const;
 
 export function SiteHeader() {
@@ -28,7 +29,7 @@ export function SiteHeader() {
           </span>
         </Link>
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Main navigation">
-          {NAV.map((item) => (
+          <label className="mb-2 mt-3 block text-xs font-bold uppercase tracking-wide text-muted-foreground" htmlFor="mobile-site-language">Language / Mutauro / Ulimi</label>\n          <select id="mobile-site-language" value={language} onChange={(event) => setLanguage(event.target.value as "en" | "sn" | "nd")} className="mb-3 h-11 w-full rounded-xl border border-border bg-background px-3 text-sm font-semibold text-navy"><option value="en">English</option><option value="sn">Shona</option><option value="nd">Ndebele</option></select>\n          {NAV.map((item) => (
             <Link
               key={item.to}
               to={item.to}
@@ -71,7 +72,7 @@ export function SiteHeader() {
           size="icon"
           className="grid size-10 shrink-0 place-items-center rounded-xl border-border lg:hidden"
           onClick={() => setOpen((value) => !value)}
-          aria-label={open ? "Close menu" : "Open menu"}
+          aria-label={open ? "Close menu" : t("nav.menu")}
           aria-expanded={open}
         >
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
