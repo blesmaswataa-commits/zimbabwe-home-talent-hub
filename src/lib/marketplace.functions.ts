@@ -99,10 +99,11 @@ export const registerWorker = createServerFn({ method: "POST" })
     }
   });
 export const submitMessage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => messageSchema.parse(data))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
-    await limit(client, "inbox", 10);
+    await limit(client, `inbox:${context.userId}`, 10);
     const { website, ...message } = data;
     if (message.worker_id) {
       const { data: w } = await client
@@ -117,10 +118,13 @@ export const submitMessage = createServerFn({ method: "POST" })
     return { ok: true };
   });
 export const manageRegistration = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => managementSchema.parse(data))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
-    await limit(client, "management", 60);
+    await limit(client, `management:${context.userId}`, 60);
+    const ownership = await client.from("workers").select("auth_user_id").eq("id", data.id).maybeSingle();
+    if (ownership.error || ownership.data?.auth_user_id !== context.userId) throw new Error("This profile is not linked to your account. Contact HomeStaff to verify and claim an existing profile.");
     const privateData = await authorizeManagement(client, data.id, data.token);
     const worker = await client.from("workers").select("*").eq("id", data.id).single();
     check(worker.error);
@@ -139,19 +143,25 @@ export const manageRegistration = createServerFn({ method: "POST" })
     };
   });
 export const withdrawRegistration = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => managementSchema.parse(data))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
-    await limit(client, "management", 60);
+    await limit(client, `management:${context.userId}`, 60);
+    const ownership = await client.from("workers").select("auth_user_id").eq("id", data.id).maybeSingle();
+    if (ownership.error || ownership.data?.auth_user_id !== context.userId) throw new Error("This profile is not linked to your account. Contact HomeStaff to verify and claim an existing profile.");
     await authorizeManagement(client, data.id, data.token);
     check((await client.from("workers").update({ status: "removed" }).eq("id", data.id)).error);
     return { ok: true };
   });
 export const submitPayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => paymentSchema.parse(data))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
-    await limit(client, "payment", 10);
+    await limit(client, `payment:${context.userId}`, 10);
+    const ownership = await client.from("workers").select("auth_user_id").eq("id", data.id).maybeSingle();
+    if (ownership.error || ownership.data?.auth_user_id !== context.userId) throw new Error("This profile is not linked to your account. Contact HomeStaff to verify and claim an existing profile.");
     await authorizeManagement(client, data.id, data.token);
     const { data: w } = await client.from("workers").select("*").eq("id", data.id).single();
     if (!w || w.status !== "approved") throw new Error("Your profile must be approved first.");
