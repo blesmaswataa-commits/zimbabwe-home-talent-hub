@@ -415,6 +415,7 @@ export type Database = {
           suburb: string
         }
         Update: {
+          auth_user_id?: string | null
           arrangement?: string
           availability?: string
           boost_expires_at?: string | null
