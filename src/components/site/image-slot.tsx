@@ -17,8 +17,8 @@ export function ImageSlot({
 }) {
   if (!photo) return <div className={`bg-slot-gradient ${className}`} aria-hidden="true" />;
   return (
-    <div className={`relative overflow-hidden ${className}`}>
-      <picture>
+    <div className={`relative isolate overflow-hidden ${className}`}>
+      <picture className="absolute inset-0 block size-full">
         {photo.mobile && <source media="(max-width: 640px)" srcSet={photo.mobile} />}
         <img
           src={photo.desktop}
@@ -28,7 +28,7 @@ export function ImageSlot({
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
           decoding="async"
-          className="size-full object-cover"
+          className="block size-full object-cover object-center"
         />
       </picture>
       {photo.stock && (
