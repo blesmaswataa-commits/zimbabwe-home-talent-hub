@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { getRequestHeader } from "@tanstack/react-start/server";
+import { hash } from "@/lib/marketplace.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { limit } from "@/lib/marketplace.server";
 
@@ -60,4 +62,17 @@ export const getPublicJobPosts = createServerFn({ method: "GET" })
       arrangement: string; employment_type: string; description: string; requirements: string;
       application_deadline: string | null; created_at: string; views: number; likes: number; applications: number;
     }>;
+  });
+
+export const recordPublicJobView = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data }) => {
+    const ip = getRequestHeader("cf-connecting-ip") || getRequestHeader("x-forwarded-for")?.split(",")[0] || "unknown";
+    const agent = getRequestHeader("user-agent") || "browser";
+    const viewerKey = await hash(`${ip}:${agent}`);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as unknown as RpcClient;
+    const result = await db.rpc("homestaff_record_job_view", { _job_id: data.id, _viewer_key: viewerKey });
+    if (result.error) throw new Error("Unable to record this view.");
+    return { recorded: !!result.data };
   });
