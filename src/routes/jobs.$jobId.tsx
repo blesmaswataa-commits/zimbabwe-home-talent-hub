@@ -19,6 +19,7 @@ export const Route = createFileRoute("/jobs/$jobId")({
 function JobDetailPage() {
   const { jobId } = Route.useParams();
   const { data: jobs } = useSuspenseQuery(publicJobPostsQuery);
+  const job = jobs.find((item) => item.id === jobId);
   const recordView = useServerFn(recordPublicJobView);
   const readInteraction = useServerFn(getJobInteractionState);
   const likeJob = useServerFn(toggleJobLike);
@@ -33,7 +34,6 @@ function JobDetailPage() {
   const [likeCount, setLikeCount] = useState(job?.likes ?? 0);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [interactionBusy, setInteractionBusy] = useState(false);
-  const job = jobs.find((item) => item.id === jobId);
   const visibleJobId = job?.id;
   useEffect(() => {
     if (!visibleJobId) return;
