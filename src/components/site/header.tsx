@@ -43,6 +43,7 @@ export function SiteHeader() {
         </nav>
         <div className="hidden items-center gap-3 lg:flex">
           <Link to="/shortlist" className="text-sm font-semibold text-muted-foreground transition-colors hover:text-navy">{t("nav.shortlist")}</Link>
+          <Link to="/auth" search={{ next: "applications" }} className="text-sm font-semibold text-muted-foreground transition-colors hover:text-navy">Applications</Link>
           <Link to="/auth" search={{ next: "interviews" }} className="text-sm font-semibold text-muted-foreground transition-colors hover:text-navy">{t("nav.interviews")}</Link>
           <LanguageSelect />
           <Link to="/auth" className="inline-flex h-10 items-center rounded-xl border border-border px-4 text-sm font-bold text-navy transition hover:bg-muted">{t("nav.login")}</Link>
@@ -57,6 +58,7 @@ export function SiteHeader() {
           <div className="mb-3"><LanguageSelect mobile /></div>
           {NAV.map((item) => <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t(item.label)}</Link>)}
           <Link to="/shortlist" onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t("nav.shortlist")}</Link>
+          <Link to="/auth" search={{ next: "applications" }} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">Applications</Link>
           <Link to="/auth" search={{ next: "interviews" }} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t("nav.interviews")}</Link>
           <Link to="/auth" onClick={() => setOpen(false)} className="mt-4 flex h-12 items-center justify-center rounded-xl border border-border font-bold text-navy">{t("nav.login")}</Link>
           <Link to="/register" onClick={() => setOpen(false)} className="mt-3 flex h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground">{t("nav.register")}</Link>
