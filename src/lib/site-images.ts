@@ -10,8 +10,13 @@ export type SitePhoto = {
   stock: boolean;
 };
 
-// No hero photo was selected; retain the branded forest-green hero.
-export const HERO_PHOTO: SitePhoto | null = null;
+// Wide Pexels photo for the homepage hero; the forest-green overlay preserves contrast.
+export const HERO_PHOTO: SitePhoto | null = {
+  desktop: pexels(6195198, 1800),
+  mobile: pexels(6195198, 900),
+  alt: "Domestic worker caring for a clean and welcoming family living space",
+  stock: true,
+};
 
 const pexels = (id: number, width = 900) =>
   `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${width}`;
