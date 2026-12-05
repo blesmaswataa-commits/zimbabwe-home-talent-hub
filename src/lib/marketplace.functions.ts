@@ -39,11 +39,12 @@ export const getMarketplace = createServerFn({ method: "GET" }).handler(async ()
   return { workers: profiles, settings: settings.data };
 });
 export const registerWorker = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: FormData) => {
     if (!(input instanceof FormData)) throw new Error("Invalid form.");
     return input;
   })
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const fields = registrationSchema.parse(Object.fromEntries(data.entries()));
     const photo = await validFile(data.get("photo"), true),
       cv = await validFile(data.get("cv"), false);
@@ -81,7 +82,7 @@ export const registerWorker = createServerFn({ method: "POST" })
         (
           await client
             .from("workers")
-            .insert({ ...profile, id, photo_path: photoPath, status: "pending", listing: "free" })
+            .insert({ ...profile, id, auth_user_id: context.userId, photo_path: photoPath, status: "pending", listing: "free" })
         ).error,
       );
       const privateResult = await client
