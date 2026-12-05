@@ -8,6 +8,7 @@ import { employerInterviewsQuery } from "@/lib/interviews.queries";
 import { employerInterviewAction } from "@/lib/interviews.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "@tanstack/react-router";
+import { useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/_authenticated/interviews")({
   head: () => ({
@@ -23,13 +24,14 @@ export const Route = createFileRoute("/_authenticated/interviews")({
   component: Interviews,
 });
 function Interviews() {
+  const { t } = useLanguage();
   const { data } = useSuspenseQuery(employerInterviewsQuery),
     qc = useQueryClient();
   const action = useServerFn(employerInterviewAction),
     navigate = useNavigate();
   return (
     <>
-      <PageHeader title="My interviews">Employer interviews</PageHeader>
+      <PageHeader title={t("interviews.title")}>{t("interviews.subtitle")}</PageHeader>
       <div className="mx-auto max-w-4xl px-4 py-8">
         <div className="mb-6 flex justify-end">
           <Button
