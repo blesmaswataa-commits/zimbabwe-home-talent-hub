@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, BriefcaseBusiness, CheckCircle2 } from "lucide-react";
@@ -14,7 +14,6 @@ export const Route = createFileRoute("/_authenticated/post-job")({
 
 function PostJobPage() {
   const submit = useServerFn(createJobPost);
-  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
