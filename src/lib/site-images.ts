@@ -1,6 +1,5 @@
 /**
  * Licensed Pexels photos for the public marketplace.
- * Keep the selected domestic-cleaning photo in a category card, not the hero.
  * Pexels images are served from their image CDN and remain labelled as illustrative.
  */
 export type SitePhoto = {
@@ -15,9 +14,9 @@ const pexels = (id: number, width = 900) =>
 
 // Wide Pexels photo for the homepage hero; the forest-green overlay preserves contrast.
 export const HERO_PHOTO: SitePhoto | null = {
-  desktop: pexels(6195198, 1800),
-  mobile: pexels(6195198, 900),
-  alt: "Domestic worker caring for a clean and welcoming family living space",
+  desktop: pexels(6197116, 1800),
+  mobile: pexels(6197116, 900),
+  alt: "Woman working in a clean and welcoming home",
   stock: true,
 };
 
