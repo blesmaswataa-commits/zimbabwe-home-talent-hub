@@ -23,8 +23,8 @@ export function WorkerInterviews({
   });
   return (
     <section className="border-t border-border pt-6">
-      <h2 className="mb-5 text-xl font-bold text-navy">My interviews</h2>
-      {q.isPending && <p role="status">Loading interviews…</p>}
+      <h2 className="mb-5 text-xl font-bold text-navy">{t("interview.mine")}</h2>
+      {q.isPending && <p role="status">{t("interview.loading")}</p>}
       <FormError error={q.error ? errorMessage(q.error) : null} />
       {q.data && (
         <InterviewList
