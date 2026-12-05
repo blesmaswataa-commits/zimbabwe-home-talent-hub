@@ -194,3 +194,28 @@ export const getMyJobPosts = createServerFn({ method: "GET" })
       status: string; admin_note: string; created_at: string; approved_at: string | null;
     }>;
   });
+
+
+export const getMyAccountOverview = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (role.error) throw new Error("Unable to verify your account permissions.");
+    if (role.data) return { isAdmin: true, worker: null, vacancyCount: 0, applicantCount: 0 };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [workerResult, jobsResult, applicationsResult] = await Promise.all([
+      supabaseAdmin.from("workers").select("id,name,status").eq("auth_user_id", context.userId).maybeSingle(),
+      (supabaseAdmin as unknown as RpcClient).rpc("homestaff_my_job_posts", { _employer_id: context.userId }),
+      (supabaseAdmin as unknown as RpcClient).rpc("homestaff_my_job_applications", { _user_id: context.userId }),
+    ]);
+    if (workerResult.error) throw new Error("Unable to load your worker profile.");
+    if (jobsResult.error || applicationsResult.error) throw new Error("Unable to load your account activity.");
+    const jobs = Array.isArray(jobsResult.data) ? jobsResult.data : [];
+    const appData = (applicationsResult.data ?? {}) as { applicant?: unknown[]; employer?: unknown[] };
+    return {
+      isAdmin: false,
+      worker: workerResult.data ?? null,
+      vacancyCount: jobs.length,
+      applicantCount: Array.isArray(appData.applicant) ? appData.applicant.length : 0,
+    };
+  });
