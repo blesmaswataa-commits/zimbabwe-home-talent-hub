@@ -26,6 +26,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { downloadCsv } from "@/lib/csv";
 import { Download } from "lucide-react";
 import { AdminInterviews } from "@/components/site/admin-interviews";
+import { useLanguage } from "@/lib/language";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
@@ -59,6 +60,7 @@ const tabs = [
 ] as const;
 type Tab = (typeof tabs)[number]["id"];
 function Admin() {
+  const { t } = useLanguage();
   const { isAdmin, user } = Route.useRouteContext();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -76,7 +78,7 @@ function Admin() {
             <ShieldCheck className="size-4" />
             Admin area
           </p>
-          <h1 className="mt-1 text-3xl font-extrabold text-navy">Dashboard</h1>
+          <h1 className="mt-1 text-3xl font-extrabold text-navy">{t("admin.dashboard")}</h1>
           <p className="mt-2 break-all text-sm text-muted-foreground">{user.email}</p>
         </div>
         <Button variant="outline" onClick={out}>
@@ -88,9 +90,9 @@ function Admin() {
         <Operations />
       ) : (
         <div className="py-12">
-          <h2 className="text-xl font-bold text-navy">No admin access</h2>
+          <h2 className="text-xl font-bold text-navy">{t("admin.noAccess")}</h2>
           <p className="mt-3 text-muted-foreground">
-            This account is signed in but cannot manage HomeStaff Zimbabwe.
+            {t("admin.noAccessText")}
           </p>
         </div>
       )}
@@ -98,6 +100,7 @@ function Admin() {
   );
 }
 function Operations() {
+  const { t } = useLanguage();
   const { data } = useSuspenseQuery(adminQuery);
   const qc = useQueryClient();
   const act = useServerFn(adminAction);
@@ -127,7 +130,7 @@ function Operations() {
       await act({ data: action });
       await qc.invalidateQueries({ queryKey: ["admin-data"] });
       await qc.invalidateQueries({ queryKey: ["marketplace"] });
-      setNotice("Saved.");
+      setNotice(t("admin.saved"));
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -170,17 +173,17 @@ function Operations() {
     <>
       <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-5">
         {[
-          { label: "Total workers", value: data.workers.length },
+          { label: t("admin.totalWorkers"), value: data.workers.length },
           {
-            label: "Pending approval",
+            label: t("admin.pending"),
             value: data.workers.filter((w) => w.status === "pending").length,
           },
           {
-            label: "Active listings",
+            label: t("admin.activeListings"),
             value: data.workers.filter((w) => w.status === "approved").length,
           },
-          { label: "Active boosts", value: boosts.length },
-          { label: "Confirmed revenue", value: `$${revenue.toFixed(2)}` },
+          { label: t("admin.activeBoosts"), value: boosts.length },
+          { label: t("admin.revenue"), value: `$${revenue.toFixed(2)}` },
         ].map((s) => (
           <div key={s.label} className="rounded-lg border border-border p-4">
             <p className="text-xs text-muted-foreground">{s.label}</p>
@@ -207,7 +210,7 @@ function Operations() {
             }}
           >
             <t.icon />
-            {t.label}
+            {t("admin." + t.id)}
             {t.id === "reports" &&
               data.inbox.some((i) => i.kind === "report" && i.status === "new") && (
                 <span className="font-bold">•</span>
@@ -216,7 +219,7 @@ function Operations() {
         ))}
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <span className="w-full text-sm font-semibold text-navy">Export CSV</span>
+        <span className="w-full text-sm font-semibold text-navy">{t("admin.export")}</span>
         <Button
           size="sm"
           variant="outline"
@@ -258,7 +261,7 @@ function Operations() {
                 <span className="sr-only">Search registrations</span>
                 <Search className="absolute left-3 top-3.5 size-4 text-muted-foreground" />
                 <input
-                  placeholder="Search name, city or phone"
+                  placeholder={t("admin.search")}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className={`${inputClass} pl-10`}
@@ -272,14 +275,14 @@ function Operations() {
               >
                 {["pending", "approved", "rejected", "removed", "all"].map((s) => (
                   <option key={s} value={s}>
-                    {s === "all" ? "All registrations" : s[0]?.toUpperCase() + s.slice(1)}
+                    {s === "all" ? t("admin.allRegistrations") : s[0]?.toUpperCase() + s.slice(1)}
                   </option>
                 ))}
               </select>
             </div>
             <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
               <div className="divide-y divide-border">
-                {filtered.length === 0 && <Empty text="No registrations in this view." />}
+                {filtered.length === 0 && <Empty text={t("admin.emptyRegistrations")} />}
                 {filtered.map((worker) => (
                   <div key={worker.id} className="flex items-center gap-3 py-4">
                     {worker.photoUrl && (
@@ -337,13 +340,13 @@ function Operations() {
                   )}
                   {w.reference_notes && (
                     <div>
-                      <h3 className="font-bold text-navy">Private references</h3>
+                      <h3 className="font-bold text-navy">{t("admin.privateReferences")}</h3>
                       <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">
                         {w.reference_notes}
                       </p>
                     </div>
                   )}
-                  <Field label="Review note (visible to the worker)">
+                  <Field label={t("admin.reviewNote")}>
                     <textarea
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
@@ -360,7 +363,7 @@ function Operations() {
                       }
                     >
                       <BadgeCheck />
-                      Approve
+                      {t("admin.approve")}
                     </Button>
                     <Button
                       variant="outline"
