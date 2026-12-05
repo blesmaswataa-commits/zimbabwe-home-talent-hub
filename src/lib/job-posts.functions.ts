@@ -179,3 +179,18 @@ export const getJobInteractionState = createServerFn({ method: "POST" })
     if (result.error) throw new Error("Unable to load saved status.");
     return (result.data ?? { liked: false, saved: false }) as { liked: boolean; saved: boolean };
   });
+
+export const getMyJobPosts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as unknown as RpcClient;
+    const result = await db.rpc("homestaff_my_job_posts", { _employer_id: context.userId });
+    if (result.error) throw new Error("Unable to load your vacancies.");
+    return (Array.isArray(result.data) ? result.data : []) as Array<{
+      id: string; title: string; category: string; city: string; suburb: string;
+      salary_min: number | null; salary_max: number | null; salary_currency: string;
+      arrangement: string; employment_type: string; description: string; application_deadline: string | null;
+      status: string; admin_note: string; created_at: string; approved_at: string | null;
+    }>;
+  });
