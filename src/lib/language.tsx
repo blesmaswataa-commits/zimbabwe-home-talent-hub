@@ -3,7 +3,18 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 export type Language = "en" | "sn" | "nd";
 
 const messages: Record<Language, Record<string, string>> = {
-  en: {},
+  en: {
+    "nav.workers": "Find a Worker", "nav.jobs": "Find a Job", "nav.how": "How it works", "nav.forWorkers": "For Workers", "nav.shortlist": "Shortlist", "nav.interviews": "Interviews", "nav.login": "Log in", "nav.register": "Register free", "nav.menu": "Open menu",
+    "hero.eyebrow": "Every profile is reviewed before publication", "hero.title1": "Real Workers.", "hero.title2": "Reviewed Profiles.", "hero.title3": "Trusted Connections.", "hero.description": "Find reliable household workers or your next job opportunity anywhere in Zimbabwe.", "hero.findWorkers": "FIND WORKERS", "hero.findJobs": "FIND A JOB",
+    "trust.reviewed": "Reviewed profiles", "trust.approved": "Approved listings", "trust.whatsapp": "WhatsApp support",
+    "search.title": "Start with what your household needs", "search.description": "Search reviewed worker profiles. No account required.",
+    "categories.eyebrow": "Find the right person", "categories.title": "Browse by role", "categories.description": "Start with the skills your household needs.", "categories.all": "View all categories", "categories.maid": "Domestic worker", "categories.nanny": "Nanny", "categories.cook": "Cook", "categories.gardener": "Gardener", "categories.caregiver": "Caregiver", "categories.housekeeper": "Housekeeper",
+    "featured.eyebrow": "More visibility", "featured.title": "Featured workers", "featured.description": "Profiles are promoted only after the team confirms payment.", "featured.viewAll": "View all",
+    "jobs.eyebrow": "New opportunities", "jobs.title": "Recent jobs", "jobs.description": "A place for reviewed domestic job listings.",
+    "recent.eyebrow": "New to HomeStaff", "recent.title": "Recently reviewed workers", "recent.description": "Explore newly approved profiles.", "recent.viewAll": "View all",
+    "cta.eyebrow": "For workers", "cta.title": "Ready for your next opportunity?", "cta.description": "Create a free profile so families across Zimbabwe can find you.", "cta.button": "Register as a worker",
+    "footer.explore": "Explore", "footer.homeStaff": "HomeStaff", "footer.support": "Talk to our team", "footer.supportText": "Need help hiring or creating your profile? We are here to help.", "footer.built": "Built for Zimbabwean homes"
+  },
   sn: {
     "nav.workers": "Tsvaga Mushandi", "nav.jobs": "Tsvaga Basa", "nav.how": "Mashandiro azvo", "nav.forWorkers": "Kune Vashandi", "nav.shortlist": "Vandasarudza", "nav.interviews": "Hurukuro", "nav.login": "Pinda", "nav.register": "Nyoresa mahara", "nav.menu": "Vhura menyu",
     "hero.eyebrow": "Maprofile ese anoongororwa asati aburitswa", "hero.title1": "Vashandi Chaivo.", "hero.title2": "Maprofile Akaongororwa.", "hero.title3": "Kubatana Kwakavimbika.", "hero.description": "Tsvaga vashandi vemumba vakavimbika kana mikana yebasa muZimbabwe yose.", "hero.findWorkers": "TSVAGA VASHANDI", "hero.findJobs": "TSVAGA BASA",
@@ -36,7 +47,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>("en");
   useEffect(() => {
     const saved = window.localStorage.getItem("homestaff-language");
-    if (saved === "en" || saved === "sn" || saved === "nd") setLanguageState(saved);
+    const initial: Language = saved === "sn" || saved === "nd" ? saved : "en";
+    setLanguageState(initial);
+    document.documentElement.lang = initial;
   }, []);
   const setLanguage = (next: Language) => {
     setLanguageState(next);
