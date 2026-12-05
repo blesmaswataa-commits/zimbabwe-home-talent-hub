@@ -25,7 +25,6 @@ type SignedInUser = { email: string; isAdmin: boolean };
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<SignedInUser | null>(null);
-  const [authReady, setAuthReady] = useState(false);
   const { t } = useLanguage();
   const navigate = useNavigate();
 
@@ -38,10 +37,9 @@ export function SiteHeader() {
     void supabase.auth.getUser().then(({ data }) => {
       if (data.user) void loadUser({ id: data.user.id, email: data.user.email });
       else if (active) setCurrentUser(null);
-      if (active) setAuthReady(true);
-    });
+          });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session?.user) { setCurrentUser(null); setAuthReady(true); }
+      if (!session?.user) { setCurrentUser(null); }
       else void loadUser({ id: session.user.id, email: session.user.email });
     });
     return () => { active = false; subscription.unsubscribe(); };
