@@ -22,7 +22,7 @@ AS $$
       WHERE user_id = _user_id
         AND role = _role
     );
-$;
+$$;
 --> statement-breakpoint
 
 REVOKE ALL ON FUNCTION public.has_role(uuid, public.app_role) FROM PUBLIC;
