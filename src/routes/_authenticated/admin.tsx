@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import {
   BadgeCheck,
+  RefreshCw,
   CreditCard,
   Flag,
   LogOut,
@@ -103,7 +104,7 @@ function Admin() {
 }
 function Operations() {
   const { t } = useLanguage();
-  const { data } = useSuspenseQuery(adminQuery);
+  const { data } = useSuspenseQuery({ ...adminQuery, refetchOnMount: "always" });
   const qc = useQueryClient();
   const act = useServerFn(adminAction);
   const exp = useServerFn(exportAdminCsv);
@@ -116,7 +117,9 @@ function Operations() {
       setError(errorMessage(e));
     }
   }
-  const [tab, setTab] = useState<Tab>("workers"),
+  const jobPosts = data.jobPosts as Array<{ id: string; employer_id: string; title: string; category: string; city: string; suburb: string; salary_min: number | null; salary_max: number | null; salary_currency: string; arrangement: string; employment_type: string; description: string; requirements: string; application_deadline: string | null; status: string; admin_note: string; created_at: string }>;
+  const pendingJobCount = jobPosts.filter((job) => job.status === "pending").length;
+  const [tab, setTab] = useState<Tab>(pendingJobCount > 0 ? "jobs" : "workers"),
     [status, setStatus] = useState("pending"),
     [search, setSearch] = useState(""),
     [selected, setSelected] = useState<string | null>(null),
@@ -139,7 +142,6 @@ function Operations() {
       setBusy(false);
     }
   }
-  const jobPosts = data.jobPosts as Array<{ id: string; employer_id: string; title: string; category: string; city: string; suburb: string; salary_min: number | null; salary_max: number | null; salary_currency: string; arrangement: string; employment_type: string; description: string; requirements: string; application_deadline: string | null; status: string; admin_note: string; created_at: string }>;
   const w = data.workers.find((w) => w.id === selected);
   const workerName = (id: string) =>
     data.workers.find((w) => w.id === id)?.name ?? "Removed worker";
@@ -174,7 +176,7 @@ function Operations() {
   }
   return (
     <>
-      <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-6">
         {[
           { label: t("admin.totalWorkers"), value: data.workers.length },
           {
@@ -185,6 +187,7 @@ function Operations() {
             label: t("admin.activeListings"),
             value: data.workers.filter((w) => w.status === "approved").length,
           },
+          { label: "Pending vacancies", value: pendingJobCount },
           { label: t("admin.activeBoosts"), value: boosts.length },
           { label: t("admin.revenue"), value: `$${revenue.toFixed(2)}` },
         ].map((s) => (
@@ -213,7 +216,8 @@ function Operations() {
             }}
           >
             <tabItem.icon />
-            {t("admin." + tabItem.id)}
+            {tabItem.id === "jobs" ? tabItem.label : t("admin." + tabItem.id)}
+            {tabItem.id === "jobs" && pendingJobCount > 0 && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-extrabold text-amber-900">{pendingJobCount}</span>}
             {tabItem.id === "reports" &&
               data.inbox.some((i) => i.kind === "report" && i.status === "new") && (
                 <span className="font-bold">•</span>
@@ -221,7 +225,8 @@ function Operations() {
           </Button>
         ))}
       </div>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <Button size="sm" variant="outline" onClick={() => void qc.invalidateQueries({ queryKey: ["admin-data"] })}><RefreshCw className="size-4" /> Refresh dashboard</Button>
         <span className="w-full text-sm font-semibold text-navy">{t("admin.export")}</span>
         <Button
           size="sm"
