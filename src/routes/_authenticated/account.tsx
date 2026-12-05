@@ -41,7 +41,7 @@ function AccountPage() {
         <article className="rounded-2xl border border-border bg-card p-6">
           <UserRound className="size-7 text-primary" />
           <h2 className="mt-3 text-xl font-bold text-navy">Worker profile</h2>
-          {data.worker ? <><p className="mt-2 text-sm text-muted-foreground">Your worker profile is {data.worker.status}. You can check this account dashboard for your status and use Applications to follow job opportunities.</p><Button asChild className="mt-5" variant="outline"><Link to="/workers">Browse available workers</Link></Button></> : <><p className="mt-2 text-sm text-muted-foreground">Looking for household work? Create a worker profile and submit your details for review.</p><Button asChild className="mt-5"><Link to="/register">Register as a worker <ArrowRight className="size-4" /></Link></Button></>}
+          {data.worker ? <><p className="mt-2 text-sm text-muted-foreground">Your worker profile is {data.worker.status}. Use Applications to track job opportunities and updates from employers.</p><Button asChild className="mt-5" variant="outline"><Link to="/jobs">Browse available jobs</Link></Button></> : <><p className="mt-2 text-sm text-muted-foreground">Looking for household work? Create a worker profile and submit your details for review.</p><Button asChild className="mt-5"><Link to="/register">Register as a worker <ArrowRight className="size-4" /></Link></Button></>}
         </article>
         <article className="rounded-2xl border border-border bg-card p-6">
           <BriefcaseBusiness className="size-7 text-primary" />
