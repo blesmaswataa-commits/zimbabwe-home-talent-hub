@@ -72,7 +72,7 @@ function PostJobPage() {
       <p className="mt-3 text-sm leading-6 text-muted-foreground">Provide clear details about the household role. Every vacancy is checked by an administrator before it is published.</p>
       <form onSubmit={onSubmit} className="mt-8 space-y-5 rounded-2xl border border-border p-5 sm:p-7">
         <FormError error={error} />
-        <Field label="Job title"><input name="title" required minLength={4} maxLength={100} placeholder="e.g. Live-in nanny" className={inputClass} /></Field>
+        <Field label="Job title"><input name="title" required minLength={5} maxLength={100} placeholder="e.g. Live-in nanny" className={inputClass} /></Field>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Job category"><select name="category" required className={inputClass}><option value="">Choose category</option>{CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></Field>
           <Field label="Employment type"><select name="employment_type" className={inputClass}><option value="full_time">Full-time</option><option value="part_time">Part-time</option><option value="temporary">Temporary</option></select></Field>
