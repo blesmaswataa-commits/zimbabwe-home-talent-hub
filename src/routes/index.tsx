@@ -39,7 +39,7 @@ function Index() {
       <section className="relative isolate flex min-h-[500px] items-center overflow-hidden bg-hero-gradient text-navy-foreground md:min-h-[600px]">
         {HERO_PHOTO && (
           <>
-            <ImageSlot photo={HERO_PHOTO} width={1600} height={900} priority className="absolute inset-0 z-0 size-full" captionClassName="bottom-3 right-3" />
+            <ImageSlot photo={HERO_PHOTO} width={1600} height={900} priority className="!absolute inset-0 z-0 size-full" captionClassName="bottom-3 right-3" />
             <div className="absolute inset-0 z-10 bg-gradient-to-r from-forest-deep/95 via-forest-deep/75 to-forest-deep/35" aria-hidden="true" />
           </>
         )}
