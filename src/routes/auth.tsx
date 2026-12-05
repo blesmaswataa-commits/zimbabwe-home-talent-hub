@@ -162,7 +162,7 @@ function Auth() {
             Forgot password?
           </Button>
           <Button variant="link" onClick={() => change("signup")}>
-            Create an employer account
+            Create a HomeStaff account
           </Button>
         </div>
       ) : (
