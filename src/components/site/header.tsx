@@ -37,7 +37,7 @@ export function SiteHeader() {
     void supabase.auth.getUser().then(({ data }) => {
       if (data.user) void loadUser({ id: data.user.id, email: data.user.email });
       else if (active) setCurrentUser(null);
-          });
+    });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session?.user) { setCurrentUser(null); }
       else void loadUser({ id: session.user.id, email: session.user.email });
