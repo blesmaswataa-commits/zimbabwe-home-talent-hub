@@ -1,15 +1,17 @@
 import { Field, inputClass } from "./forms";
+import { useLanguage } from "@/lib/language";
 
 export function InterviewSchedule({ duration = 30 }: { duration?: number }) {
+  const { t } = useLanguage();
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Field label="Proposed date">
+      <Field label=t("interview.date")>
         <input name="date" type="date" required className={inputClass} />
       </Field>
-      <Field label="Start time (Zimbabwe, UTC+2)">
+      <Field label=t("interview.time")>
         <input name="time" type="time" required className={inputClass} />
       </Field>
-      <Field label="Duration">
+      <Field label=t("interview.duration")>
         <select name="duration_minutes" defaultValue={duration} className={inputClass}>
           <option value="15">15 minutes</option>
           <option value="30">30 minutes</option>
