@@ -26,9 +26,10 @@ function JobDetailPage() {
   const [applied, setApplied] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const job = jobs.find((item) => item.id === jobId);
+  const visibleJobId = job?.id;
   useEffect(() => {
-    if (job) void recordView({ data: { id: job.id } }).catch(() => undefined);
-  }, [job?.id, recordView]);
+    if (visibleJobId) void recordView({ data: { id: visibleJobId } }).catch(() => undefined);
+  }, [visibleJobId, recordView]);
   if (!job) return (
     <main className="mx-auto max-w-3xl px-4 py-14">
       <EmptyState icon={BriefcaseBusiness} title="Vacancy not available">
