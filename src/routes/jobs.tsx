@@ -20,7 +20,7 @@ function JobsPage() {
           <section aria-labelledby="latest-jobs-title">
             <div className="mb-5 flex items-end justify-between gap-4">
               <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Opportunities</p><h2 id="latest-jobs-title" className="mt-2 text-2xl font-extrabold text-navy">Latest jobs</h2></div>
-              <Link to="/contact" className="hidden items-center gap-1 text-sm font-bold text-primary sm:inline-flex">Post a vacancy <ArrowRight className="size-4" /></Link>
+              <Link to="/post-job" className="hidden items-center gap-1 text-sm font-bold text-primary sm:inline-flex">Post a vacancy <ArrowRight className="size-4" /></Link>
             </div>
             <JobsEmpty />
             <div className="mt-8 rounded-2xl border border-border bg-surface p-5 md:p-6">
