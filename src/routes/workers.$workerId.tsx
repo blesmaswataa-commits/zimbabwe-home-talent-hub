@@ -9,6 +9,7 @@ import { MessageForm } from "@/components/site/message-form";
 import { AVAILABILITY_LABEL, ARRANGEMENT_LABEL, categoryLabel } from "@/lib/workers";
 import { marketplaceQuery } from "@/lib/marketplace.queries";
 import { whatsappLink } from "@/lib/marketplace";
+import { getWorkerContact } from "@/lib/marketplace.functions";
 import { useShortlist } from "@/lib/shortlist";
 import { meta } from "@/components/site/page";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,9 +38,24 @@ function Profile() {
   const { ids, toggle } = useShortlist();
   const [panel, setPanel] = useState<"interview" | "report" | null>(null);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [contactPhone, setContactPhone] = useState<string | null>(null);
+  const [contactLoading, setContactLoading] = useState(false);
+  const [contactError, setContactError] = useState<string | null>(null);
   useEffect(() => { let active = true; void supabase.auth.getUser().then(({ data }) => { if (active) setSignedIn(!!data.user); }); return () => { active = false; }; }, []);
   if (!worker) return <p className="p-10 text-center">This profile is no longer available.</p>;
   const saved = ids.includes(worker.id);
+  const revealContact = async () => {
+    setContactLoading(true);
+    setContactError(null);
+    try {
+      const result = await getWorkerContact({ data: { workerId: worker.id } });
+      setContactPhone(result.phone);
+    } catch (error) {
+      setContactError(error instanceof Error ? error.message : "Unable to load contact details.");
+    } finally {
+      setContactLoading(false);
+    }
+  };
   const facts = [
     { icon: Briefcase, label: "Experience", value: `${worker.experience} ${worker.experience === 1 ? "year" : "years"}` },
     { icon: Home, label: "Arrangement", value: ARRANGEMENT_LABEL[worker.arrangement] },
@@ -59,7 +75,8 @@ function Profile() {
         <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">{facts.map((fact) => <div key={fact.label} className="rounded-xl bg-surface-muted p-4"><fact.icon className="size-4 text-primary" /><p className="mt-2 text-xs text-muted-foreground">{fact.label}</p><p className="mt-1 text-sm font-bold text-navy">{fact.value}</p></div>)}</div>
       </div>
       <section className="mt-8 border-b border-border pb-8"><h2 className="text-xl font-extrabold text-navy">About {worker.name.split(" ")[0]}</h2><p className="mt-3 whitespace-pre-line text-sm leading-7 text-muted-foreground md:text-base">{worker.intro}</p></section>
-      <div className="mt-7 flex flex-col gap-3 sm:flex-row">{worker.phone && (signedIn ? <Button asChild className="h-12 rounded-xl"><a href={whatsappLink(worker.phone, `Hello ${worker.name}, I found your profile on HomeStaff Zimbabwe and would like to discuss household work.`)} target="_blank" rel="noopener noreferrer"><MessageCircle />Contact on WhatsApp</a></Button> : <Button asChild variant="outline" className="h-12 rounded-xl"><Link to="/auth">Sign in to contact this worker</Link></Button>)}{signedIn ? <Button variant="outline" className="h-12 rounded-xl" aria-expanded={panel === "interview"} onClick={() => setPanel(panel === "interview" ? null : "interview")}><CalendarCheck />Request interview</Button> : <Button asChild variant="outline" className="h-12 rounded-xl"><Link to="/auth" search={{next:"interviews"}}>Sign in to request interview</Link></Button>}</div>
+      <div className="mt-7 flex flex-col gap-3 sm:flex-row">{signedIn ? (contactPhone ? <Button asChild className="h-12 rounded-xl"><a href={whatsappLink(contactPhone, `Hello ${worker.name}, I found your profile on HomeStaff Zimbabwe and would like to discuss household work.`)} target="_blank" rel="noopener noreferrer"><MessageCircle />Contact on WhatsApp</a></Button> : <Button variant="outline" className="h-12 rounded-xl" disabled={contactLoading} onClick={() => void revealContact()}><MessageCircle />{contactLoading ? "Loading contact..." : "Reveal WhatsApp contact"}</Button>) : <Button asChild variant="outline" className="h-12 rounded-xl"><Link to="/auth">Sign in to contact this worker</Link></Button>}{signedIn ? <Button variant="outline" className="h-12 rounded-xl" aria-expanded={panel === "interview"} onClick={() => setPanel(panel === "interview" ? null : "interview")}><CalendarCheck />Request interview</Button> : <Button asChild variant="outline" className="h-12 rounded-xl"><Link to="/auth" search={{next:"interviews"}}>Sign in to request interview</Link></Button>}</div>
+      {contactError && <p role="alert" className="mt-2 text-sm text-destructive">{contactError}</p>}
       <div className="mt-5 rounded-xl border border-gold/30 bg-gold-soft p-4 text-xs leading-5 text-navy"><strong>Safety first:</strong> A reviewed listing is not an identity check or hiring guarantee. Check ID and references, meet safely and agree on terms before hiring.</div>
       <Button variant="ghost" className="mt-5 text-muted-foreground" aria-expanded={panel === "report"} onClick={() => setPanel(panel === "report" ? null : "report")}><Flag />Report this profile</Button>
       {panel && <section className="mt-5 max-w-xl rounded-2xl border border-border bg-surface-muted p-5"><h2 className="mb-5 text-xl font-extrabold text-navy">{panel === "interview" ? "Request an interview" : "Report a concern"}</h2>{panel === "interview" ? <InterviewForm workerId={worker.id} /> : <MessageForm workerId={worker.id} />}</section>}
