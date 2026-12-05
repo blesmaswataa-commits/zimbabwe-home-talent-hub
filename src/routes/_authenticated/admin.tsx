@@ -15,6 +15,7 @@ import {
   Users,
   Mail,
   CalendarCheck,
+  BriefcaseBusiness,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, inputClass, FormError, errorMessage } from "@/components/site/forms";
@@ -50,6 +51,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 });
 const tabs = [
   { id: "workers", label: "Workers", icon: Users },
+  { id: "jobs", label: "Vacancies", icon: BriefcaseBusiness },
   { id: "payments", label: "Payments", icon: CreditCard },
   { id: "boosts", label: "Boosts", icon: Star },
   { id: "employers", label: "Employers", icon: Users },
@@ -137,6 +139,7 @@ function Operations() {
       setBusy(false);
     }
   }
+  const jobPosts = data.jobPosts as Array<{ id: string; employer_id: string; title: string; category: string; city: string; suburb: string; salary_min: number | null; salary_max: number | null; salary_currency: string; arrangement: string; employment_type: string; description: string; requirements: string; application_deadline: string | null; status: string; admin_note: string; created_at: string }>;
   const w = data.workers.find((w) => w.id === selected);
   const workerName = (id: string) =>
     data.workers.find((w) => w.id === id)?.name ?? "Removed worker";
@@ -388,6 +391,55 @@ function Operations() {
                 </div>
               )}
             </div>
+          </>
+        )}
+        {tab === "jobs" && (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold text-navy">Vacancy approvals</h2>
+                <p className="mt-1 text-sm text-muted-foreground">New employer vacancies remain private until approved.</p>
+              </div>
+              <select aria-label="Vacancy status" value={status} onChange={(e) => setStatus(e.target.value)} className={inputClass + " sm:w-44"}>
+                {["pending", "approved", "rejected", "closed", "all"].map((s) => <option key={s} value={s}>{s === "all" ? "All vacancies" : s[0]?.toUpperCase() + s.slice(1)}</option>)}
+              </select>
+            </div>
+            {jobPosts.filter((job) => (status === "all" || job.status === status) && `${job.title} ${job.city} ${job.suburb} ${job.category}`.toLowerCase().includes(search.toLowerCase())).length === 0
+              ? <Empty text="No vacancies in this view." />
+              : jobPosts.filter((job) => (status === "all" || job.status === status) && `${job.title} ${job.city} ${job.suburb} ${job.category}`.toLowerCase().includes(search.toLowerCase())).map((job) => (
+                <article key={job.id} className="mt-5 rounded-xl border border-border p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-lg font-bold text-navy">{job.title}</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">{job.category} · {job.suburb ? job.suburb + ", " : ""}{job.city} · {job.arrangement.replace("_", " ")}</p>
+                      <p className="mt-1 text-xs font-semibold capitalize text-primary">{job.status} · Submitted {new Date(job.created_at).toLocaleDateString("en-GB")}</p>
+                    </div>
+                    <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-navy">{job.salary_min == null && job.salary_max == null ? "Salary not stated" : `${job.salary_currency} ${job.salary_min ?? "—"}–${job.salary_max ?? "—"}`}</span>
+                  </div>
+                  <p className="mt-4 whitespace-pre-line text-sm leading-6 text-muted-foreground">{job.description}</p>
+                  {job.requirements && <p className="mt-3 whitespace-pre-line text-sm"><strong>Requirements:</strong> {job.requirements}</p>}
+                  {job.application_deadline && <p className="mt-2 text-xs text-muted-foreground">Deadline: {job.application_deadline}</p>}
+                  <Field label="Administrator note">
+                    <textarea id={`job-note-${job.id}`} defaultValue={job.admin_note} maxLength={1500} rows={2} className={inputClass} />
+                  </Field>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Button disabled={busy || job.status === "approved"} onClick={() => {
+                      const noteValue = (document.getElementById(`job-note-${job.id}`) as HTMLTextAreaElement | null)?.value ?? "";
+                      void run({ action: "job_moderate", id: job.id, status: "approved", note: noteValue });
+                    }}>Approve vacancy</Button>
+                    <Button variant="outline" disabled={busy} onClick={() => {
+                      const noteValue = (document.getElementById(`job-note-${job.id}`) as HTMLTextAreaElement | null)?.value ?? "";
+                      void run({ action: "job_moderate", id: job.id, status: "rejected", note: noteValue });
+                    }}>Reject</Button>
+                    <Button variant="destructive" disabled={busy || job.status === "closed"} onClick={() => {
+                      if (window.confirm("Close this vacancy?")) {
+                        const noteValue = (document.getElementById(`job-note-${job.id}`) as HTMLTextAreaElement | null)?.value ?? "";
+                        void run({ action: "job_moderate", id: job.id, status: "closed", note: noteValue });
+                      }
+                    }}>Close vacancy</Button>
+                  </div>
+                </article>
+              ))}
           </>
         )}
         {tab === "payments" && (
