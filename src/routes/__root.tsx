@@ -155,6 +155,7 @@ function RootComponent() {
         </main>
         <SiteFooter />
       </div>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }
