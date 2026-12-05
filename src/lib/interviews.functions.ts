@@ -107,10 +107,13 @@ export const employerInterviewAction = createServerFn({ method: "POST" })
   });
 
 export const getWorkerInterviews = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => managementSchema.parse(data))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
-    await limit(client, "interview-worker-read", 360);
+    await limit(client, `interview-worker-read:${context.userId}`, 360);
+    const ownership = await client.from("workers").select("auth_user_id").eq("id", data.id).maybeSingle();
+    if (ownership.error || ownership.data?.auth_user_id !== context.userId) throw new Error("This profile is not linked to your account. Contact HomeStaff to verify and claim an existing profile.");
     await authorizeManagement(client, data.id, data.token);
     check((await client.rpc("interview_due_reminders")).error);
     const rows = await client
@@ -141,10 +144,13 @@ export const getWorkerInterviews = createServerFn({ method: "POST" })
   });
 
 export const workerInterviewAction = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => workerActionSchema.parse(data))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
-    await limit(client, "interview-worker-action", 60);
+    await limit(client, `interview-worker-action:${context.userId}`, 60);
+    const ownership = await client.from("workers").select("auth_user_id").eq("id", data.key.id).maybeSingle();
+    if (ownership.error || ownership.data?.auth_user_id !== context.userId) throw new Error("This profile is not linked to your account. Contact HomeStaff to verify and claim an existing profile.");
     await authorizeManagement(client, data.key.id, data.key.token);
     await workerInterview(client, data.action.interview_id, data.key.id);
     check(
