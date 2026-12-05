@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, BadgeCheck, Bookmark, Briefcase, CalendarCheck, Flag, Home, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { initials } from "@/components/site/worker-card";
@@ -11,6 +11,7 @@ import { marketplaceQuery } from "@/lib/marketplace.queries";
 import { whatsappLink } from "@/lib/marketplace";
 import { useShortlist } from "@/lib/shortlist";
 import { meta } from "@/components/site/page";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/workers/$workerId")({
   loader: async ({ params, context }) => {
@@ -35,6 +36,8 @@ function Profile() {
   const worker = data.workers.find((item) => item.id === initial.id);
   const { ids, toggle } = useShortlist();
   const [panel, setPanel] = useState<"interview" | "report" | null>(null);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  useEffect(() => { let active = true; void supabase.auth.getUser().then(({ data }) => { if (active) setSignedIn(!!data.user); }); return () => { active = false; }; }, []);
   if (!worker) return <p className="p-10 text-center">This profile is no longer available.</p>;
   const saved = ids.includes(worker.id);
   const facts = [
@@ -56,7 +59,7 @@ function Profile() {
         <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">{facts.map((fact) => <div key={fact.label} className="rounded-xl bg-surface-muted p-4"><fact.icon className="size-4 text-primary" /><p className="mt-2 text-xs text-muted-foreground">{fact.label}</p><p className="mt-1 text-sm font-bold text-navy">{fact.value}</p></div>)}</div>
       </div>
       <section className="mt-8 border-b border-border pb-8"><h2 className="text-xl font-extrabold text-navy">About {worker.name.split(" ")[0]}</h2><p className="mt-3 whitespace-pre-line text-sm leading-7 text-muted-foreground md:text-base">{worker.intro}</p></section>
-      <div className="mt-7 flex flex-col gap-3 sm:flex-row">{worker.phone && <Button asChild className="h-12 rounded-xl"><a href={whatsappLink(worker.phone, `Hello ${worker.name}, I found your profile on HomeStaff Zimbabwe and would like to discuss household work.`)} target="_blank" rel="noopener noreferrer"><MessageCircle />Contact on WhatsApp</a></Button>}<Button variant="outline" className="h-12 rounded-xl" aria-expanded={panel === "interview"} onClick={() => setPanel(panel === "interview" ? null : "interview")}><CalendarCheck />Request interview</Button></div>
+      <div className="mt-7 flex flex-col gap-3 sm:flex-row">{worker.phone && (signedIn ? <Button asChild className="h-12 rounded-xl"><a href={whatsappLink(worker.phone, `Hello ${worker.name}, I found your profile on HomeStaff Zimbabwe and would like to discuss household work.`)} target="_blank" rel="noopener noreferrer"><MessageCircle />Contact on WhatsApp</a></Button> : <Button asChild variant="outline" className="h-12 rounded-xl"><Link to="/auth">Sign in to contact this worker</Link></Button>)}{signedIn && <Button variant="outline" className="h-12 rounded-xl" aria-expanded={panel === "interview"} onClick={() => setPanel(panel === "interview" ? null : "interview")}><CalendarCheck />Request interview</Button>}</div>
       <div className="mt-5 rounded-xl border border-gold/30 bg-gold-soft p-4 text-xs leading-5 text-navy"><strong>Safety first:</strong> A reviewed listing is not an identity check or hiring guarantee. Check ID and references, meet safely and agree on terms before hiring.</div>
       <Button variant="ghost" className="mt-5 text-muted-foreground" aria-expanded={panel === "report"} onClick={() => setPanel(panel === "report" ? null : "report")}><Flag />Report this profile</Button>
       {panel && <section className="mt-5 max-w-xl rounded-2xl border border-border bg-surface-muted p-5"><h2 className="mb-5 text-xl font-extrabold text-navy">{panel === "interview" ? "Request an interview" : "Report a concern"}</h2>{panel === "interview" ? <InterviewForm workerId={worker.id} /> : <MessageForm workerId={worker.id} />}</section>}
