@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { inputClass, Field, FormError, errorMessage } from "@/components/site/forms";
 import { meta } from "@/components/site/page";
 import { supabase } from "@/integrations/supabase/client";
+import { useLanguage } from "@/lib/language";
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { recovery?: boolean; next?: "interviews" | "register" | "shortlist" } => ({
     ...(s["recovery"] === true || s["recovery"] === "true" ? { recovery: true } : {}),
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/auth")({
   component: Auth,
 });
 function Auth() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const { recovery, next } = Route.useSearch();
   const [mode, setMode] = useState<"signin" | "signup" | "reset" | "recovery">(
@@ -72,20 +74,20 @@ function Auth() {
         if (r.data.session) await destination();
         else
           setInfo(
-            "Check your email to confirm your account, then sign in.",
+            t("auth.confirm"),
           );
       } else if (mode === "reset") {
         const r = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/auth?recovery=true`,
         });
         if (r.error) throw r.error;
-        setInfo("If an account exists for this email, a password reset link has been sent.");
+        setInfo(t("auth.resetSent"));
       } else {
         const { data } = await supabase.auth.getUser();
-        if (!data.user) throw new Error("Open a fresh password reset link from your email first.");
+        if (!data.user) throw new Error(t("auth.freshLink"));
         const r = await supabase.auth.updateUser({ password });
         if (r.error) throw r.error;
-        setInfo("Password updated.");
+        setInfo(t("auth.updated"));
         await destination();
       }
     } catch (e) {
@@ -104,17 +106,17 @@ function Auth() {
       <ShieldCheck className="size-8 text-primary" />
       <h1 className="mt-4 text-2xl font-extrabold text-navy">
         {mode === "signin"
-          ? "Sign in"
+          ? t("auth.signin")
           : mode === "signup"
-            ? "Create account"
+            ? t("auth.signup")
             : mode === "reset"
-              ? "Reset password"
-              : "Choose a new password"}
+              ? t("auth.reset")
+              : t("auth.newPassword")}
       </h1>
-      <p className="mt-2 text-sm text-muted-foreground">HomeStaff Zimbabwe · Workers, employers & team</p>
+      <p className="mt-2 text-sm text-muted-foreground">{t("auth.brand")}</p>
       <form onSubmit={send} className="mt-7 space-y-5">
         {mode !== "recovery" && (
-          <Field label="Email">
+          <Field label={t("auth.email")}>
             <input
               type="email"
               required
@@ -126,7 +128,7 @@ function Auth() {
           </Field>
         )}
         {mode !== "reset" && (
-          <Field label={mode === "recovery" ? "New password" : "Password"}>
+          <Field label={mode === "recovery" ? t("auth.newPassword") : t("auth.password")}>
             <input
               type="password"
               required
@@ -146,28 +148,28 @@ function Auth() {
         )}
         <Button type="submit" disabled={busy} className="h-12 w-full">
           {busy
-            ? "Please wait…"
+            ? t("auth.busy")
             : mode === "signin"
-              ? "Sign in"
+              ? t("auth.signin")
               : mode === "signup"
-                ? "Create account"
+                ? t("auth.signup")
                 : mode === "reset"
-                  ? "Send reset link"
-                  : "Update password"}
+                  ? t("auth.sendReset")
+                  : t("auth.updatePassword")}
         </Button>
       </form>
       {mode === "signin" ? (
         <div className="mt-4 flex flex-col gap-2">
           <Button variant="link" onClick={() => change("reset")}>
-            Forgot password?
+            {t("auth.forgot")}
           </Button>
           <Button variant="link" onClick={() => change("signup")}>
-            Create a HomeStaff account
+            {t("auth.createHome")}
           </Button>
         </div>
       ) : (
         <Button variant="link" className="mt-4 w-full" onClick={() => change("signin")}>
-          Back to sign in
+          {t("auth.back")}
         </Button>
       )}
     </div>
