@@ -72,7 +72,7 @@ function Auth() {
         if (r.data.session) await destination();
         else
           setInfo(
-            "Check your email to confirm your account, then sign in. Creating an account does not grant admin access.",
+            "Check your email to confirm your account, then sign in.",
           );
       } else if (mode === "reset") {
         const r = await supabase.auth.resetPasswordForEmail(email, {
@@ -125,7 +125,7 @@ function Auth() {
             />
           </Field>
         )}
-        {mode !== "reset" && (
+        {mode !== "recovery" && (
           <Field label={mode === "recovery" ? "New password" : "Password"}>
             <input
               type="password"
