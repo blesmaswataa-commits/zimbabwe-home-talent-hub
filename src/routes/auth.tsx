@@ -49,9 +49,10 @@ function Auth() {
     if (!recovery) void supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
       const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
-      await navigate({ to: role.data ? "/admin" : "/account", replace: true });
+      const target = next === "register" ? "/register" : next === "shortlist" ? "/shortlist" : next === "applications" ? "/applications" : next === "saved-jobs" ? "/saved-jobs" : next === "my-vacancies" ? "/my-vacancies" : next === "interviews" ? "/interviews" : role.data ? "/admin" : "/account";
+      await navigate({ to: target, replace: true });
     });
-  }, [navigate, recovery]);
+  }, [navigate, recovery, next]);
 
   async function send(e: FormEvent) {
     e.preventDefault();
