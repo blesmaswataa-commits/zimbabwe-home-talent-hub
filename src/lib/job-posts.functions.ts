@@ -6,7 +6,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { limit } from "@/lib/marketplace.server";
 
 const vacancySchema = z.object({
-  title: z.string().trim().min(4).max(100),
+  title: z.string().trim().min(5).max(100),
   category: z.string().trim().min(2).max(80),
   city: z.string().trim().min(2).max(80),
   suburb: z.string().trim().max(80).default(""),
