@@ -76,3 +76,59 @@ export const recordPublicJobView = createServerFn({ method: "POST" })
     if (result.error) throw new Error("Unable to record this view.");
     return { recorded: !!result.data };
   });
+
+const applicationSchema = z.object({
+  job_id: z.string().uuid(),
+  worker_id: z.string().uuid().nullable().default(null),
+  cover_message: z.string().trim().max(2000).default(""),
+});
+export const submitJobApplication = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => applicationSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await limit(supabaseAdmin, `job-application:${context.userId}`, 10);
+    const db = supabaseAdmin as unknown as RpcClient;
+    const result = await db.rpc("homestaff_submit_job_application", {
+      _applicant_id: context.userId,
+      _job_id: data.job_id,
+      _worker_id: data.worker_id,
+      _cover_message: data.cover_message,
+    });
+    if (result.error) throw new Error(result.error.message);
+    return { id: String(result.data) };
+  });
+
+export const getMyJobApplications = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as unknown as RpcClient;
+    const result = await db.rpc("homestaff_my_job_applications", { _user_id: context.userId });
+    if (result.error) throw new Error("Unable to load your applications.");
+    return (result.data ?? { applicant: [], employer: [] }) as {
+      applicant: Array<Record<string, unknown>>;
+      employer: Array<Record<string, unknown>>;
+    };
+  });
+
+const applicationStatusSchema = z.object({
+  application_id: z.string().uuid(),
+  status: z.enum(["under_review", "shortlisted", "interview", "hired", "unsuccessful"]),
+  employer_note: z.string().trim().max(1500).default(""),
+});
+export const updateJobApplicationStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => applicationStatusSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as unknown as RpcClient;
+    const result = await db.rpc("homestaff_update_job_application", {
+      _employer_id: context.userId,
+      _application_id: data.application_id,
+      _status: data.status,
+      _employer_note: data.employer_note,
+    });
+    if (result.error) throw new Error(result.error.message);
+    return { ok: true };
+  });
