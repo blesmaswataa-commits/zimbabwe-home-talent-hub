@@ -31,11 +31,6 @@ export function ImageSlot({
           className="block size-full object-cover object-center"
         />
       </picture>
-      {photo.stock && (
-        <span className={`absolute rounded-md bg-forest-deep/70 px-2 py-0.5 text-[10px] font-semibold text-navy-foreground ${captionClassName}`}>
-          Illustrative photo
-        </span>
-      )}
     </div>
   );
 }
