@@ -9,7 +9,9 @@ import { requestSchema, zimbabweStart } from "@/lib/interviews";
 import { supabase } from "@/integrations/supabase/client";
 import { InterviewSchedule } from "./interview-schedule";
 import { Field, inputClass, Honeypot, FormError, errorMessage } from "./forms";
+import { useLanguage } from "@/lib/language";
 export function InterviewForm({ workerId }: { workerId: string }) {
+  const { t } = useLanguage();
   const submit = useServerFn(requestInterview);
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false),
@@ -66,23 +68,23 @@ export function InterviewForm({ workerId }: { workerId: string }) {
   return (
     <form onSubmit={send} className="space-y-4">
       <Honeypot />
-      <Field label="Your name">
+      <Field label={t("interview.name")}>
         <input name="employer_name" required minLength={2} maxLength={100} className={inputClass} />
       </Field>
-      <Field label="Interview type">
+      <Field label={t("interview.type")}>
         <select name="interview_type" className={inputClass}>
           <option value="video">Video</option>
           <option value="audio">Audio</option>
         </select>
       </Field>
       <InterviewSchedule />
-      <Field label="Job details (optional)">
+      <Field label={t("interview.details")}>
         <textarea name="message" maxLength={2000} rows={3} className={inputClass} />
       </Field>
       <FormError error={error} />
       <Button type="submit" disabled={busy} className="h-11">
         <CalendarCheck />
-        {busy ? "Sending…" : "Send interview request"}
+        {busy ? {t("interview.sending")} : {t("interview.send")}}
       </Button>
     </form>
   );
