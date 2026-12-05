@@ -6,9 +6,9 @@ import { inputClass, Field, FormError, errorMessage } from "@/components/site/fo
 import { meta } from "@/components/site/page";
 import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; next?: "interviews" | "register" } => ({
+  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; next?: "interviews" | "register" | "shortlist" } => ({
     ...(s["recovery"] === true || s["recovery"] === "true" ? { recovery: true } : {}),
-    ...(s["next"] === "interviews" || s["next"] === "register" ? { next: s["next"] as "interviews" | "register" } : {}),
+    ...(s["next"] === "interviews" || s["next"] === "register" || s["next"] === "shortlist" ? { next: s["next"] as "interviews" | "register" | "shortlist" } : {}),
   }),
   head: () => ({
     meta: [
@@ -38,7 +38,7 @@ function Auth() {
         if (!data.user) return;
         const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
         await navigate({
-          to: next === "register" ? "/register" : next === "interviews" || !role.data ? "/interviews" : "/admin",
+          to: next === "register" ? "/register" : next === "shortlist" ? "/shortlist" : next === "interviews" || !role.data ? "/interviews" : "/admin",
           replace: true,
         });
       });
