@@ -54,6 +54,12 @@ export function SiteHeader() {
             Interviews
           </Link>
           <Link
+            to="/auth"
+            className="inline-flex h-10 items-center rounded-xl border border-border px-4 text-sm font-bold text-navy transition hover:bg-muted"
+          >
+            Log in
+          </Link>
+          <Link
             to="/register"
             className="inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:bg-primary/90"
           >
@@ -102,9 +108,16 @@ export function SiteHeader() {
             My interviews
           </Link>
           <Link
+            to="/auth"
+            onClick={() => setOpen(false)}
+            className="mt-4 flex h-12 items-center justify-center rounded-xl border border-border font-bold text-navy"
+          >
+            Log in
+          </Link>
+          <Link
             to="/register"
             onClick={() => setOpen(false)}
-            className="mt-4 flex h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground"
+            className="mt-3 flex h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground"
           >
             Register as a Worker
           </Link>
