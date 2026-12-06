@@ -83,3 +83,32 @@ async function runHomeStaffAI(
   if (!payload.success || !reply) throw new Error("HomeStaff AI returned an empty response. Please try again.");
   return { reply: reply.slice(0, 5000) };
 }
+
+export const runHomeStaffSiteCheck = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const role = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (role.error || !role.data) throw new Error("Admin access required.");
+
+    const checks = await Promise.all([
+      ["Worker registrations", context.supabase.from("workers").select("id", { count: "exact", head: true })],
+      ["Job vacancies", context.supabase.from("job_posts").select("id", { count: "exact", head: true })],
+      ["Payments", context.supabase.from("boost_payments").select("id", { count: "exact", head: true })],
+      ["Interview requests", context.supabase.from("interview_requests").select("id", { count: "exact", head: true })],
+      ["Support inbox", context.supabase.from("inbox").select("id", { count: "exact", head: true })],
+    ] as const);
+
+    return {
+      checkedAt: new Date().toISOString(),
+      checks: checks.map(([name, result]) => ({
+        name,
+        status: result.error ? "error" as const : "healthy" as const,
+        detail: result.error ? result.error.message.slice(0, 180) : "Database query completed",
+        count: result.count ?? null,
+      })),
+      scope: "Application database connectivity and required table access. Cloudflare runtime logs and external uptime checks are not connected yet.",
+    };
+  });
