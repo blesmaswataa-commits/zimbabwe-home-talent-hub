@@ -55,7 +55,7 @@ export function HomeStaffAI({
   }
 
   return (
-    <div className={mode === "admin" ? "w-full" : "fixed inset-0 z-50 bg-background"}>
+    <div className={mode === "admin" ? "w-full" : open ? "fixed inset-0 z-50 bg-background" : "fixed bottom-5 right-4 z-50"}>
       {mode === "public" && !open && (
         <Button
           onClick={() => setOpen(true)}
