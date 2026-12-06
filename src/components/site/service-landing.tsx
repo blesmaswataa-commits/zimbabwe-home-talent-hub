@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck, Building2, CalendarDays, CheckCircle2, ClipboardList, MapPin, MessageCircle, ShieldCheck, Store } from "lucide-react";
+import { ArrowRight, BadgeCheck, CheckCircle2, Building2, MessageCircle, ShieldCheck } from "lucide-react";
 
 type ServicePageConfig = {
   eyebrow: string; title: string; intro: string; icon: typeof Building2;
