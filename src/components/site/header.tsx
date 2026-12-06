@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { LogoMark } from "./logo";
 
 const NAV = [
+  { to: "/explore", label: "Explore HomeStaff" },
   { to: "/workers", label: "nav.workers" },
   { to: "/jobs", label: "nav.jobs" },
   { to: "/how-it-works", label: "nav.how" },
