@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck, ClipboardCheck, MessageCircle, Search, ShieldCheck, Sparkles, UserPlus, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, BedDouble, Building2, ClipboardCheck, House, MessageCircle, Search, ShieldCheck, ShoppingBag, Sparkles, UserPlus, Users, Wrench } from "lucide-react";
 import { ImageSlot } from "@/components/site/image-slot";
 import { CATEGORY_PHOTOS, HERO_PHOTO } from "@/lib/site-images";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -86,6 +86,23 @@ function Index() {
           <div className="rounded-2xl border border-border/80 bg-card p-3 shadow-card md:p-4">
             <div className="mb-3 px-1"><h2 className="text-sm font-extrabold text-navy">{t("search.title")}</h2><p className="mt-0.5 text-xs text-muted-foreground">{t("search.description")}</p></div>
             <SearchBar />
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-border bg-card py-10 md:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div><p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">More from HomeStaff</p><h2 className="mt-2 text-2xl font-extrabold text-navy md:text-3xl">More than finding home staff</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Explore property rentals, hotels, household products and home services in one place.</p></div>
+            <Link to="/explore" className="inline-flex h-11 items-center gap-2 self-start rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground sm:self-auto">Explore all services <ArrowRight className="size-4" /></Link>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+            {[
+              { title: "Rent a house", icon: House, href: "/explore#rentals" },
+              { title: "Book a hotel", icon: BedDouble, href: "/explore#stays" },
+              { title: "Buy & sell", icon: ShoppingBag, href: "/explore#marketplace" },
+              { title: "Home services", icon: Wrench, href: "/explore#services" },
+            ].map((item) => <Link key={item.title} to="/explore" hash={item.href.split("#")[1]} className="group flex min-h-24 items-center gap-3 rounded-2xl border border-border bg-surface-muted p-4 transition hover:border-primary/40 hover:bg-primary-soft"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-primary"><item.icon className="size-5" /></span><span className="text-sm font-extrabold text-navy">{item.title}</span><ArrowRight className="ml-auto size-4 shrink-0 text-primary transition group-hover:translate-x-0.5" /></Link>)}
           </div>
         </div>
       </section>
