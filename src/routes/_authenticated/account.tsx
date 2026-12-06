@@ -7,12 +7,14 @@ import { myAccountOverviewQuery } from "@/lib/marketplace.queries";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/account")({
+  validateSearch: (s: Record<string, unknown>): { welcome?: "employer" } => s["welcome"] === "employer" ? { welcome: "employer" } : {},
   loader: ({ context }) => context.queryClient.ensureQueryData(myAccountOverviewQuery),
   head: () => ({ meta: [...meta("My HomeStaff account", "Manage your HomeStaff worker and employer activity.").meta, { name: "robots", content: "noindex" }] }),
   component: AccountPage,
 });
 
 function AccountPage() {
+  const { welcome } = Route.useSearch();
   const { user } = Route.useRouteContext();
   const { data } = useSuspenseQuery(myAccountOverviewQuery);
   const qc = useQueryClient();
@@ -34,6 +36,7 @@ function AccountPage() {
   );
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14">
+      {welcome === "employer" && <div role="status" className="mb-6 rounded-xl border border-primary/30 bg-primary-soft p-4 text-sm font-medium text-navy"><strong>Email verified successfully.</strong> Your HomeStaff employer account is ready. You can now post vacancies and manage applicants.</div>}
       <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Your HomeStaff account</p>
       <h1 className="mt-2 text-3xl font-extrabold text-navy">Welcome back{data.worker?.name ? `, ${data.worker.name}` : ""}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{user.email}</p>
