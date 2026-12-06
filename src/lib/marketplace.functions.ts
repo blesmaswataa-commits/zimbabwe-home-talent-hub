@@ -289,7 +289,8 @@ export const adminAction = createServerFn({ method: "POST" })
             .eq("worker_id", data.id)
         ).error,
       );
-      check((await client.from("workers").update({ status: data.status }).eq("id", data.id)).error);
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      check((await supabaseAdmin.from("workers").update({ status: data.status }).eq("id", data.id)).error);
     }
     if (data.action === "payment")
       check((await client.rpc("decide_payment", { _id: data.id, _confirm: data.confirm })).error);
