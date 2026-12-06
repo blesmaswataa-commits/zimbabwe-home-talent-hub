@@ -205,6 +205,23 @@ function Operations() {
       <section className="mt-6">
         <HomeStaffAI
           mode="admin"
+          reviewItems={[
+            ...data.workers.filter((worker) => worker.status === "pending").map((worker) => ({ id: worker.id, kind: "worker" as const, label: worker.name, detail: worker.city })),
+            ...jobPosts.filter((job) => job.status === "pending").map((job) => ({ id: job.id, kind: "vacancy" as const, label: job.title, detail: job.city })),
+          ]}
+          onReview={(kind, id) => {
+            setStatus("pending");
+            setSearch("");
+            if (kind === "worker") {
+              setTab("workers");
+              choose(id);
+              requestAnimationFrame(() => document.getElementById("worker-review-panel")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+            } else {
+              setTab("jobs");
+              setSelected(null);
+              requestAnimationFrame(() => document.getElementById(`vacancy-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+            }
+          }}
           context={[
             "Workers: " + data.workers.length + " total; " + data.workers.filter((worker) => worker.status === "pending").length + " pending; " + data.workers.filter((worker) => worker.status === "approved").length + " approved; " + data.workers.filter((worker) => worker.status === "rejected").length + " rejected.",
             "Vacancies: " + jobPosts.length + " total; " + pendingJobCount + " pending approval; " + jobPosts.filter((job) => job.status === "approved").length + " approved; " + jobPosts.filter((job) => job.status === "rejected").length + " rejected.",
@@ -334,7 +351,7 @@ function Operations() {
                 ))}
               </div>
               {w && (
-                <div className="space-y-5 lg:border-l lg:border-border lg:pl-6">
+                <div id="worker-review-panel" className="space-y-5 lg:border-l lg:border-border lg:pl-6">
                   {w.photoUrl && (
                     <img
                       src={w.photoUrl}
@@ -428,7 +445,7 @@ function Operations() {
             {jobPosts.filter((job) => (status === "all" || job.status === status) && `${job.title} ${job.city} ${job.suburb} ${job.category}`.toLowerCase().includes(search.toLowerCase())).length === 0
               ? <Empty text="No vacancies in this view." />
               : jobPosts.filter((job) => (status === "all" || job.status === status) && `${job.title} ${job.city} ${job.suburb} ${job.category}`.toLowerCase().includes(search.toLowerCase())).map((job) => (
-                <article key={job.id} className="mt-5 rounded-xl border border-border p-5">
+                <article id={`vacancy-${job.id}`} key={job.id} className="mt-5 scroll-mt-24 rounded-xl border border-border p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <h3 className="text-lg font-bold text-navy">{job.title}</h3>
