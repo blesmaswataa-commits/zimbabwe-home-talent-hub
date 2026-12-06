@@ -69,21 +69,46 @@ async function runHomeStaffAI(
     ...data.history.slice(-8),
     { role: "user", content: data.message },
   ];
-  const response = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/@cf/meta/llama-3.1-8b-instruct`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
+  let response: Response;
+  try {
+    response = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/@cf/meta/llama-3.1-8b-instruct`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ messages, max_tokens: 450, temperature: 0.2 }),
+        signal: AbortSignal.timeout(25000),
       },
-      body: JSON.stringify({ messages, max_tokens: 450, temperature: 0.2 }),
-      signal: AbortSignal.timeout(25000),
-    },
-  );
+    );
+  } catch (cause) {
+    const error = cause instanceof Error ? cause : new Error(String(cause));
+    console.error("HomeStaff AI network failure", {
+      name: error.name,
+      message: error.message.slice(0, 240),
+      model: "@cf/meta/llama-3.1-8b-instruct",
+    });
+    throw new Error("HomeStaff AI is temporarily unavailable. Please try again shortly.");
+  }
   if (!response.ok) {
-    const detail = await response.text().catch(() => "");
-    console.error("HomeStaff AI provider error", response.status, detail.slice(0, 300));
+    const detail = await response.json().catch(() => null) as {
+      errors?: Array<{ code?: number; message?: string }>;
+      messages?: Array<{ code?: number; message?: string }>;
+    } | null;
+    const providerErrors = [...(detail?.errors ?? []), ...(detail?.messages ?? [])]
+      .slice(0, 5)
+      .map((item) => ({
+        code: item.code ?? null,
+        message: (item.message ?? "Unknown provider error").slice(0, 240),
+      }));
+    console.error("HomeStaff AI provider rejection", {
+      status: response.status,
+      rayId: response.headers.get("cf-ray"),
+      model: "@cf/meta/llama-3.1-8b-instruct",
+      providerErrors,
+    });
     throw new Error("HomeStaff AI is temporarily unavailable. Please try again shortly.");
   }
   const payload = await response.json() as {
