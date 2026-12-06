@@ -98,11 +98,11 @@ function Index() {
           </div>
           <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
             {[
-              { title: "Rent a house", icon: House, href: "/explore#rentals" },
-              { title: "Book a hotel", icon: BedDouble, href: "/explore#stays" },
-              { title: "Buy & sell", icon: ShoppingBag, href: "/explore#marketplace" },
-              { title: "Home services", icon: Wrench, href: "/explore#services" },
-            ].map((item) => <Link key={item.title} to="/explore" hash={item.href.split("#")[1]} className="group flex min-h-24 items-center gap-3 rounded-2xl border border-border bg-surface-muted p-4 transition hover:border-primary/40 hover:bg-primary-soft"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-primary"><item.icon className="size-5" /></span><span className="text-sm font-extrabold text-navy">{item.title}</span><ArrowRight className="ml-auto size-4 shrink-0 text-primary transition group-hover:translate-x-0.5" /></Link>)}
+              { title: "Rent a house", icon: House, href: "/rentals" },
+              { title: "Book a hotel", icon: BedDouble, href: "/accommodation" },
+              { title: "Buy & sell", icon: ShoppingBag, href: "/marketplace" },
+              { title: "Home services", icon: Wrench, href: "/home-services" },
+            ].map((item) => <Link key={item.title} to={item.href} className="group flex min-h-24 items-center gap-3 rounded-2xl border border-border bg-surface-muted p-4 transition hover:border-primary/40 hover:bg-primary-soft"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-primary"><item.icon className="size-5" /></span><span className="text-sm font-extrabold text-navy">{item.title}</span><ArrowRight className="ml-auto size-4 shrink-0 text-primary transition group-hover:translate-x-0.5" /></Link>)}
           </div>
         </div>
       </section>
