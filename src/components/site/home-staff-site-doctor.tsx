@@ -4,11 +4,15 @@ import { Activity, CheckCircle2, AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { runHomeStaffSiteCheck, getHomeStaffCloudflareIssues } from "@/lib/home-staff-ai.functions";
 
-type Report = Awaited<ReturnType<typeof runHomeStaffSiteCheck>>;\ntype CloudflareReport = Awaited<ReturnType<typeof getHomeStaffCloudflareIssues>>;
+type Report = Awaited<ReturnType<typeof runHomeStaffSiteCheck>>;
+type CloudflareReport = Awaited<ReturnType<typeof getHomeStaffCloudflareIssues>>;
 
 export function HomeStaffSiteDoctor() {
   const runCheck = useServerFn(runHomeStaffSiteCheck);
-  const [report, setReport] = useState<Report | null>(null);\n  const getCloudflareIssues = useServerFn(getHomeStaffCloudflareIssues);\n  const [cloudflareReport, setCloudflareReport] = useState<CloudflareReport | null>(null);\n  const [cloudflareError, setCloudflareError] = useState("");
+  const [report, setReport] = useState<Report | null>(null);
+  const getCloudflareIssues = useServerFn(getHomeStaffCloudflareIssues);
+  const [cloudflareReport, setCloudflareReport] = useState<CloudflareReport | null>(null);
+  const [cloudflareError, setCloudflareError] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -16,7 +20,14 @@ export function HomeStaffSiteDoctor() {
     setBusy(true);
     setError("");
     try {
-      setReport(await runCheck());\n      try {\n        setCloudflareReport(await getCloudflareIssues());\n        setCloudflareError("");\n      } catch (cause) {\n        setCloudflareReport(null);\n        setCloudflareError(cause instanceof Error ? cause.message : "Cloudflare monitoring check failed.");\n      }
+      setReport(await runCheck());
+      try {
+        setCloudflareReport(await getCloudflareIssues());
+        setCloudflareError("");
+      } catch (cause) {
+        setCloudflareReport(null);
+        setCloudflareError(cause instanceof Error ? cause.message : "Cloudflare monitoring check failed.");
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to complete the site health check.");
     } finally {
