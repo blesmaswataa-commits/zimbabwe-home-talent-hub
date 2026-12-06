@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { limit, publicClient } from "@/lib/marketplace.server";
 
 const inputSchema = z.object({
   mode: z.enum(["public", "admin"]),
@@ -25,6 +26,8 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data }) => {
     if (data.mode === "admin") throw new Error("Admin authentication required.");
+    const client = publicClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY);
+    await limit(client, "home-staff-ai", 12);
     return runHomeStaffAI(data, PUBLIC_SYSTEM);
   });
 
