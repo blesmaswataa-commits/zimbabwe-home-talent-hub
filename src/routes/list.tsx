@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
 import { PageHeader, meta } from "@/components/site/page";
 import { Field, inputClass } from "@/components/site/forms";
 import { Button } from "@/components/ui/button";
@@ -19,6 +22,9 @@ const types = [
 
 function ListingIntake() {
   const [preview, setPreview] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => { let active = true; void supabase.auth.getUser().then(({ data }) => { if (active) { setSignedIn(!!data.user); setAuthReady(true); } }); return () => { active = false; }; }, []);
   const [kind, setKind] = useState("property");
   const [title, setTitle] = useState("");
   const [location, setLocation] = useState("");
@@ -44,7 +50,13 @@ function ListingIntake() {
         Enter the details of what you want to advertise. You can review the information before it is submitted.
       </PageHeader>
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        {preview ? (
+        {!authReady ? <p className="text-sm text-muted-foreground">Checking your account...</p> : !signedIn ? (
+          <section className="rounded-2xl border border-border bg-card p-6">
+            <h2 className="text-xl font-extrabold text-navy">Sign in to create a listing</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">Sign in or create a free HomeStaff account first. This helps keep listings linked to their owner and makes it easier to manage them later.</p>
+            <Button asChild className="mt-5"><Link to="/auth" search={{ next: "list" }}>Sign in or create account</Link></Button>
+          </section>
+        ) : preview ? (
           <section className="rounded-2xl border border-border bg-card p-6">
             <CheckCircle2 className="size-9 text-primary" />
             <h2 className="mt-4 text-2xl font-extrabold text-navy">Listing preview prepared</h2>
