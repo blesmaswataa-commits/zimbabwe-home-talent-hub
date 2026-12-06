@@ -9,12 +9,11 @@ import { meta } from "@/components/site/page";
 import { HowItWorks } from "@/components/site/how-it-works";
 import { SectionHeading } from "@/components/site/section-heading";
 import { EmptyState } from "@/components/site/empty-state";
-import { JobsEmpty } from "@/components/site/jobs-empty";
-import { marketplaceQuery } from "@/lib/marketplace.queries";
+import { marketplaceQuery, publicJobPostsQuery } from "@/lib/marketplace.queries";
 import { useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(marketplaceQuery),
+  loader: async ({ context }) => Promise.all([context.queryClient.ensureQueryData(marketplaceQuery), context.queryClient.ensureQueryData(publicJobPostsQuery)]),
   head: () => meta("Find Trusted Domestic Workers in Zimbabwe — HomeStaff Zimbabwe", "Find trusted maids, nannies, cooks, caregivers and housekeepers across Zimbabwe, or create a free profile to find your next employer."),
   component: Index,
 });
@@ -30,6 +29,7 @@ const HOME_CATEGORIES = [
 
 function Index() {
   const { data } = useSuspenseQuery(marketplaceQuery);
+  const { data: jobs } = useSuspenseQuery(publicJobPostsQuery);
   const { t } = useLanguage();
   const featured = data.workers.filter((worker) => worker.listing !== "free").slice(0, 3);
   const recent = [...data.workers].sort((a, b) => a.registeredDaysAgo - b.registeredDaysAgo).slice(0, 4);
@@ -114,7 +114,29 @@ function Index() {
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
         <SectionHeading eyebrow={t("jobs.eyebrow")} title={t("jobs.title")} description={t("jobs.description")} action={<Link to="/jobs" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">Find a job <ArrowRight className="size-4" /></Link>} />
-        <JobsEmpty compact />
+        {jobs.length > 0 ? (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {jobs.slice(0, 3).map((job) => (
+              <article key={job.id} className="rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40 hover:shadow-card">
+                <p className="text-xs font-bold uppercase tracking-wide text-primary">{job.category.replaceAll("_", " ")}</p>
+                <h3 className="mt-2 text-lg font-extrabold text-navy">{job.title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{job.suburb ? job.suburb + ", " : ""}{job.city}</p>
+                <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">{job.description}</p>
+                <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-navy">
+                  <span className="rounded-lg bg-surface-muted px-2.5 py-1.5 capitalize">{job.employment_type.replaceAll("_", " ")}</span>
+                  <span className="rounded-lg bg-primary-soft px-2.5 py-1.5">{job.salary_min == null && job.salary_max == null ? "Salary negotiable" : `${job.salary_currency} ${job.salary_min ?? "—"}–${job.salary_max ?? "—"}`}</span>
+                </div>
+                <div className="mt-5 border-t border-border pt-4">
+                  <Link to="/jobs/$jobId" params={{ jobId: job.id }} className="inline-flex items-center gap-1 text-sm font-bold text-primary">View vacancy <ArrowRight className="size-4" /></Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <EmptyState icon={Sparkles} title="No approved vacancies yet">
+            <p>New vacancies will appear here as soon as they are approved by HomeStaff.</p>
+          </EmptyState>
+        )}
       </section>
 
       <section className="border-y border-border bg-surface-muted py-12 md:py-16">
