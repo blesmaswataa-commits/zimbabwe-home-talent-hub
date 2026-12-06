@@ -29,6 +29,7 @@ import { downloadCsv } from "@/lib/csv";
 import { Download } from "lucide-react";
 import { AdminInterviews } from "@/components/site/admin-interviews";
 import { useLanguage } from "@/lib/language";
+import { HomeStaffAI } from "@/components/site/home-staff-ai";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
@@ -197,6 +198,17 @@ function Operations() {
           </div>
         ))}
       </div>
+      <section className="mt-6">
+        <HomeStaffAI
+          mode="admin"
+          context={[
+            "Workers: " + data.workers.length + " total; " + data.workers.filter((worker) => worker.status === "pending").length + " pending; " + data.workers.filter((worker) => worker.status === "approved").length + " approved; " + data.workers.filter((worker) => worker.status === "rejected").length + " rejected.",
+            "Vacancies: " + jobPosts.length + " total; " + pendingJobCount + " pending approval; " + jobPosts.filter((job) => job.status === "approved").length + " approved; " + jobPosts.filter((job) => job.status === "rejected").length + " rejected.",
+            "Payment records: " + data.payments.length + "; pending: " + data.payments.filter((payment) => payment.status === "pending").length + "; confirmed: " + data.payments.filter((payment) => payment.status === "confirmed").length + ".",
+            "Interview requests: " + data.interviews.length + ". Support inbox messages: " + data.inbox.length + ".",
+          ].join("\n")}
+        />
+      </section>
       <div
         role="tablist"
         aria-label="Admin sections"
