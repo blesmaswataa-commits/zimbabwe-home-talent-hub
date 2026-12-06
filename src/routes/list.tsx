@@ -1,0 +1,80 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState, type FormEvent } from "react";
+import { PageHeader, meta } from "@/components/site/page";
+import { Field, inputClass } from "@/components/site/forms";
+import { Button } from "@/components/ui/button";
+import { CheckCircle2, ClipboardList } from "lucide-react";
+
+export const Route = createFileRoute("/list")({
+  head: () => meta("Create a listing | HomeStaff Zimbabwe", "Prepare a property, accommodation, marketplace or home-service listing."),
+  component: ListingIntake,
+});
+
+const types = [
+  { value: "property", label: "Property for rent" },
+  { value: "accommodation", label: "Hotel, lodge or guesthouse" },
+  { value: "marketplace", label: "Item for sale" },
+  { value: "home-service", label: "Home service" },
+];
+
+function ListingIntake() {
+  const [preview, setPreview] = useState(false);
+  const [kind, setKind] = useState("property");
+  const [title, setTitle] = useState("");
+  const [location, setLocation] = useState("");
+  const [price, setPrice] = useState("");
+  const [description, setDescription] = useState("");
+  const [contact, setContact] = useState("");
+  const [photos, setPhotos] = useState<FileList | null>(null);
+
+  function prepare(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setPreview(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  return (
+    <>
+      <PageHeader eyebrow="For property owners, hotels, sellers and providers" title="Create your HomeStaff listing">
+        Enter the details of what you want to advertise. You can review the information before it is submitted.
+      </PageHeader>
+      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+        {preview ? (
+          <section className="rounded-2xl border border-border bg-card p-6">
+            <CheckCircle2 className="size-9 text-primary" />
+            <h2 className="mt-4 text-2xl font-extrabold text-navy">Listing preview prepared</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">This is a preview only. It has not been submitted, saved or sent to HomeStaff because the listing database and admin review queue are not connected yet.</p>
+            <dl className="mt-6 grid gap-3 rounded-xl bg-surface-muted p-4 text-sm">
+              <div><dt className="font-bold text-navy">Listing type</dt><dd>{types.find((t) => t.value === kind)?.label}</dd></div>
+              <div><dt className="font-bold text-navy">Title</dt><dd>{title}</dd></div>
+              <div><dt className="font-bold text-navy">Location</dt><dd>{location}</dd></div>
+              <div><dt className="font-bold text-navy">Price / rate</dt><dd>{price || "Not specified"}</dd></div>
+              <div><dt className="font-bold text-navy">Description</dt><dd className="whitespace-pre-wrap">{description}</dd></div>
+              <div><dt className="font-bold text-navy">Contact number</dt><dd>{contact}</dd></div>
+              <div><dt className="font-bold text-navy">Photos selected</dt><dd>{photos?.length ?? 0}</dd></div>
+            </dl>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Button onClick={() => setPreview(false)} variant="outline">Edit listing</Button>
+              <Button onClick={() => { setTitle(""); setLocation(""); setPrice(""); setDescription(""); setContact(""); setPhotos(null); setPreview(false); }}>Start another listing</Button>
+            </div>
+          </section>
+        ) : (
+          <form onSubmit={prepare} className="space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-7">
+            <div className="flex items-center gap-2 text-primary"><ClipboardList className="size-5" /><p className="text-sm font-bold">Listing details</p></div>
+            <Field label="What would you like to list?">
+              <select className={inputClass} value={kind} onChange={(e) => setKind(e.target.value)}>{types.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select>
+            </Field>
+            <Field label="Listing title"><input className={inputClass} required minLength={4} maxLength={100} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. 3-bedroom house in Chitungwiza" /></Field>
+            <Field label="City and suburb"><input className={inputClass} required maxLength={100} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Harare, Avondale" /></Field>
+            <Field label="Price or rate" hint="Enter the amount and currency, or write negotiable."><input className={inputClass} maxLength={60} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="e.g. USD 450 per month" /></Field>
+            <Field label="Description"><textarea className={inputClass} required minLength={20} maxLength={2000} rows={5} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Describe the property, accommodation, item or service, including important details." /></Field>
+            <Field label="Contact phone number"><input className={inputClass} required type="tel" maxLength={25} value={contact} onChange={(e) => setContact(e.target.value)} placeholder="Your contact number" /></Field>
+            <Field label="Photos" hint="You can select multiple photos. Photo upload will be enabled when listing submissions are connected."><input className={inputClass} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => setPhotos(e.target.files)} /></Field>
+            <div className="rounded-xl bg-surface-muted p-4 text-sm leading-6 text-muted-foreground">HomeStaff will review listings before publication. Do not include passwords, banking PINs or sensitive identity documents in the description.</div>
+            <Button type="submit" className="h-12 w-full">Preview my listing</Button>
+          </form>
+        )}
+      </main>
+    </>
+  );
+}
