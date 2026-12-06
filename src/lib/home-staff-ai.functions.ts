@@ -39,7 +39,40 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
     });
     // A new key avoids carrying forward the previous shared-IP lockout.
     await limit(rateLimitClient, "home-staff-ai-v2", 60);
-    return runHomeStaffAI(data, PUBLIC_SYSTEM);
+    // Supply only public, approved vacancy information from the existing public RPC.
+    // Never expose private worker, employer, application, or moderation records here.
+    const publicJobsDb = rateLimitClient as unknown as {
+      rpc: (name: string) => Promise<{ data: unknown; error: { message: string } | null }>;
+    };
+    const publicJobsResult = await publicJobsDb.rpc("homestaff_public_job_posts");
+    let vacancyContext = "Live vacancy lookup is currently unavailable. Do not invent current vacancies.";
+    if (!publicJobsResult.error) {
+      const payload = publicJobsResult.data as unknown;
+      const rows = Array.isArray(payload)
+        ? payload
+        : payload && typeof payload === "object" && Array.isArray((payload as { vacancies?: unknown }).vacancies)
+          ? (payload as { vacancies: unknown[] }).vacancies
+          : [];
+      const vacancies = rows.slice(0, 12).map((item) => {
+        const job = item as Record<string, unknown>;
+        return {
+          title: job.title,
+          category: job.category,
+          city: job.city,
+          suburb: job.suburb,
+          salary_min: job.salary_min,
+          salary_max: job.salary_max,
+          salary_currency: job.salary_currency,
+          arrangement: job.arrangement,
+          employment_type: job.employment_type,
+          application_deadline: job.application_deadline,
+        };
+      });
+      vacancyContext = vacancies.length
+        ? "Current public vacancies returned by the approved-listings RPC (maximum 12; these are public listing fields only): " + JSON.stringify(vacancies)
+        : "The public vacancy lookup returned no live vacancies. Do not claim that any vacancy is currently available.";
+    }
+    return runHomeStaffAI({ ...data, context: [data.context, vacancyContext].filter(Boolean).join("\\n") }, PUBLIC_SYSTEM);
   });
 
 export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
