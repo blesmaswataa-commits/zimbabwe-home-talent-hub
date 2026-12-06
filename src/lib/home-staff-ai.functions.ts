@@ -120,6 +120,74 @@ async function runHomeStaffAI(
   return { reply: reply.slice(0, 5000) };
 }
 
+export const testHomeStaffAIConnection = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const role = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (role.error || !role.data) throw new Error("Admin access required.");
+
+    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID || "d3ff2bccf5b94b4dbde03d7daa3c5cfe";
+    const token = process.env.CLOUDFLARE_AI_TOKEN;
+    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return { ok: false as const, stage: "server configuration", detail: "Required Supabase server settings are missing." };
+    }
+    if (!token) {
+      return { ok: false as const, stage: "Cloudflare AI configuration", detail: "CLOUDFLARE_AI_TOKEN is missing from Worker secrets." };
+    }
+
+    try {
+      const response = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/@cf/meta/llama-3.1-8b-instruct`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: [
+              { role: "system", content: "Reply with exactly: HomeStaff AI connection test successful" },
+              { role: "user", content: "Run the connection test." },
+            ],
+            max_tokens: 40,
+            temperature: 0,
+          }),
+          signal: AbortSignal.timeout(20000),
+        },
+      );
+      const payload = await response.json().catch(() => null) as {
+        success?: boolean;
+        errors?: Array<{ code?: number; message?: string }>;
+        result?: { response?: string };
+      } | null;
+      if (!response.ok || !payload?.success || !payload.result?.response?.trim()) {
+        const providerError = payload?.errors?.[0];
+        return {
+          ok: false as const,
+          stage: "Cloudflare AI request",
+          httpStatus: response.status,
+          cfRay: response.headers.get("cf-ray"),
+          providerCode: providerError?.code ?? null,
+          detail: (providerError?.message ?? "Cloudflare returned no usable AI response.").slice(0, 240),
+        };
+      }
+      return {
+        ok: true as const,
+        stage: "Cloudflare AI request",
+        httpStatus: response.status,
+        cfRay: response.headers.get("cf-ray"),
+        detail: "The Worker secret successfully authenticated and the AI model returned a response.",
+      };
+    } catch (cause) {
+      const error = cause instanceof Error ? cause : new Error(String(cause));
+      return {
+        ok: false as const,
+        stage: "Worker network request",
+        detail: (error.name + ": " + error.message).slice(0, 240),
+      };
+    }
+  });
+
 export const runHomeStaffSiteCheck = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
