@@ -55,7 +55,7 @@ export function HomeStaffAI({
   }
 
   return (
-    <div className={mode === "admin" ? "w-full" : "fixed bottom-5 right-4 z-50"}>
+    <div className={mode === "admin" ? "w-full" : "fixed inset-0 z-50 bg-background"}>
       {mode === "public" && !open && (
         <Button
           onClick={() => setOpen(true)}
@@ -68,7 +68,7 @@ export function HomeStaffAI({
       {(open || mode === "admin") && (
         <section className={mode === "admin"
           ? "overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
-          : "flex h-[min(620px,78vh)] w-[min(370px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"}>
+          : "flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-card"}>
           <header className="flex items-center justify-between gap-3 bg-primary px-4 py-3 text-primary-foreground">
             <div className="flex items-center gap-2">
               <Bot className="size-5" />
