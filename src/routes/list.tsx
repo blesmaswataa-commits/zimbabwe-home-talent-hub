@@ -26,6 +26,11 @@ function ListingIntake() {
   const [description, setDescription] = useState("");
   const [contact, setContact] = useState("");
   const [photos, setPhotos] = useState<FileList | null>(null);
+  const [categoryDetail, setCategoryDetail] = useState("");
+  const [bedrooms, setBedrooms] = useState("");
+  const [bathrooms, setBathrooms] = useState("");
+  const [condition, setCondition] = useState("new");
+  const [serviceArea, setServiceArea] = useState("");
 
   function prepare(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -49,13 +54,17 @@ function ListingIntake() {
               <div><dt className="font-bold text-navy">Title</dt><dd>{title}</dd></div>
               <div><dt className="font-bold text-navy">Location</dt><dd>{location}</dd></div>
               <div><dt className="font-bold text-navy">Price / rate</dt><dd>{price || "Not specified"}</dd></div>
+              {kind === "property" && <><div><dt className="font-bold text-navy">Bedrooms</dt><dd>{bedrooms || "Not specified"}</dd></div><div><dt className="font-bold text-navy">Bathrooms</dt><dd>{bathrooms || "Not specified"}</dd></div><div><dt className="font-bold text-navy">Property type</dt><dd>{categoryDetail || "Not specified"}</dd></div></>}
+              {kind === "accommodation" && <div><dt className="font-bold text-navy">Accommodation type</dt><dd>{categoryDetail || "Not specified"}</dd></div>}
+              {kind === "marketplace" && <><div><dt className="font-bold text-navy">Item category</dt><dd>{categoryDetail || "Not specified"}</dd></div><div><dt className="font-bold text-navy">Condition</dt><dd>{condition}</dd></div></>}
+              {kind === "home-service" && <><div><dt className="font-bold text-navy">Service type</dt><dd>{categoryDetail || "Not specified"}</dd></div><div><dt className="font-bold text-navy">Areas served</dt><dd>{serviceArea || "Not specified"}</dd></div></>}
               <div><dt className="font-bold text-navy">Description</dt><dd className="whitespace-pre-wrap">{description}</dd></div>
               <div><dt className="font-bold text-navy">Contact number</dt><dd>{contact}</dd></div>
               <div><dt className="font-bold text-navy">Photos selected</dt><dd>{photos?.length ?? 0}</dd></div>
             </dl>
             <div className="mt-5 flex flex-wrap gap-3">
               <Button onClick={() => setPreview(false)} variant="outline">Edit listing</Button>
-              <Button onClick={() => { setTitle(""); setLocation(""); setPrice(""); setDescription(""); setContact(""); setPhotos(null); setPreview(false); }}>Start another listing</Button>
+              <Button onClick={() => { setTitle(""); setLocation(""); setPrice(""); setDescription(""); setContact(""); setPhotos(null); setCategoryDetail(""); setBedrooms(""); setBathrooms(""); setCondition("new"); setServiceArea(""); setPreview(false); }}>Start another listing</Button>
             </div>
           </section>
         ) : (
@@ -64,6 +73,10 @@ function ListingIntake() {
             <Field label="What would you like to list?">
               <select className={inputClass} value={kind} onChange={(e) => setKind(e.target.value)}>{types.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select>
             </Field>
+            {kind === "property" && <><Field label="Property type"><select className={inputClass} value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose type</option><option>House</option><option>Flat / apartment</option><option>Cottage</option><option>Room</option><option>Commercial property</option></select></Field><div className="grid grid-cols-2 gap-3"><Field label="Bedrooms"><input className={inputClass} type="number" min="0" max="30" value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} /></Field><Field label="Bathrooms"><input className={inputClass} type="number" min="0" max="30" value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} /></Field></div></>}
+            {kind === "accommodation" && <Field label="Accommodation type"><select className={inputClass} value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose type</option><option>Hotel</option><option>Lodge</option><option>Guesthouse</option><option>Bed and breakfast</option><option>Self-catering</option></select></Field>}
+            {kind === "marketplace" && <><Field label="Item category"><select className={inputClass} value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose category</option><option>Furniture</option><option>Appliances</option><option>Electronics</option><option>Clothing</option><option>Household goods</option><option>Other</option></select></Field><Field label="Item condition"><select className={inputClass} value={condition} onChange={(e) => setCondition(e.target.value)}><option value="new">New</option><option value="like-new">Like new</option><option value="used">Used</option><option value="for-parts">For parts / repair</option></select></Field></>}
+            {kind === "home-service" && <><Field label="Service type"><select className={inputClass} value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose service</option><option>Cleaning</option><option>Laundry</option><option>Gardening</option><option>Plumbing</option><option>Electrical</option><option>Painting</option><option>Repairs and maintenance</option><option>Other</option></select></Field><Field label="Areas served"><input className={inputClass} value={serviceArea} onChange={(e) => setServiceArea(e.target.value)} placeholder="e.g. Chitungwiza, Waterfalls, Harare" /></Field></>}
             <Field label="Listing title"><input className={inputClass} required minLength={4} maxLength={100} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. 3-bedroom house in Chitungwiza" /></Field>
             <Field label="City and suburb"><input className={inputClass} required maxLength={100} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Harare, Avondale" /></Field>
             <Field label="Price or rate" hint="Enter the amount and currency, or write negotiable."><input className={inputClass} maxLength={60} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="e.g. USD 450 per month" /></Field>
