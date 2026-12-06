@@ -8,8 +8,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; next?: "interviews" | "register" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" } => ({
+  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; welcome?: "employer"; next?: "interviews" | "register" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" } => ({
     ...(s["recovery"] === true || s["recovery"] === "true" ? { recovery: true } : {}),
+    ...(s["welcome"] === "employer" ? { welcome: "employer" } : {}),
     ...(s["next"] === "interviews" || s["next"] === "register" || s["next"] === "post-job" || s["next"] === "shortlist" || s["next"] === "applications" || s["next"] === "saved-jobs" || s["next"] === "my-vacancies" || s["next"] === "account" ? { next: s["next"] as "interviews" | "register" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" } : {}),
   }),
   head: () => ({ meta: [...meta("Secure sign in — HomeStaff Zimbabwe", "Sign in to manage your HomeStaff account.").meta, { name: "robots", content: "noindex" }] }),
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/auth")({
 function Auth() {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const { recovery, next } = Route.useSearch();
+  const { recovery, next, welcome } = Route.useSearch();
   const [mode, setMode] = useState<"signin" | "signup" | "reset" | "recovery">(recovery ? "recovery" : "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,29 +32,31 @@ function Auth() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
 
-  async function destination(preferred?: "register" | "post-job") {
+  async function destination(preferred?: "register" | "post-job" | "account") {
     const { data } = await supabase.auth.getUser();
     if (!data.user) return;
     const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
     if (role.error) throw role.error;
-    const target = preferred === "register" ? "/register" : preferred === "post-job" ? "/post-job" : next === "register" ? "/register" : next === "post-job" ? "/post-job"
+    const target = preferred === "register" ? "/register" : preferred === "post-job" ? "/post-job" : preferred === "account" ? "/account" : next === "register" ? "/register" : next === "post-job" ? "/post-job"
       : next === "shortlist" ? "/shortlist"
       : next === "applications" ? "/applications"
       : next === "saved-jobs" ? "/saved-jobs"
       : next === "my-vacancies" ? "/my-vacancies"
       : next === "interviews" ? "/interviews"
       : role.data ? "/admin" : "/account";
-    await navigate({ to: target, replace: true });
+    if (target === "/account" && (preferred === "account" || welcome === "employer")) await navigate({ to: "/account", search: { welcome: "employer" }, replace: true });
+    else await navigate({ to: target, replace: true });
   }
 
   useEffect(() => {
     if (!recovery) void supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
       const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
-      const target = next === "register" ? "/register" : next === "post-job" ? "/post-job" : next === "shortlist" ? "/shortlist" : next === "applications" ? "/applications" : next === "saved-jobs" ? "/saved-jobs" : next === "my-vacancies" ? "/my-vacancies" : next === "interviews" ? "/interviews" : role.data ? "/admin" : "/account";
-      await navigate({ to: target, replace: true });
+      const target = welcome === "employer" ? "/account" : next === "register" ? "/register" : next === "post-job" ? "/post-job" : next === "shortlist" ? "/shortlist" : next === "applications" ? "/applications" : next === "saved-jobs" ? "/saved-jobs" : next === "my-vacancies" ? "/my-vacancies" : next === "interviews" ? "/interviews" : role.data ? "/admin" : "/account";
+      if (welcome === "employer") await navigate({ to: "/account", search: { welcome: "employer" }, replace: true });
+      else await navigate({ to: target, replace: true });
     });
-  }, [navigate, recovery, next]);
+  }, [navigate, recovery, next, welcome]);
 
   async function send(e: FormEvent) {
     e.preventDefault();
@@ -69,12 +72,12 @@ function Auth() {
           email: email.trim(), password,
           options: {
             data: { account_type: accountType },
-            emailRedirectTo: `${window.location.origin}/auth?next=${accountType === "worker" ? "register" : "post-job"}`,
+            emailRedirectTo: `${window.location.origin}/auth?next=${accountType === "worker" ? "register" : "account"}${accountType === "employer" ? "&welcome=employer" : ""}`,
           },
         });
         if (r.error) throw r.error;
-        if (r.data.session) await destination(accountType === "worker" ? "register" : "post-job");
-        else setInfo(t("auth.confirm"));
+        if (r.data.session) await destination(accountType === "worker" ? "register" : "account");
+        else setInfo(accountType === "employer" ? "Check your email and tap the confirmation link. Once verified, you will be taken straight to your HomeStaff employer account." : t("auth.confirm"));
       } else if (mode === "reset") {
         const r = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/auth?recovery=true` });
         if (r.error) throw r.error;
