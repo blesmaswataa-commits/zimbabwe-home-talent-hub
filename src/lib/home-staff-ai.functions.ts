@@ -47,7 +47,7 @@ async function runHomeStaffAI(
   data: z.infer<typeof inputSchema>,
   system: string,
 ): Promise<{ reply: string }> {
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID || "d3ff2bccf5b94b4dbde03d7daa3c5cfe";
   const token = process.env.CLOUDFLARE_AI_TOKEN;
   if (!accountId || !token) {
     throw new Error("HomeStaff AI is not configured yet. An administrator must add the Cloudflare AI account ID and API token to the server secrets.");
