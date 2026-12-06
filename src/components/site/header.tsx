@@ -66,6 +66,7 @@ export function SiteHeader() {
           {NAV.map((item) => <Link key={item.to} to={item.to} className="text-sm font-semibold text-muted-foreground transition-colors hover:text-navy" activeProps={{ className: "text-navy" }}>{t(item.label)}</Link>)}
         </nav>
         <div className="hidden items-center gap-3 lg:flex">
+          <Link to="/list" className="inline-flex h-10 items-center rounded-xl bg-gold px-3 text-sm font-extrabold text-forest-deep">Create a listing</Link>
           <Link to="/shortlist" className="text-sm font-semibold text-muted-foreground hover:text-navy">{t("nav.shortlist")}</Link>
           <Link to="/auth" search={{ next: "applications" }} className="text-sm font-semibold text-muted-foreground hover:text-navy">Applications</Link>
           <Link to="/auth" search={{ next: "saved-jobs" }} className="text-sm font-semibold text-muted-foreground hover:text-navy">Saved jobs</Link>
@@ -88,6 +89,7 @@ export function SiteHeader() {
       {open && <nav className="border-t border-border bg-background px-4 pb-5 pt-3 lg:hidden" aria-label="Mobile navigation">
         <div className="mb-3"><LanguageSelect mobile /></div>
         {NAV.map((item) => <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t(item.label)}</Link>)}
+        <Link to="/list" onClick={() => setOpen(false)} className="mt-3 flex h-12 items-center justify-center rounded-xl bg-gold font-extrabold text-forest-deep">Create a listing</Link>
         <Link to="/shortlist" onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t("nav.shortlist")}</Link>
         <Link to="/auth" search={{ next: "applications" }} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">Applications</Link>
         <Link to="/auth" search={{ next: "saved-jobs" }} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">Saved jobs</Link>
