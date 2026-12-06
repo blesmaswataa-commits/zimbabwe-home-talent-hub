@@ -8,10 +8,10 @@ export const Route = createFileRoute("/explore")({
 });
 
 const sections = [
-  { id: "rentals", title: "Rent a house", description: "Explore houses, flats, cottages and rooms for long-term rent.", detail: "Search by town, suburb, budget and number of bedrooms.", icon: House, tag: "Property rentals", action: "Explore rental options" },
-  { id: "stays", title: "Book a hotel or lodge", description: "Discover hotels, lodges and guesthouses for short stays.", detail: "Compare locations, room types, facilities and nightly rates.", icon: BedDouble, tag: "Short stays", action: "Explore accommodation" },
-  { id: "marketplace", title: "Buy and sell", description: "Find useful items for your home or advertise things you want to sell.", detail: "Furniture, appliances, electronics, kitchenware and more.", icon: ShoppingBag, tag: "Marketplace", action: "Explore products" },
-  { id: "services", title: "Find home services", description: "Connect with people offering practical home and property services.", detail: "Cleaning, laundry, gardening, plumbing, electrical work and repairs.", icon: Wrench, tag: "Home services", action: "Explore services" },
+  { id: "rentals", href: "/rentals", title: "Rent a house", description: "Explore houses, flats, cottages and rooms for long-term rent.", detail: "Search by town, suburb, budget and number of bedrooms.", icon: House, tag: "Property rentals", action: "Explore rental options" },
+  { id: "stays", href: "/accommodation", title: "Book a hotel or lodge", description: "Discover hotels, lodges and guesthouses for short stays.", detail: "Compare locations, room types, facilities and nightly rates.", icon: BedDouble, tag: "Short stays", action: "Explore accommodation" },
+  { id: "marketplace", href: "/marketplace", title: "Buy and sell", description: "Find useful items for your home or advertise things you want to sell.", detail: "Furniture, appliances, electronics, kitchenware and more.", icon: ShoppingBag, tag: "Marketplace", action: "Explore products" },
+  { id: "services", href: "/home-services", title: "Find home services", description: "Connect with people offering practical home and property services.", detail: "Cleaning, laundry, gardening, plumbing, electrical work and repairs.", icon: Wrench, tag: "Home services", action: "Explore services" },
 ];
 
 function ExplorePage() {
@@ -46,7 +46,7 @@ function ExplorePage() {
                 <p className="text-sm font-bold text-navy">Listings are being prepared</p>
                 <p className="mt-1 text-xs leading-5 text-muted-foreground">We are building verified listings and secure enquiry or booking steps before opening this section.</p>
               </div>
-              <Link to="/contact" className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-primary hover:underline"> {item.action} / enquire <ArrowRight className="size-4" /></Link>
+              <Link to={item.href} className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-primary hover:underline"> {item.action} <ArrowRight className="size-4" /></Link>
             </div>
           </article>)}
         </div>
