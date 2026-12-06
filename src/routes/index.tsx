@@ -104,6 +104,10 @@ function Index() {
               { title: "Home services", icon: Wrench, href: "/home-services" },
             ].map((item) => <Link key={item.title} to={item.href} className="group flex min-h-24 items-center gap-3 rounded-2xl border border-border bg-surface-muted p-4 transition hover:border-primary/40 hover:bg-primary-soft"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-primary"><item.icon className="size-5" /></span><span className="text-sm font-extrabold text-navy">{item.title}</span><ArrowRight className="ml-auto size-4 shrink-0 text-primary transition group-hover:translate-x-0.5" /></Link>)}
           </div>
+          <div className="mt-5 flex flex-col gap-3 rounded-2xl bg-navy p-5 text-white sm:flex-row sm:items-center sm:justify-between">
+            <div><p className="font-extrabold">Have a property, hotel, item or home service to advertise?</p><p className="mt-1 text-sm text-white/75">Create your listing directly on HomeStaff. Listings are reviewed before publication.</p></div>
+            <Link to="/list" className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gold px-5 text-sm font-extrabold text-forest-deep">Create a listing <ArrowRight className="size-4" /></Link>
+          </div>
         </div>
       </section>
 
