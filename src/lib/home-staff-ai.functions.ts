@@ -1,7 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { limit, publicClient } from "@/lib/marketplace.server";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import { limit } from "@/lib/marketplace.server";
 
 const inputSchema = z.object({
   mode: z.enum(["public", "admin"]),
@@ -26,8 +28,17 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data }) => {
     if (data.mode === "admin") throw new Error("Admin authentication required.");
-    const client = publicClient(process.env.SUPABASE_URL, process.env.SUPABASE_PUBLISHABLE_KEY);
-    await limit(client, "home-staff-ai", 12);
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!process.env.SUPABASE_URL || !serviceRoleKey) {
+      throw new Error("HomeStaff AI is temporarily unavailable. Please try again shortly.");
+    }
+    // The rate-limit RPC is intentionally restricted to service_role. Use it only
+    // in this server handler; never expose this client or key to the browser.
+    const rateLimitClient = createClient<Database>(process.env.SUPABASE_URL, serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    // A new key avoids carrying forward the previous shared-IP lockout.
+    await limit(rateLimitClient, "home-staff-ai-v2", 60);
     return runHomeStaffAI(data, PUBLIC_SYSTEM);
   });
 
