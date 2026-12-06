@@ -2,13 +2,13 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Activity, CheckCircle2, AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { runHomeStaffSiteCheck } from "@/lib/home-staff-ai.functions";
+import { runHomeStaffSiteCheck, getHomeStaffCloudflareIssues } from "@/lib/home-staff-ai.functions";
 
-type Report = Awaited<ReturnType<typeof runHomeStaffSiteCheck>>;
+type Report = Awaited<ReturnType<typeof runHomeStaffSiteCheck>>;\ntype CloudflareReport = Awaited<ReturnType<typeof getHomeStaffCloudflareIssues>>;
 
 export function HomeStaffSiteDoctor() {
   const runCheck = useServerFn(runHomeStaffSiteCheck);
-  const [report, setReport] = useState<Report | null>(null);
+  const [report, setReport] = useState<Report | null>(null);\n  const getCloudflareIssues = useServerFn(getHomeStaffCloudflareIssues);\n  const [cloudflareReport, setCloudflareReport] = useState<CloudflareReport | null>(null);\n  const [cloudflareError, setCloudflareError] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -16,7 +16,7 @@ export function HomeStaffSiteDoctor() {
     setBusy(true);
     setError("");
     try {
-      setReport(await runCheck());
+      setReport(await runCheck());\n      try {\n        setCloudflareReport(await getCloudflareIssues());\n        setCloudflareError("");\n      } catch (cause) {\n        setCloudflareReport(null);\n        setCloudflareError(cause instanceof Error ? cause.message : "Cloudflare monitoring check failed.");\n      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to complete the site health check.");
     } finally {
@@ -70,6 +70,31 @@ export function HomeStaffSiteDoctor() {
           </div>
           <p className="text-xs text-muted-foreground">{report.scope}</p>
           <p className="text-xs text-muted-foreground">Last checked: {new Date(report.checkedAt).toLocaleString()}</p>
+          <div className="mt-4 rounded-xl border border-border p-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-semibold">Cloudflare runtime monitoring</p>
+              {cloudflareReport?.connected
+                ? <span className="text-xs font-semibold text-green-700">Connected</span>
+                : <span className="text-xs font-semibold text-amber-700">Not connected</span>}
+            </div>
+            {cloudflareError && <p role="alert" className="mt-2 text-xs text-destructive">{cloudflareError}</p>}
+            {cloudflareReport && (
+              <>
+                <p className="mt-2 text-sm">{cloudflareReport.connected
+                  ? cloudflareReport.activeIssues + " active issue(s) · " + cloudflareReport.activeOccurrences + " occurrence(s)"
+                  : cloudflareReport.message}</p>
+                {cloudflareReport.issues.map((issue) => (
+                  <div key={issue.id} className="mt-2 rounded-lg bg-muted/50 p-2">
+                    <p className="text-sm font-medium">{issue.title}</p>
+                    <p className="text-xs text-muted-foreground">{issue.count} occurrence(s) · Last seen {new Date(issue.lastObserved).toLocaleString()}</p>
+                  </div>
+                ))}
+                {cloudflareReport.connected && cloudflareReport.issues.length === 0 && (
+                  <p className="mt-2 text-xs text-muted-foreground">No active issues reported for the staging Worker.</p>
+                )}
+              </>
+            )}
+          </div>
         </div>
       )}
       {!report && !error && (
