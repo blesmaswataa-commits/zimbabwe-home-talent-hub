@@ -30,6 +30,7 @@ import { Download } from "lucide-react";
 import { AdminInterviews } from "@/components/site/admin-interviews";
 import { useLanguage } from "@/lib/language";
 import { HomeStaffAI } from "@/components/site/home-staff-ai";
+import { HomeStaffSiteDoctor } from "@/components/site/home-staff-site-doctor";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
@@ -198,6 +199,9 @@ function Operations() {
           </div>
         ))}
       </div>
+      <section className="mt-6">
+        <HomeStaffSiteDoctor />
+      </section>
       <section className="mt-6">
         <HomeStaffAI
           mode="admin"
