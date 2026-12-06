@@ -84,7 +84,50 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
       _role: "admin",
     });
     if (role.error || !role.data) throw new Error("Admin access required.");
-    return runHomeStaffAI(data, ADMIN_SYSTEM);
+
+    // Build fresh, server-side, read-only moderation context. Do not trust client-supplied
+    // context and do not send worker contact details, CVs, references, or admin notes.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [pendingWorkersResult, jobPostsResult] = await Promise.all([
+      supabaseAdmin
+        .from("workers")
+        .select("name,category,city,suburb,experience,salary,arrangement,availability,created_at")
+        .eq("status", "pending")
+        .order("created_at", { ascending: true })
+        .limit(20),
+      (supabaseAdmin as unknown as {
+        rpc: (name: string) => Promise<{ data: unknown; error: { message: string } | null }>;
+      }).rpc("homestaff_admin_job_posts"),
+    ]);
+    if (pendingWorkersResult.error) throw new Error("Could not load pending worker reviews.");
+    if (jobPostsResult.error) throw new Error("Could not load vacancy review information.");
+
+    const allJobs = Array.isArray(jobPostsResult.data) ? jobPostsResult.data : [];
+    const pendingJobs = allJobs
+      .filter((item) => (item as Record<string, unknown>).status === "pending")
+      .slice(0, 20)
+      .map((item) => {
+        const job = item as Record<string, unknown>;
+        return {
+          title: job.title,
+          category: job.category,
+          city: job.city,
+          suburb: job.suburb,
+          salary_min: job.salary_min,
+          salary_max: job.salary_max,
+          salary_currency: job.salary_currency,
+          arrangement: job.arrangement,
+          employment_type: job.employment_type,
+          created_at: job.created_at,
+        };
+      });
+    const reviewContext = [
+      "Fresh pending moderation queue (read-only snapshot; maximum 20 per category).",
+      "Pending worker registrations: " + JSON.stringify(pendingWorkersResult.data ?? []),
+      "Pending vacancies: " + JSON.stringify(pendingJobs),
+      "Important: no contact details, CVs, reference notes, or internal admin notes are included. If a decision needs those, tell the administrator to inspect the existing dashboard record.",
+    ].join("\\n");
+    return runHomeStaffAI({ ...data, context: reviewContext }, ADMIN_SYSTEM);
   });
 
 async function runHomeStaffAI(
