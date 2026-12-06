@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
-import { ArrowRight, BadgeCheck, CheckCircle2, Building2, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, CheckCircle2, ShieldCheck } from "lucide-react";
 
 type ServicePageConfig = {
   eyebrow: string; title: string; intro: string; icon: LucideIcon;
@@ -18,7 +18,7 @@ export function ServiceLanding({ config }: { config: ServicePageConfig }) {
         <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight sm:text-5xl">{config.title}</h1>
         <p className="mt-5 max-w-2xl text-base leading-7 text-primary-foreground/85">{config.intro}</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/contact" className="inline-flex h-12 items-center gap-2 rounded-xl bg-gold px-5 text-sm font-extrabold text-forest-deep">{config.cta}<ArrowRight className="size-4"/></Link>
+          <Link to="/list" className="inline-flex h-12 items-center gap-2 rounded-xl bg-gold px-5 text-sm font-extrabold text-forest-deep">Create a listing<ArrowRight className="size-4"/></Link>
           <Link to="/explore" className="inline-flex h-12 items-center rounded-xl border border-primary-foreground/35 px-5 text-sm font-bold text-primary-foreground">Explore other services</Link>
         </div>
       </div>
@@ -37,9 +37,9 @@ export function ServiceLanding({ config }: { config: ServicePageConfig }) {
         <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">How it will work</p>
         <ol className="mt-5 space-y-5">{config.steps.map((step,i)=><li key={step} className="flex gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-extrabold text-primary">{i+1}</span><span className="pt-1 text-sm font-semibold leading-6 text-navy">{step}</span></li>)}</ol>
         <div className="mt-6 border-t border-border pt-5">
-          <p className="text-sm font-extrabold text-navy">Interested in using or listing here?</p>
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">Contact the HomeStaff team to register your interest while we prepare verified listings and the secure transaction workflow.</p>
-          <Link to="/contact" className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground"><MessageCircle className="size-4"/> Contact HomeStaff</Link>
+          <p className="text-sm font-extrabold text-navy">Have something to list?</p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">Create your listing details directly. Listings will require HomeStaff review before publication.</p>
+          <Link to="/list" className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">Create a listing <ArrowRight className="size-4"/></Link>
         </div>
       </aside>
     </section>
