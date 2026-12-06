@@ -8,9 +8,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; next?: "interviews" | "register" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" } => ({
+  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; next?: "interviews" | "register" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" } => ({
     ...(s["recovery"] === true || s["recovery"] === "true" ? { recovery: true } : {}),
-    ...(s["next"] === "interviews" || s["next"] === "register" || s["next"] === "shortlist" || s["next"] === "applications" || s["next"] === "saved-jobs" || s["next"] === "my-vacancies" || s["next"] === "account" ? { next: s["next"] as "interviews" | "register" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" } : {}),
+    ...(s["next"] === "interviews" || s["next"] === "register" || s["next"] === "post-job" || s["next"] === "shortlist" || s["next"] === "applications" || s["next"] === "saved-jobs" || s["next"] === "my-vacancies" || s["next"] === "account" ? { next: s["next"] as "interviews" | "register" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" } : {}),
   }),
   head: () => ({ meta: [...meta("Secure sign in — HomeStaff Zimbabwe", "Sign in to manage your HomeStaff account.").meta, { name: "robots", content: "noindex" }] }),
   component: Auth,
@@ -24,18 +24,19 @@ function Auth() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [accountType, setAccountType] = useState<"worker" | "employer">(next === "register" ? "worker" : "employer");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
 
-  async function destination() {
+  async function destination(preferred?: "register" | "post-job") {
     const { data } = await supabase.auth.getUser();
     if (!data.user) return;
     const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
     if (role.error) throw role.error;
-    const target = next === "register" ? "/register"
+    const target = preferred === "register" ? "/register" : preferred === "post-job" ? "/post-job" : next === "register" ? "/register" : next === "post-job" ? "/post-job"
       : next === "shortlist" ? "/shortlist"
       : next === "applications" ? "/applications"
       : next === "saved-jobs" ? "/saved-jobs"
@@ -49,7 +50,7 @@ function Auth() {
     if (!recovery) void supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
       const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
-      const target = next === "register" ? "/register" : next === "shortlist" ? "/shortlist" : next === "applications" ? "/applications" : next === "saved-jobs" ? "/saved-jobs" : next === "my-vacancies" ? "/my-vacancies" : next === "interviews" ? "/interviews" : role.data ? "/admin" : "/account";
+      const target = next === "register" ? "/register" : next === "post-job" ? "/post-job" : next === "shortlist" ? "/shortlist" : next === "applications" ? "/applications" : next === "saved-jobs" ? "/saved-jobs" : next === "my-vacancies" ? "/my-vacancies" : next === "interviews" ? "/interviews" : role.data ? "/admin" : "/account";
       await navigate({ to: target, replace: true });
     });
   }, [navigate, recovery, next]);
@@ -66,10 +67,13 @@ function Auth() {
         if (password !== confirmPassword) throw new Error("Your passwords do not match. Please enter them again.");
         const r = await supabase.auth.signUp({
           email: email.trim(), password,
-          options: { emailRedirectTo: `${window.location.origin}/auth?next=${next ?? "account"}` },
+          options: {
+            data: { account_type: accountType },
+            emailRedirectTo: `${window.location.origin}/auth?next=${accountType === "worker" ? "register" : "post-job"}`,
+          },
         });
         if (r.error) throw r.error;
-        if (r.data.session) await destination();
+        if (r.data.session) await destination(accountType === "worker" ? "register" : "post-job");
         else setInfo(t("auth.confirm"));
       } else if (mode === "reset") {
         const r = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/auth?recovery=true` });
@@ -103,6 +107,22 @@ function Auth() {
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("auth.brand")}</p>
         <form onSubmit={send} className="mt-7 space-y-5">
+          {mode === "signup" && (
+            <fieldset className="space-y-3">
+              <legend className="text-sm font-semibold text-navy">I want to…</legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className={`flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors ${accountType === "worker" ? "border-primary bg-primary-soft" : "border-border"}`}>
+                  <input type="radio" name="accountType" value="worker" checked={accountType === "worker"} onChange={() => setAccountType("worker")} className="mt-1 accent-primary" />
+                  <span><span className="block font-semibold text-navy">Find work</span><span className="mt-1 block text-xs text-muted-foreground">Create a worker profile, upload your CV and apply for opportunities.</span></span>
+                </label>
+                <label className={`flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors ${accountType === "employer" ? "border-primary bg-primary-soft" : "border-border"}`}>
+                  <input type="radio" name="accountType" value="employer" checked={accountType === "employer"} onChange={() => setAccountType("employer")} className="mt-1 accent-primary" />
+                  <span><span className="block font-semibold text-navy">Hire workers</span><span className="mt-1 block text-xs text-muted-foreground">Post vacancies, find workers and manage applicants.</span></span>
+                </label>
+              </div>
+              <p className="text-xs text-muted-foreground">One HomeStaff account can use both worker and employer features later.</p>
+            </fieldset>
+          )}
           {mode !== "recovery" && <Field label={t("auth.email")}><input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} /></Field>}
           {mode !== "reset" && (
             <Field label={passwordLabel} hint={mode === "signup" ? "Use at least 8 characters. You will confirm this password below." : undefined}>
