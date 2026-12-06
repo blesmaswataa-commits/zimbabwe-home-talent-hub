@@ -43,7 +43,9 @@ export const getWorkerContact = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => workerContactSchema.parse(data))
   .handler(async ({ data, context }) => {
-    const result = await context.supabase
+    // Contact details are fetched server-side only after authentication; ordinary clients have no direct SELECT grant on phone.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin
       .from("workers")
       .select("phone")
       .eq("id", data.workerId)
@@ -199,9 +201,10 @@ export const getAdminData = createServerFn({ method: "POST" })
     const client = context.supabase;
     const role = await client.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (role.error || !role.data) throw new Error("Admin access required.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [workers, privateRows, payments, interviews, inbox, settings, interviewEvents] =
       await Promise.all([
-        client.from("workers").select("*").order("created_at", { ascending: false }),
+        supabaseAdmin.from("workers").select("*").order("created_at", { ascending: false }),
         client.from("worker_private").select("worker_id,cv_path,reference_notes,review_note"),
         client.from("boost_payments").select("*").order("created_at", { ascending: false }),
         client
@@ -217,7 +220,6 @@ export const getAdminData = createServerFn({ method: "POST" })
     [workers, privateRows, payments, interviews, inbox, settings, interviewEvents].forEach((r) =>
       check(r.error),
     );
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const jobDb = supabaseAdmin as unknown as {
       rpc: (name: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
     };
@@ -335,7 +337,8 @@ export const exportAdminCsv = createServerFn({ method: "POST" })
       return new Map((r.data ?? []).map((w) => [w.id, w.name]));
     };
     if (data.kind === "workers") {
-      const r = await client
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const r = await supabaseAdmin
         .from("workers")
         .select(
           "id,name,phone,category,city,suburb,experience,salary,arrangement,availability,status,listing,boost_expires_at,created_at",
