@@ -56,7 +56,13 @@ export const getPublicJobPosts = createServerFn({ method: "GET" })
     const db = supabaseAdmin as unknown as RpcClient;
     const result = await db.rpc("homestaff_public_job_posts");
     if (result.error) throw new Error("Unable to load vacancies right now.");
-    return (Array.isArray(result.data) ? result.data : []) as Array<{
+    const payload = result.data as unknown;
+    const rows = Array.isArray(payload)
+      ? payload
+      : payload && typeof payload === "object" && Array.isArray((payload as { vacancies?: unknown }).vacancies)
+        ? (payload as { vacancies: unknown[] }).vacancies
+        : [];
+    return rows as Array<{
       id: string; title: string; category: string; city: string; suburb: string;
       salary_min: number | null; salary_max: number | null; salary_currency: string;
       arrangement: string; employment_type: string; description: string; requirements: string;
