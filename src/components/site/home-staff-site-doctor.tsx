@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Activity, CheckCircle2, AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { runHomeStaffSiteCheck, getHomeStaffCloudflareIssues } from "@/lib/home-staff-ai.functions";
+import { runHomeStaffSiteCheck, getHomeStaffCloudflareIssues, testHomeStaffAIConnection } from "@/lib/home-staff-ai.functions";
 
 type Report = Awaited<ReturnType<typeof runHomeStaffSiteCheck>>;
 type CloudflareReport = Awaited<ReturnType<typeof getHomeStaffCloudflareIssues>>;
@@ -11,6 +11,9 @@ export function HomeStaffSiteDoctor() {
   const runCheck = useServerFn(runHomeStaffSiteCheck);
   const [report, setReport] = useState<Report | null>(null);
   const getCloudflareIssues = useServerFn(getHomeStaffCloudflareIssues);
+  const testAI = useServerFn(testHomeStaffAIConnection);
+  const [aiResult, setAiResult] = useState<Awaited<ReturnType<typeof testHomeStaffAIConnection>> | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
   const [cloudflareReport, setCloudflareReport] = useState<CloudflareReport | null>(null);
   const [cloudflareError, setCloudflareError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -37,6 +40,14 @@ export function HomeStaffSiteDoctor() {
 
   const failures = report?.checks.filter((check) => check.status === "error").length ?? 0;
 
+  async function checkAI() {
+    setAiBusy(true);
+    setAiResult(null);
+    try { setAiResult(await testAI()); }
+    catch (cause) { setAiResult({ ok: false, stage: "Diagnostic request", detail: cause instanceof Error ? cause.message : "Unable to run the AI diagnostic." }); }
+    finally { setAiBusy(false); }
+  }
+
   return (
     <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -54,6 +65,29 @@ export function HomeStaffSiteDoctor() {
       </div>
 
       {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
+
+      <div className="mt-4 rounded-xl border border-border p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-sm font-semibold">HomeStaff AI connection test</p>
+            <p className="text-xs text-muted-foreground">Tests the actual CLOUDFLARE_AI_TOKEN stored in this staging Worker. Admin-only; does not change data.</p>
+          </div>
+          <Button size="sm" variant="outline" onClick={() => void checkAI()} disabled={aiBusy}>
+            <RefreshCw className={aiBusy ? "size-4 animate-spin" : "size-4"} />
+            {aiBusy ? "Testing…" : "Test AI connection"}
+          </Button>
+        </div>
+        {aiResult && (
+          <div className="mt-3 rounded-lg bg-muted/50 p-3" role="status">
+            <p className={"text-sm font-semibold " + (aiResult.ok ? "text-green-700" : "text-destructive")}>
+              {aiResult.ok ? "AI connection successful" : "AI connection failed"}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">Stage: {aiResult.stage}</p>
+            <p className="mt-1 break-words text-sm">{aiResult.detail}</p>
+            {"httpStatus" in aiResult && aiResult.httpStatus !== undefined && <p className="mt-1 text-xs text-muted-foreground">HTTP status: {aiResult.httpStatus} · Cloudflare Ray: {aiResult.cfRay ?? "not supplied"} · Provider code: {"providerCode" in aiResult ? aiResult.providerCode ?? "none" : "none"}</p>}
+          </div>
+        )}
+      </div>
 
       {report && (
         <div className="mt-4 space-y-3">
