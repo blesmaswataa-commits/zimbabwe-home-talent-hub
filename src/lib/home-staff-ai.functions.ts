@@ -112,3 +112,59 @@ export const runHomeStaffSiteCheck = createServerFn({ method: "POST" })
       scope: "Application database connectivity and required table access. Cloudflare runtime logs and external uptime checks are not connected yet.",
     };
   });
+
+export const getHomeStaffCloudflareIssues = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const role = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (role.error || !role.data) throw new Error("Admin access required.");
+
+    const token = process.env.CLOUDFLARE_OBSERVABILITY_TOKEN;
+    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID || "d3ff2bccf5b94b4dbde03d7daa3c5cfe";
+    if (!token) {
+      return {
+        connected: false as const,
+        activeIssues: null,
+        activeOccurrences: null,
+        issues: [],
+        message: "Cloudflare monitoring is not connected. Add the CLOUDFLARE_OBSERVABILITY_TOKEN server secret with Workers Observability Read permission.",
+      };
+    }
+
+    const headers = { Authorization: `Bearer ${token}` };
+    const base = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/workers/observability`;
+    const [summaryResponse, issuesResponse] = await Promise.all([
+      fetch(`${base}/issues/summary?service=homestaff-staging`, { headers, signal: AbortSignal.timeout(12000) }),
+      fetch(`${base}/issues?service=homestaff-staging&status=active&perPage=20&order=desc&orderBy=updated`, { headers, signal: AbortSignal.timeout(12000) }),
+    ]);
+
+    if (!summaryResponse.ok || !issuesResponse.ok) {
+      console.error("HomeStaff Cloudflare observability request failed", summaryResponse.status, issuesResponse.status);
+      throw new Error("Cloudflare monitoring could not be reached. Check the observability token permissions.");
+    }
+
+    const [summaryPayload, issuesPayload] = await Promise.all([
+      summaryResponse.json() as Promise<{ success?: boolean; result?: { activeIssues?: number; activeOccurrences?: number; resolvedIssues?: number } }>,
+      issuesResponse.json() as Promise<{ success?: boolean; result?: Array<{ id: string; title: string; type: string; status: string; count: number; lastObserved: number; service: string }> }>,
+    ]);
+    if (!summaryPayload.success || !issuesPayload.success) {
+      throw new Error("Cloudflare returned an unsuccessful observability response.");
+    }
+
+    return {
+      connected: true as const,
+      activeIssues: summaryPayload.result?.activeIssues ?? 0,
+      activeOccurrences: summaryPayload.result?.activeOccurrences ?? 0,
+      issues: (issuesPayload.result ?? []).map((issue) => ({
+        id: issue.id,
+        title: issue.title.slice(0, 160),
+        type: issue.type,
+        count: issue.count,
+        lastObserved: issue.lastObserved,
+      })),
+      message: "Cloudflare Worker observability for homestaff-staging.",
+    };
+  });
