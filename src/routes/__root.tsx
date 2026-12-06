@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "../components/site/header";
 import { SiteFooter } from "../components/site/footer";
 import { LanguageProvider } from "@/lib/language";
+import { HomeStaffAI } from "@/components/site/home-staff-ai";
 
 function NotFoundComponent() {
   return (
@@ -154,6 +155,7 @@ function RootComponent() {
           <Outlet />
         </main>
         <SiteFooter />
+        <HomeStaffAI mode="public" />
       </div>
       </LanguageProvider>
     </QueryClientProvider>
