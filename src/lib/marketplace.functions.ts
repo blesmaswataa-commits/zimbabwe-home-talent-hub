@@ -304,16 +304,13 @@ export const adminAction = createServerFn({ method: "POST" })
     const role = await client.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (role.error || !role.data) throw new Error("Admin access required.");
     if (data.action === "moderate") {
-      check(
-        (
-          await client
-            .from("worker_private")
-            .update({ review_note: data.note })
-            .eq("worker_id", data.id)
-        ).error,
-      );
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      check((await supabaseAdmin.from("workers").update({ status: data.status }).eq("id", data.id)).error);
+      // The database function verifies the caller's admin role and atomically
+      // updates status, review note and the immutable moderation event.
+      check((await client.rpc("admin_moderate_worker", {
+        _worker_id: data.id,
+        _new_status: data.status,
+        _note: data.note,
+      })).error);
     }
     if (data.action === "payment")
       check((await client.rpc("decide_payment", { _id: data.id, _confirm: data.confirm })).error);
