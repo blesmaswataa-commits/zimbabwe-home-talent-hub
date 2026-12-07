@@ -62,6 +62,9 @@ grant select (
   profile_photo_path,
   business_logo_path
 ) on public.homestaff_profiles to anon;
+-- The view filters on this field, so anon needs SELECT for the predicate;
+-- it is not included in the view's returned columns.
+grant select (is_public) on public.homestaff_profiles to anon;
 
 -- Keep the safe projection and make it explicitly SECURITY INVOKER.
 create or replace view public.homestaff_public_profiles
