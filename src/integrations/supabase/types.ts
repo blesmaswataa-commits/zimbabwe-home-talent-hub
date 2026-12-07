@@ -1119,6 +1119,49 @@ export type Database = {
         }
         Relationships: []
       }
+      user_notifications: {
+        Row: {
+          actor_id: string | null
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          link: string
+          read_at: string | null
+          recipient_id: string
+          related_id: string | null
+          related_type: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          kind: string
+          link?: string
+          read_at?: string | null
+          recipient_id: string
+          related_id?: string | null
+          related_type?: string | null
+          title: string
+        }
+        Update: {
+          actor_id?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          link?: string
+          read_at?: string | null
+          recipient_id?: string
+          related_id?: string | null
+          related_type?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
