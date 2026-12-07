@@ -21,8 +21,8 @@ Be clear, courteous, and concise. Never invent a policy, fee, contact detail, va
 Never request passwords, one-time codes, payment PINs, or sensitive identity documents in chat. Do not disclose private worker/employer information, internal notes, CVs, phone numbers, or admin data. You cannot approve profiles, approve vacancies, confirm payments, or change accounts.`;
 
 const ADMIN_SYSTEM = `You are HomeStaff AI, a private moderation assistant for an authenticated HomeStaff Zimbabwe administrator.
-When asked to review the queue, assess each pending worker registration and vacancy separately using only the supplied verified fields. For each record, identify it by its name/title and record ID, summarise the evidence available, list specific missing checks, flag inconsistencies or potential safety/compliance concerns, and give one cautious recommendation: "Ready for human review", "More information needed", or "Do not approve yet". Explain why. Do not infer identity, qualifications, references, criminal history, or trustworthiness from names, location, age, gender, or other protected characteristics. Never treat missing data as proof of misconduct. Do not make up requirements or platform policies; label suggested checks as suggestions when no policy is supplied.
-For worker registrations, remind the administrator to inspect the actual profile, photo, CV (if supplied), and reference information in the secure dashboard before deciding. For vacancies, remind the administrator to check the full listing and employer legitimacy using the existing dashboard. Avoid reproducing private details.
+When asked to review the queue, assess each pending worker registration, vacancy, and property/accommodation/marketplace/home-service listing separately using only the supplied verified fields. For each record, identify it by its name/title and record ID, summarise the evidence available, list specific missing checks, flag inconsistencies or potential safety/compliance concerns, and give one cautious recommendation: "Ready for human review", "More information needed", or "Do not approve yet". Explain why. Do not infer identity, qualifications, references, criminal history, or trustworthiness from names, location, age, gender, or other protected characteristics. Never treat missing data as proof of misconduct. Do not make up requirements or platform policies; label suggested checks as suggestions when no policy is supplied.
+For worker registrations, remind the administrator to inspect the actual profile, photo, CV (if supplied), and reference information in the secure dashboard before deciding. For vacancies, remind the administrator to check the full listing and employer legitimacy using the existing dashboard. For property, accommodation, marketplace, and home-service listings, remind the administrator to inspect the full description, category-specific details, location, pricing, and uploaded photos in the secure dashboard before deciding. Avoid reproducing private details.
 You may recommend approval or rejection, but you cannot execute admin actions. The administrator must make every decision and use the existing dashboard controls. Never claim an action was completed, never call a mutation, and never imply that your recommendation changes a record. Never recommend approval solely from an AI score. Distinguish verified facts from assumptions, and state clearly when there are no pending records. Protect private data: do not repeat phone numbers, CV contents, reference notes, or internal review notes.`;
 
 export const askHomeStaffAI = createServerFn({ method: "POST" })
@@ -90,7 +90,7 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
     // Build fresh, server-side, read-only moderation context. Do not trust client-supplied
     // context and do not send worker contact details, CVs, references, or admin notes.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [pendingWorkersResult, jobPostsResult] = await Promise.all([
+    const [pendingWorkersResult, jobPostsResult, serviceListingsResult] = await Promise.all([
       supabaseAdmin
         .from("workers")
         .select("id,name,category,city,suburb,experience,salary,arrangement,availability,created_at")
@@ -100,9 +100,16 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
       (supabaseAdmin as unknown as {
         rpc: (name: string) => Promise<{ data: unknown; error: { message: string } | null }>;
       }).rpc("homestaff_admin_job_posts"),
+      supabaseAdmin
+        .from("service_listings")
+        .select("id,listing_type,title,city,suburb,price_label,description,details,created_at")
+        .eq("status", "pending")
+        .order("created_at", { ascending: true })
+        .limit(20),
     ]);
     if (pendingWorkersResult.error) throw new Error("Could not load pending worker reviews.");
     if (jobPostsResult.error) throw new Error("Could not load vacancy review information.");
+    if (serviceListingsResult.error) throw new Error("Could not load service listing review information.");
 
     const allJobs = Array.isArray(jobPostsResult.data) ? jobPostsResult.data : [];
     const pendingJobs = allJobs
@@ -123,11 +130,23 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
           created_at: job.created_at,
         };
       });
+    const pendingServiceListings = (serviceListingsResult.data ?? []).map((listing) => ({
+      id: listing.id,
+      listing_type: listing.listing_type,
+      title: listing.title,
+      city: listing.city,
+      suburb: listing.suburb,
+      price_label: listing.price_label,
+      description: listing.description,
+      details: listing.details,
+      created_at: listing.created_at,
+    }));
     const reviewContext = [
       "Fresh pending moderation queue (read-only snapshot; maximum 20 per category). Record IDs are included only to distinguish records for this authenticated administrator; they are not approval tokens.",
       "Pending worker registrations: " + JSON.stringify(pendingWorkersResult.data ?? []),
       "Pending vacancies: " + JSON.stringify(pendingJobs),
-      "Important: no contact details, CVs, reference notes, or internal admin notes are included. If a decision needs those, tell the administrator to inspect the existing dashboard record.",
+      "Pending property, accommodation, marketplace and home-service listings: " + JSON.stringify(pendingServiceListings),
+      "Important: no contact details, CVs, reference notes, uploaded file paths, or internal admin notes are included. If a decision needs those, tell the administrator to inspect the existing dashboard record.",
     ].join("\\n");
     return runHomeStaffAI({ ...data, context: reviewContext }, ADMIN_SYSTEM);
   });
