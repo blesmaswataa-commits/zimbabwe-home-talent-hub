@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { askHomeStaffAI, askHomeStaffAdminAI } from "@/lib/home-staff-ai.functions";
 
 type Message = { role: "user" | "assistant"; content: string };
-type ReviewItem = { id: string; kind: "worker" | "vacancy"; label: string; detail: string };
+type ReviewItem = { id: string; kind: "worker" | "vacancy" | "service-listing"; label: string; detail: string };
 type ReviewTarget = (kind: ReviewItem["kind"], id: string) => void;
 
 export function HomeStaffAI({
@@ -95,7 +95,7 @@ export function HomeStaffAI({
               <div className="flex flex-wrap gap-2">
                 {reviewItems.map((item) => (
                   <Button key={`${item.kind}-${item.id}`} type="button" size="sm" variant="outline" onClick={() => onReview?.(item.kind, item.id)}>
-                    {item.kind === "worker" ? "Worker" : "Vacancy"}: {item.label}
+                    {item.kind === "worker" ? "Worker" : item.kind === "vacancy" ? "Vacancy" : "Service listing"}: {item.label}
                   </Button>
                 ))}
               </div>
