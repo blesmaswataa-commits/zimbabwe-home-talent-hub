@@ -1,14 +1,22 @@
 import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import type { LucideIcon } from "lucide-react";
 import { ArrowRight, BadgeCheck, CheckCircle2, ShieldCheck } from "lucide-react";
+import { getApprovedServiceListings } from "@/lib/service-listings.functions";
 
+type ListingType = "property" | "accommodation" | "marketplace" | "home_service";
 type ServicePageConfig = {
   eyebrow: string; title: string; intro: string; icon: LucideIcon;
+  listingType: ListingType;
   benefits: string[]; steps: string[]; caution: string; cta: string;
 };
 
 export function ServiceLanding({ config }: { config: ServicePageConfig }) {
   const Icon = config.icon;
+  const { data: listings = [], isLoading } = useQuery({
+    queryKey: ["service-listings", config.listingType],
+    queryFn: () => getApprovedServiceListings({ data: { listingType: config.listingType } }),
+  });
   return <main className="min-h-screen bg-background">
     <section className="bg-primary text-primary-foreground">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20 lg:px-8">
@@ -23,9 +31,41 @@ export function ServiceLanding({ config }: { config: ServicePageConfig }) {
         </div>
       </div>
     </section>
+    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div><p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">Available now</p><h2 className="mt-2 text-2xl font-extrabold text-navy">Approved listings</h2></div>
+        <span className="text-sm text-muted-foreground">{listings.length} listing(s)</span>
+      </div>
+      {isLoading ? <p className="py-8 text-sm text-muted-foreground">Loading listings...</p> : listings.length === 0 ? (
+        <div className="mt-5 rounded-2xl border border-dashed border-border p-8 text-center">
+          <p className="font-bold text-navy">No approved listings yet</p>
+          <p className="mt-2 text-sm text-muted-foreground">Be among the first to list here. New listings appear after HomeStaff reviews and approves them.</p>
+          <Link to="/list" className="mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground">Create a listing <ArrowRight className="size-4"/></Link>
+        </div>
+      ) : (
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {listings.map((listing) => {
+            const details = listing.details && typeof listing.details === "object" && !Array.isArray(listing.details)
+              ? Object.entries(listing.details).filter(([, value]) => ["string", "number", "boolean"].includes(typeof value) && String(value).trim().length > 0)
+              : [];
+            return <article key={listing.id} className="overflow-hidden rounded-2xl border border-border bg-card">
+              {listing.photoUrls[0] ? <img src={listing.photoUrls[0]} alt={listing.title} loading="lazy" className="aspect-[16/10] w-full object-cover"/> : <div className="grid aspect-[16/10] place-items-center bg-surface-muted text-sm text-muted-foreground">No photo provided</div>}
+              <div className="p-5">
+                <p className="text-xs font-bold uppercase tracking-wide text-primary">{listing.suburb ? `${listing.suburb}, ${listing.city}` : listing.city}</p>
+                <h3 className="mt-2 text-lg font-extrabold text-navy">{listing.title}</h3>
+                {listing.price_label && <p className="mt-2 font-bold text-navy">{listing.price_label}</p>}
+                <p className="mt-3 line-clamp-4 whitespace-pre-line text-sm leading-6 text-muted-foreground">{listing.description}</p>
+                {details.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{details.slice(0,4).map(([key,value])=><span key={key} className="rounded-full bg-surface-muted px-2.5 py-1 text-xs text-navy">{key.replaceAll("_"," ")}: {String(value)}</span>)}</div>}
+                {listing.photoUrls.length > 1 && <p className="mt-3 text-xs text-muted-foreground">{listing.photoUrls.length} photos</p>}
+              </div>
+            </article>;
+          })}
+        </div>
+      )}
+    </section>
     <section className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.1fr_.9fr] md:py-16 lg:px-8">
       <div>
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">What this service will offer</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">What this service offers</p>
         <h2 className="mt-2 text-2xl font-extrabold text-navy">Designed for Zimbabwe</h2>
         <div className="mt-6 grid gap-3 sm:grid-cols-2">{config.benefits.map((benefit)=><div key={benefit} className="flex gap-3 rounded-xl border border-border bg-card p-4"><CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary"/><span className="text-sm font-semibold leading-6 text-navy">{benefit}</span></div>)}</div>
         <div className="mt-8 rounded-2xl border border-border bg-surface-muted p-5">
@@ -34,11 +74,11 @@ export function ServiceLanding({ config }: { config: ServicePageConfig }) {
         </div>
       </div>
       <aside className="h-fit rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
-        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">How it will work</p>
+        <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">How it works</p>
         <ol className="mt-5 space-y-5">{config.steps.map((step,i)=><li key={step} className="flex gap-3"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-extrabold text-primary">{i+1}</span><span className="pt-1 text-sm font-semibold leading-6 text-navy">{step}</span></li>)}</ol>
         <div className="mt-6 border-t border-border pt-5">
           <p className="text-sm font-extrabold text-navy">Have something to list?</p>
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">Create your listing details directly. Listings will require HomeStaff review before publication.</p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">Create your listing directly. HomeStaff reviews it before publication.</p>
           <Link to="/list" className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">Create a listing <ArrowRight className="size-4"/></Link>
         </div>
       </aside>
