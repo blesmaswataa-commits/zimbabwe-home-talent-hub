@@ -27,6 +27,7 @@ function InboxPage() {
   const [members, setMembers] = useState<Member[]>([]);
   const [profiles, setProfiles] = useState<PublicProfile[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [latestMessages, setLatestMessages] = useState<ChatMessage[]>([]);
   const [selected, setSelected] = useState("");
   const [draft, setDraft] = useState("");
   const [search, setSearch] = useState("");
@@ -50,6 +51,8 @@ function InboxPage() {
     if (threadResult.error) throw threadResult.error;
     const threadRows = (threadResult.data ?? []) as Thread[];
     setThreads(threadRows);
+    const latestResult = await supabase.from("messages").select("id,thread_id,sender_id,body,created_at").in("thread_id", ids).order("created_at", { ascending: false }).limit(100);
+    if (!latestResult.error) setLatestMessages((latestResult.data ?? []) as ChatMessage[]);
     const otherIds = [...new Set(threadRows.map(item => item.created_by === uid ? item.recipient_id : item.created_by))];
     const profileResult = await supabase.from("homestaff_public_profiles").select("user_id,display_name,business_name,city,profile_photo_path").in("user_id", otherIds);
     if (!profileResult.error) setProfiles((profileResult.data ?? []) as PublicProfile[]);
@@ -67,6 +70,8 @@ function InboxPage() {
       if (active) setLoading(false);
     })();
     const channel = supabase.channel("homestaff-inbox-live").on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
+      void supabase.auth.getUser().then(({ data }) => { if (data.user) void loadInbox(data.user.id); });
+    }).on("postgres_changes", { event: "*", schema: "public", table: "user_notifications" }, () => {
       void supabase.auth.getUser().then(({ data }) => { if (data.user) void loadInbox(data.user.id); });
     }).subscribe();
     return () => { active = false; void supabase.removeChannel(channel); };
@@ -100,9 +105,9 @@ function InboxPage() {
   const other = profiles.find(item => item.user_id === otherId);
   const unreadNotifications = notifications.filter(item => !item.read_at).length;\n  const unreadCount = useMemo(() => threads.filter(thread => {
     const member = members.find(item => item.thread_id === thread.id);
-    const latest = messages.filter(message => message.thread_id === thread.id).at(-1);
+    const latest = latestMessages.find(message => message.thread_id === thread.id);
     return latest && latest.sender_id !== userId && (!member?.last_read_at || latest.created_at > member.last_read_at);
-  }).length, [threads, members, messages, userId]);
+  }).length, [threads, members, latestMessages, userId]);
 
   async function startChat(profile: PublicProfile) {
     setError("");
@@ -131,7 +136,7 @@ function InboxPage() {
     <section className="grid min-h-[68vh] overflow-hidden rounded-3xl border border-border bg-card shadow-sm md:grid-cols-[340px_1fr]">
       <aside className={mobileChat ? "hidden border-r border-border md:block" : "border-r border-border"}>
         <div className="flex items-center justify-between border-b border-border px-4 py-4"><div><h2 className="font-extrabold text-navy">Conversations</h2><p className="text-xs text-muted-foreground">{threads.length} chats · {unreadCount} unread</p></div><Inbox className="size-5 text-primary"/></div>
-        {threads.length===0 ? <div className="px-5 py-14 text-center"><span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary"><MessageCircle className="size-7"/></span><h3 className="mt-4 font-bold text-navy">Your inbox is ready</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">When you contact a worker, employer, seller or service provider, your private conversation will appear here.</p><Button variant="outline" className="mt-4" onClick={()=>setShowNew(true)}>Find someone to message</Button></div> : <div className="max-h-[65vh] overflow-y-auto">{threads.map(thread=>{const peer=profiles.find(p=>p.user_id===(thread.created_by===userId?thread.recipient_id:thread.created_by));const active=selected===thread.id;return <button key={thread.id} onClick={()=>{setSelected(thread.id);setMobileChat(true);}} className={"flex w-full items-center gap-3 border-b border-border/70 p-4 text-left transition "+(active?"bg-primary/5":"hover:bg-muted/50")}><span className="grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary/15 to-gold/30 text-primary"><UserRound className="size-5"/></span><span className="min-w-0 flex-1"><strong className="block truncate text-sm text-navy">{peer?.business_name||peer?.display_name||"HomeStaff member"}</strong><span className="mt-1 block truncate text-xs text-muted-foreground">{thread.subject}</span></span><span className="text-[10px] text-muted-foreground">{new Date(thread.last_message_at).toLocaleDateString("en-GB")}</span></button>;})}</div>}
+        {threads.length===0 ? <div className="px-5 py-14 text-center"><span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary"><MessageCircle className="size-7"/></span><h3 className="mt-4 font-bold text-navy">Your inbox is ready</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">When you contact a worker, employer, seller or service provider, your private conversation will appear here.</p><Button variant="outline" className="mt-4" onClick={()=>setShowNew(true)}>Find someone to message</Button></div> : <div className="max-h-[65vh] overflow-y-auto">{threads.map(thread=>{const peer=profiles.find(p=>p.user_id===(thread.created_by===userId?thread.recipient_id:thread.created_by));const active=selected===thread.id;return <button key={thread.id} onClick={()=>{setSelected(thread.id);setMobileChat(true);}} className={"flex w-full items-center gap-3 border-b border-border/70 p-4 text-left transition "+(active?"bg-primary/5":"hover:bg-muted/50")}><span className="grid size-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary/15 to-gold/30 text-primary"><UserRound className="size-5"/></span><span className="min-w-0 flex-1"><strong className="block truncate text-sm text-navy">{peer?.business_name||peer?.display_name||"HomeStaff member"}</strong><span className="mt-1 block truncate text-xs text-muted-foreground">{latestMessages.find(message=>message.thread_id===thread.id)?.body || thread.subject}</span></span><span className="text-[10px] text-muted-foreground">{new Date(thread.last_message_at).toLocaleDateString("en-GB")}</span></button>;})}</div>}
       </aside>
       <div className={mobileChat ? "flex min-h-[68vh] flex-col" : "hidden min-h-[68vh] flex-col md:flex"}>
         {currentThread ? <><header className="flex items-center gap-3 border-b border-border px-4 py-4"><button className="rounded-lg p-2 hover:bg-muted md:hidden" onClick={()=>setMobileChat(false)} aria-label="Back to conversations"><ArrowLeft className="size-5"/></button><span className="grid size-10 place-items-center rounded-full bg-primary/10 text-primary"><UserRound className="size-5"/></span><div className="min-w-0"><h2 className="truncate font-extrabold text-navy">{other?.business_name||other?.display_name||"HomeStaff member"}</h2><p className="text-xs text-muted-foreground">{other?.city||"HomeStaff member"} · Private chat</p></div></header>
