@@ -62,7 +62,6 @@ export const getPublicJobPosts = createServerFn({ method: "GET" })
       : payload && typeof payload === "object" && Array.isArray((payload as { vacancies?: unknown }).vacancies)
         ? (payload as { vacancies: unknown[] }).vacancies
         : [];
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const ids = rows.map((row) => (row as { id?: string }).id).filter((id): id is string => Boolean(id));
     const promotions = ids.length
       ? await supabaseAdmin.from("monetization_promotions")
