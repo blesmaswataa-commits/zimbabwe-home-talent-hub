@@ -86,8 +86,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "HomeStaff Zimbabwe — Find trusted household workers" },
-      { name: "description", content: "Find trusted maids, nannies, cooks, gardeners and caregivers across Zimbabwe." },
+      { title: "HomeStaff Zimbabwe — Your Home, Your Work, Your Marketplace" },
+      { name: "description", content: "Find household workers and jobs, discover local professionals, explore property and accommodation, and buy or sell across Zimbabwe." },
       { name: "author", content: "HomeStaff Zimbabwe" },
       { property: "og:title", content: "HomeStaff Zimbabwe — Find trusted household workers" },
       { property: "og:description", content: "Find trusted maids, nannies, cooks, gardeners and caregivers across Zimbabwe." },
