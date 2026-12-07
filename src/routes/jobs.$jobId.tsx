@@ -1,14 +1,17 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Bookmark, BriefcaseBusiness, CalendarDays, Eye, Heart, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bookmark, BriefcaseBusiness, CalendarDays, Eye, Heart, MapPin, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/site/empty-state";
 import { meta } from "@/components/site/page";
 import { publicJobPostsQuery } from "@/lib/marketplace.queries";
 import { recordPublicJobView, submitJobApplication, getJobInteractionState, toggleJobLike, toggleJobSave } from "@/lib/job-posts.functions";
 import { CATEGORIES } from "@/lib/workers";
+import { supabase } from "@/integrations/supabase/client";
+import { startConversation } from "@/lib/marketplace.functions";
 
 export const Route = createFileRoute("/jobs/$jobId")({
   loader: ({ context }) => context.queryClient.ensureQueryData(publicJobPostsQuery),
@@ -18,6 +21,10 @@ export const Route = createFileRoute("/jobs/$jobId")({
 
 function JobDetailPage() {
   const { jobId } = Route.useParams();
+  const navigate = useNavigate();
+  const createConversation = useServerFn(startConversation);
+  const [signedIn, setSignedIn] = useState(false);
+  const [chatBusy, setChatBusy] = useState(false);
   const { data: jobs } = useSuspenseQuery(publicJobPostsQuery);
   const job = jobs.find((item) => item.id === jobId);
   const recordView = useServerFn(recordPublicJobView);
@@ -35,6 +42,7 @@ function JobDetailPage() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [interactionBusy, setInteractionBusy] = useState(false);
   const visibleJobId = job?.id;
+  useEffect(() => { void supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user)); }, []);
   useEffect(() => {
     if (!visibleJobId) return;
     void recordView({ data: { id: visibleJobId } }).catch(() => undefined);
