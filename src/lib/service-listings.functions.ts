@@ -138,3 +138,50 @@ export const getMyServiceListings = createServerFn({ method: "GET" })
     check(result.error);
     return result.data ?? [];
   });
+
+
+export const getAdminServiceListings = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (role.error || !role.data) throw new Error("Admin access required.");
+    const [listings, contacts] = await Promise.all([
+      context.supabase.from("service_listings").select("*").order("created_at", { ascending: false }),
+      context.supabase.from("service_listing_private").select("*"),
+    ]);
+    check(listings.error);
+    check(contacts.error);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    return Promise.all((listings.data ?? []).map(async (listing) => {
+      const photoUrls = await Promise.all(listing.photo_paths.map(async (path) => {
+        const { data, error } = await supabaseAdmin.storage.from("service-listing-media").createSignedUrl(path, 3600);
+        if (error || !data) return null;
+        const publicUrl = import.meta.env["VITE_SUPABASE_URL"];
+        const signedUrl = new URL(data.signedUrl);
+        return publicUrl ? `${publicUrl}${signedUrl.pathname}${signedUrl.search}` : data.signedUrl;
+      }));
+      const contact = contacts.data?.find((row) => row.listing_id === listing.id);
+      return { ...listing, contact_phone: contact?.contact_phone ?? "", photoUrls: photoUrls.filter((url): url is string => Boolean(url)) };
+    }));
+  });
+
+const moderationInput = z.object({
+  listingId: z.string().uuid(),
+  status: z.enum(["approved", "rejected", "pending"]),
+  note: z.string().max(1000).optional().default(""),
+});
+
+export const moderateServiceListing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => moderationInput.parse(data))
+  .handler(async ({ data, context }) => {
+    const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (role.error || !role.data) throw new Error("Admin access required.");
+    const result = await context.supabase.rpc("homestaff_moderate_service_listing", {
+      _listing_id: data.listingId,
+      _status: data.status,
+      _admin_note: data.note || null,
+    });
+    check(result.error);
+    return { ok: true };
+  });
