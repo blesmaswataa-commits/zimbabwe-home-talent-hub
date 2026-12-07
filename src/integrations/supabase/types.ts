@@ -1328,6 +1328,10 @@ export type Database = {
       }
     }
     Functions: {
+      admin_moderate_worker: {
+        Args: { _worker_id: string; _new_status: string; _note: string }
+        Returns: string
+      }
       admin_legacy_interview_status: {
         Args: { _admin: string; _id: string; _status: string }
         Returns: undefined
