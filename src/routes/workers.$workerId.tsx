@@ -10,12 +10,11 @@ import { MessageForm } from "@/components/site/message-form";
 import { AVAILABILITY_LABEL, ARRANGEMENT_LABEL, categoryLabel } from "@/lib/workers";
 import { marketplaceQuery } from "@/lib/marketplace.queries";
 import { whatsappLink } from "@/lib/marketplace";
-import { getWorkerContact } from "@/lib/marketplace.functions";
+import { getWorkerContact, startConversation } from "@/lib/marketplace.functions";
 import { useShortlist } from "@/lib/shortlist";
 import { meta } from "@/components/site/page";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/language";
-import { startConversation } from "@/lib/marketplace.functions";
 
 export const Route = createFileRoute("/workers/$workerId")({
   loader: async ({ params, context }) => {
@@ -52,7 +51,7 @@ function Profile() {
   useEffect(() => { let active = true; void supabase.auth.getUser().then(({ data }) => { if (active) setSignedIn(!!data.user); }); return () => { active = false; }; }, []);
   if (!worker) return <p className="p-10 text-center">{t("profile.unavailable")}</p>;
   const saved = ids.includes(worker.id);
-  const openChat = async () => { setChatLoading(true); setChatError(null); try { const result = await createConversation({ data: { targetType: "worker", targetId: worker.id } }); await navigate({ to: "/inbox" }); } catch (error) { setChatError(error instanceof Error ? error.message : "Could not start a conversation."); } finally { setChatLoading(false); } };
+  const openChat = async () => { setChatLoading(true); setChatError(null); try { await createConversation({ data: { targetType: "worker", targetId: worker.id } }); await navigate({ to: "/inbox" }); } catch (error) { setChatError(error instanceof Error ? error.message : "Could not start a conversation."); } finally { setChatLoading(false); } };
   const revealContact = async () => {
     setContactLoading(true);
     setContactError(null);
