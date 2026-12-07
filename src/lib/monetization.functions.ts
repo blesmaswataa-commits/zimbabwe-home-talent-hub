@@ -122,19 +122,59 @@ export const reviewMonetizationOrder=createServerFn({method:"POST"})
     if(order.error||!order.data) throw new Error("This payment is no longer awaiting review.");
     const o=order.data;
     if(data.decision==="paid"){
-      const now=new Date();
-      const update=await supabaseAdmin.from("monetization_orders").update({payment_status:"paid",paid_at:now.toISOString(),verified_at:now.toISOString(),verified_by:context.userId,admin_note:data.adminNote||null}).eq("id",o.id).eq("payment_status","submitted").select("id").maybeSingle();
-      check(update.error); if(!update.data) throw new Error("Payment was already reviewed.");
       const product=await supabaseAdmin.from("monetization_products").select("duration_days,product_kind").eq("id",o.product_id).single();
       check(product.error);
+      const now=new Date();
       const days=product.data.duration_days ?? 30;
-      const end=new Date(now.getTime()+days*86400000).toISOString();
-      if(product.data.product_kind==="promotion" && o.target_id && o.target_type){
-        const promo=await supabaseAdmin.from("monetization_promotions").insert({order_id:o.id,user_id:o.user_id,service_area:o.service_area,target_type:o.target_type,target_id:o.target_id,starts_at:now.toISOString(),ends_at:end,status:"active"});
-        check(promo.error);
-      } else if(product.data.product_kind==="subscription"){
-        const sub=await supabaseAdmin.from("business_subscriptions").insert({order_id:o.id,user_id:o.user_id,product_id:o.product_id,plan_code:o.product_code,status:"active",starts_at:now.toISOString(),ends_at:end});
-        check(sub.error);
+      const endsAt=new Date(now.getTime()+days*86400000).toISOString();
+      let promotionInserted=false;
+      let subscriptionInserted=false;
+      let workerBefore:{listing:string;boost_expires_at:string|null}|null=null;
+      if(product.data.product_kind==="promotion"){
+        if(!o.target_id||!o.target_type) throw new Error("This promotion order has no eligible listing attached.");
+        let ownerId:string|null=null;
+        let valid=false;
+        if(o.target_type==="worker"&&o.service_area==="recruitment"){
+          const row=await supabaseAdmin.from("workers").select("auth_user_id,status,listing,boost_expires_at").eq("id",o.target_id).maybeSingle();
+          ownerId=row.data?.auth_user_id??null;
+          valid=row.data?.status==="approved";
+          if(valid&&row.data) workerBefore={listing:row.data.listing,boost_expires_at:row.data.boost_expires_at};
+        }else if(o.target_type==="vacancy"&&o.service_area==="recruitment"){
+          const row=await supabaseAdmin.from("job_posts").select("employer_id,status").eq("id",o.target_id).maybeSingle();
+          ownerId=row.data?.employer_id??null;valid=row.data?.status==="approved";
+        }else if(["property","accommodation","marketplace_item","home_service"].includes(o.target_type)){
+          const expected=({property:"property",accommodation:"accommodation",marketplace_item:"marketplace",home_service:"home_service"} as const)[o.target_type as "property"|"accommodation"|"marketplace_item"|"home_service"];
+          const area=expected==="home_service"?"home_services":expected==="marketplace"?"marketplace":expected;
+          const row=await supabaseAdmin.from("service_listings").select("owner_id,status,listing_type").eq("id",o.target_id).maybeSingle();
+          ownerId=row.data?.owner_id??null;valid=row.data?.status==="approved"&&row.data?.listing_type===expected&&o.service_area===area;
+        }
+        if(!valid||ownerId!==o.user_id) throw new Error("This listing is no longer approved or is not owned by the customer. Resolve the payment before confirming it.");
+        const promo=await supabaseAdmin.from("monetization_promotions").insert({order_id:o.id,user_id:o.user_id,service_area:o.service_area,target_type:o.target_type,target_id:o.target_id,starts_at:now.toISOString(),ends_at:endsAt,status:"active"});
+        if(promo.error) throw new Error(promo.error.message);
+        promotionInserted=true;
+        if(o.target_type==="worker"){
+          const workerUpdate=await supabaseAdmin.from("workers").update({listing:"featured",boost_expires_at:endsAt}).eq("id",o.target_id).eq("status","approved");
+          if(workerUpdate.error){
+            await supabaseAdmin.from("monetization_promotions").delete().eq("order_id",o.id);
+            throw new Error(workerUpdate.error.message);
+          }
+        }
+      }else if(product.data.product_kind==="subscription"){
+        const sub=await supabaseAdmin.from("business_subscriptions").insert({order_id:o.id,user_id:o.user_id,product_id:o.product_id,plan_code:o.product_code,status:"active",starts_at:now.toISOString(),ends_at:endsAt});
+        if(sub.error) throw new Error(sub.error.message);
+        subscriptionInserted=true;
+      }else{
+        throw new Error("This product type cannot be activated.");
+      }
+      const update=await supabaseAdmin.from("monetization_orders").update({payment_status:"paid",paid_at:now.toISOString(),verified_at:now.toISOString(),verified_by:context.userId,admin_note:data.adminNote||null}).eq("id",o.id).eq("payment_status","submitted").select("id").maybeSingle();
+      if(update.error||!update.data){
+        if(promotionInserted) await supabaseAdmin.from("monetization_promotions").delete().eq("order_id",o.id);
+        if(subscriptionInserted) await supabaseAdmin.from("business_subscriptions").delete().eq("order_id",o.id);
+        if(workerBefore&&o.target_id){
+          await supabaseAdmin.from("workers").update({listing:workerBefore.listing,boost_expires_at:workerBefore.boost_expires_at}).eq("id",o.target_id);
+        }
+        if(update.error) throw new Error(update.error.message);
+        throw new Error("Payment was already reviewed; activation changes were rolled back.");
       }
     } else {
       const update=await supabaseAdmin.from("monetization_orders").update({payment_status:"rejected",verified_at:new Date().toISOString(),verified_by:context.userId,admin_note:data.adminNote||"Payment could not be verified."}).eq("id",o.id).eq("payment_status","submitted").select("id").maybeSingle();
