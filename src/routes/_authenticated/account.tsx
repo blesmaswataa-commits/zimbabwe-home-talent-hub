@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { BriefcaseBusiness, ClipboardList, ShieldCheck, UserRound, LogOut, ArrowRight, IdCard } from "lucide-react";
+import { BriefcaseBusiness, ClipboardList, ShieldCheck, UserRound, LogOut, ArrowRight, IdCard, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { meta } from "@/components/site/page";
 import { myAccountOverviewQuery } from "@/lib/marketplace.queries";
