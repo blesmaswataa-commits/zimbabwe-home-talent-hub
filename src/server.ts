@@ -129,7 +129,7 @@ async function runScheduledSiteDoctor(controller: ScheduledController, env: Doct
       severity: isIncident ? "high" : "info",
       recommendation,
       reasons,
-      action_taken: isIncident ? "automatic_retry_only" : "recovery_verified",
+      action_taken: "none",
     }),
   });
   if (!auditResponse.ok) {
@@ -147,7 +147,7 @@ async function runScheduledSiteDoctor(controller: ScheduledController, env: Doct
       const notificationRows = admins.map((admin) => ({
         recipient_id: admin.user_id,
         actor_id: null,
-        kind: "system_health",
+        kind: "system",
         title: "HomeStaff site issue detected",
         body: `${failures.length} site health check(s) remain unhealthy after automatic retry. Open the admin dashboard to review the incident.`,
         link: "/admin",
