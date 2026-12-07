@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Menu, X, LogOut, LayoutDashboard, Activity, Settings } from "lucide-react";
+import { Menu, X, LogOut, LayoutDashboard, Activity, Settings, MessageSquare } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/language";
@@ -67,7 +67,7 @@ export function SiteHeader() {
         </nav>
         <div className="hidden items-center gap-3 lg:flex">
           <Link to="/list" className="inline-flex h-10 items-center rounded-xl bg-gold px-3 text-sm font-extrabold text-forest-deep">Create a listing</Link>
-          <Link to={currentUser ? "/shortlist" : "/auth"} {...(!currentUser ? { search: { next: "shortlist" as const } } : {})} className="text-sm font-semibold text-muted-foreground hover:text-navy">{t("nav.shortlist")}</Link>
+          <Link to="/inbox" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-navy"><MessageSquare className="size-4" />Inbox</Link>\n          <Link to="/inbox" onClick={() => setOpen(false)} className="flex items-center gap-2 border-b border-border py-3.5 text-base font-semibold text-navy"><MessageSquare className="size-4 text-primary"/>Inbox</Link>\n        <Link to={currentUser ? "/shortlist" : "/auth"} {...(!currentUser ? { search: { next: "shortlist" as const } } : {})} className="text-sm font-semibold text-muted-foreground hover:text-navy">{t("nav.shortlist")}</Link>
           <Link to={currentUser ? "/applications" : "/auth"} {...(!currentUser ? { search: { next: "applications" as const } } : {})} className="text-sm font-semibold text-muted-foreground hover:text-navy">Applications</Link>
           <Link to={currentUser ? "/saved-jobs" : "/auth"} {...(!currentUser ? { search: { next: "saved-jobs" as const } } : {})} className="text-sm font-semibold text-muted-foreground hover:text-navy">Saved jobs</Link>
           <Link to={currentUser ? "/my-vacancies" : "/auth"} {...(!currentUser ? { search: { next: "my-vacancies" as const } } : {})} className="text-sm font-semibold text-muted-foreground hover:text-navy">My vacancies</Link>
