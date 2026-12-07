@@ -142,3 +142,20 @@ export const reviewMonetizationOrder=createServerFn({method:"POST"})
     }
     return {ok:true};
   });
+
+export const getMyPromotionTargets=createServerFn({method:"GET"})
+  .middleware([requireSupabaseAuth])
+  .handler(async({context})=>{
+    const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
+    const [workers,jobs,listings]=await Promise.all([
+      supabaseAdmin.from("workers").select("id,name,city,status").eq("auth_user_id",context.userId).eq("status","approved"),
+      supabaseAdmin.from("job_posts").select("id,title,city,status").eq("employer_id",context.userId).eq("status","approved"),
+      supabaseAdmin.from("service_listings").select("id,title,city,listing_type,status").eq("owner_id",context.userId).eq("status","approved")
+    ]);
+    [workers,jobs,listings].forEach(r=>check(r.error));
+    return [
+      ...(workers.data??[]).map(x=>({id:x.id,label:`Worker profile: ${x.name} — ${x.city}`,targetType:"worker" as const,serviceArea:"recruitment"})),
+      ...(jobs.data??[]).map(x=>({id:x.id,label:`Vacancy: ${x.title} — ${x.city}`,targetType:"vacancy" as const,serviceArea:"recruitment"})),
+      ...(listings.data??[]).map(x=>({id:x.id,label:`${x.listing_type}: ${x.title} — ${x.city}`,targetType:({property:"property",accommodation:"accommodation",marketplace:"marketplace_item",home_service:"home_service"} as const)[x.listing_type as "property"|"accommodation"|"marketplace"|"home_service"],serviceArea:x.listing_type==="property"?"property":x.listing_type==="accommodation"?"accommodation":x.listing_type==="marketplace"?"marketplace":"home_services"}))
+    ];
+  });
