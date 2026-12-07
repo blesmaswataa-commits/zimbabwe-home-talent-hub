@@ -121,19 +121,19 @@ function Index() {
       <section className="border-y border-border bg-card py-10 md:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div><p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">More from HomeStaff</p><h2 className="mt-2 text-2xl font-extrabold text-navy md:text-3xl">More than finding home staff</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Explore property rentals, hotels, household products and home services in one place.</p></div>
+            <div><p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">More from HomeStaff</p><h2 className="mt-2 text-2xl font-extrabold text-navy md:text-3xl">More than finding home staff</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Explore buying, selling and renting property, hotels, household products and home services in one place.</p></div>
             <Link to="/explore" className="inline-flex h-11 items-center gap-2 self-start rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground sm:self-auto">Explore all services <ArrowRight className="size-4" /></Link>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
             {[
-              { title: "Rent a house", icon: House, href: "/rentals" },
+              { title: "Buy, sell & rent property", icon: House, href: "/rentals" },
               { title: "Book a hotel", icon: BedDouble, href: "/accommodation" },
               { title: "Buy & sell", icon: ShoppingBag, href: "/marketplace" },
               { title: "Home services", icon: Wrench, href: "/home-services" },
             ].map((item) => <Link key={item.title} to={item.href} className="group flex min-h-24 items-center gap-3 rounded-2xl border border-border bg-surface-muted p-4 transition hover:border-primary/40 hover:bg-primary-soft"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-primary"><item.icon className="size-5" /></span><span className="text-sm font-extrabold text-navy">{item.title}</span><ArrowRight className="ml-auto size-4 shrink-0 text-primary transition group-hover:translate-x-0.5" /></Link>)}
           </div>
           <div className="mt-5 flex flex-col gap-3 rounded-2xl bg-navy p-5 text-white sm:flex-row sm:items-center sm:justify-between">
-            <div><p className="font-extrabold">Have a property, hotel, item or home service to advertise?</p><p className="mt-1 text-sm text-white/75">Create your listing directly on HomeStaff. Listings are reviewed before publication.</p></div>
+            <div><p className="font-extrabold">Have a property, hotel, household item or home service to advertise?</p><p className="mt-1 text-sm text-white/75">Create your listing directly on HomeStaff. Listings are reviewed before publication.</p></div>
             <Link to="/list" className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gold px-5 text-sm font-extrabold text-forest-deep">Create a listing <ArrowRight className="size-4" /></Link>
           </div>
         </div>
