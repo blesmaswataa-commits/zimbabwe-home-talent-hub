@@ -225,7 +225,7 @@ export const getAdminData = createServerFn({ method: "POST" })
     const role = await client.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (role.error || !role.data) throw new Error("Admin access required.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [workers, privateRows, payments, interviews, inbox, settings, interviewEvents] =
+    const [workers, privateRows, payments, interviews, inbox, settings, interviewEvents, moderationEvents] =
       await Promise.all([
         supabaseAdmin.from("workers").select("*").order("created_at", { ascending: false }),
         client.from("worker_private").select("worker_id,cv_path,reference_notes,review_note"),
@@ -239,8 +239,9 @@ export const getAdminData = createServerFn({ method: "POST" })
         client.from("inbox").select("*").order("created_at", { ascending: false }),
         client.from("business_settings").select("*").eq("id", 1).single(),
         client.from("interview_events").select("*").order("created_at", { ascending: false }),
+        client.from("worker_moderation_events").select("*").order("created_at", { ascending: false }).limit(100),
       ]);
-    [workers, privateRows, payments, interviews, inbox, settings, interviewEvents].forEach((r) =>
+    [workers, privateRows, payments, interviews, inbox, settings, interviewEvents, moderationEvents].forEach((r) =>
       check(r.error),
     );
     const jobDb = supabaseAdmin as unknown as {
@@ -270,6 +271,7 @@ export const getAdminData = createServerFn({ method: "POST" })
       inbox: inbox.data ?? [],
       settings: settings.data,
       interviewEvents: interviewEvents.data ?? [],
+      moderationEvents: moderationEvents.data ?? [],
       jobPosts,
     };
   });
