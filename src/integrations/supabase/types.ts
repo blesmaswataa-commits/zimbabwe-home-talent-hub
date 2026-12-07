@@ -84,6 +84,52 @@ export type Database = {
         }
         Relationships: []
       }
+      homestaff_profiles: {
+        Row: {
+          account_types: string[]
+          business_description: string | null
+          business_logo_path: string | null
+          business_name: string | null
+          city: string | null
+          created_at: string
+          display_name: string
+          phone: string | null
+          profile_photo_path: string | null
+          suburb: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_types?: string[]
+          business_description?: string | null
+          business_logo_path?: string | null
+          business_name?: string | null
+          city?: string | null
+          created_at?: string
+          display_name?: string
+          phone?: string | null
+          profile_photo_path?: string | null
+          suburb?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_types?: string[]
+          business_description?: string | null
+          business_logo_path?: string | null
+          business_name?: string | null
+          city?: string | null
+          created_at?: string
+          display_name?: string
+          phone?: string | null
+          profile_photo_path?: string | null
+          suburb?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       inbox: {
         Row: {
           contact: string
