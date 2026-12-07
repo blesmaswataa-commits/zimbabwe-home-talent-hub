@@ -12,12 +12,18 @@ export const getApprovedServiceListings = createServerFn({ method: "GET" })
     const client = publicClient(process.env["SUPABASE_URL"], process.env["SUPABASE_PUBLISHABLE_KEY"]);
     const result = await client
       .from("service_listings")
-      .select("id,listing_type,title,city,suburb,price_label,description,details,photo_paths,created_at,updated_at")
+      .select("id,owner_id,listing_type,title,city,suburb,price_label,description,details,photo_paths,created_at,updated_at")
       .eq("listing_type", data.listingType)
       .order("created_at", { ascending: false })
       .limit(60);
     check(result.error);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const ownerIds = [...new Set((result.data ?? []).map((listing) => listing.owner_id))];
+    const profileResult = ownerIds.length
+      ? await client.from("homestaff_public_profiles").select("user_id,display_name,business_name,business_description,city,suburb,profile_photo_path,business_logo_path,account_types").in("user_id", ownerIds)
+      : { data: [], error: null };
+    check(profileResult.error);
+    const profiles = new Map((profileResult.data ?? []).map((profile) => [profile.user_id, profile]));
     const listings = await Promise.all((result.data ?? []).map(async (listing) => {
       const photoUrls = await Promise.all(listing.photo_paths.map(async (path) => {
         const { data: signed, error } = await supabaseAdmin.storage
@@ -28,7 +34,20 @@ export const getApprovedServiceListings = createServerFn({ method: "GET" })
         const signedUrl = new URL(signed.signedUrl);
         return publicUrl ? `${publicUrl}${signedUrl.pathname}${signedUrl.search}` : signed.signedUrl;
       }));
-      return { ...listing, photoUrls: photoUrls.filter((url): url is string => Boolean(url)) };
+      const profile = profiles.get(listing.owner_id);
+      const logoPath = profile?.business_logo_path || profile?.profile_photo_path || null;
+      const advertiserImage = logoPath
+        ? supabaseAdmin.storage.from("homestaff-profile-media").getPublicUrl(logoPath).data.publicUrl
+        : null;
+      return {
+        ...listing,
+        advertiser: profile ? {
+          name: profile.business_name || profile.display_name || "HomeStaff member",
+          imageUrl: advertiserImage,
+          description: profile.business_description,
+        } : { name: "HomeStaff member", imageUrl: null, description: null },
+        photoUrls: photoUrls.filter((url): url is string => Boolean(url)),
+      };
     }));
     return listings;
   });
