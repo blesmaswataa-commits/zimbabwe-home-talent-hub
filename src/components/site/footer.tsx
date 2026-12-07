@@ -33,6 +33,8 @@ export function SiteFooter() {
         <div>
           <h2 className="text-sm font-bold">{t("footer.homeStaff")}</h2>
           <ul className="mt-4 space-y-3 text-sm text-navy-foreground/70">
+            <li><Link to="/how-it-works" className="transition hover:text-navy-foreground">How it works</Link></li>
+            <li><Link to="/pricing" className="transition hover:text-navy-foreground">Pricing</Link></li>
             <li><Link to="/about" className="transition hover:text-navy-foreground">{t("footer.about")}</Link></li>
             <li><Link to="/contact" className="transition hover:text-navy-foreground">{t("footer.contact")}</Link></li>
             <li><Link to="/privacy" className="transition hover:text-navy-foreground">{t("footer.privacy")}</Link></li>
