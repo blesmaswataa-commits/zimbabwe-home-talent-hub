@@ -162,5 +162,14 @@ begin
 end;
 $function$;
 
+-- Harden the search path of existing SECURITY DEFINER RPCs. Their bodies
+-- schema-qualify application objects, so an empty search_path prevents object
+-- shadowing while preserving their existing role checks and intended callers.
+alter function public.has_role(uuid, public.app_role) set search_path = '';
+alter function public.decide_payment(uuid, boolean) set search_path = '';
+alter function public.end_boost(uuid) set search_path = '';
+alter function public.homestaff_review_worker_profile_claim(uuid, text, text) set search_path = '';
+alter function public.homestaff_public_job_posts() set search_path = '';
+
 revoke all on function public.admin_moderate_worker(uuid, text, text) from public, anon;
 grant execute on function public.admin_moderate_worker(uuid, text, text) to authenticated;
