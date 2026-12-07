@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useSuspenseQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import {
@@ -17,6 +17,7 @@ import {
   Mail,
   CalendarCheck,
   BriefcaseBusiness,
+  Building2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, inputClass, FormError, errorMessage } from "@/components/site/forms";
@@ -31,6 +32,7 @@ import { AdminInterviews } from "@/components/site/admin-interviews";
 import { useLanguage } from "@/lib/language";
 import { HomeStaffAI } from "@/components/site/home-staff-ai";
 import { HomeStaffSiteDoctor } from "@/components/site/home-staff-site-doctor";
+import { getAdminServiceListings, moderateServiceListing } from "@/lib/service-listings.functions";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
@@ -55,6 +57,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 const tabs = [
   { id: "workers", label: "Workers", icon: Users },
   { id: "jobs", label: "Vacancies", icon: BriefcaseBusiness },
+  { id: "service-listings", label: "Service listings", icon: Building2 },
   { id: "payments", label: "Payments", icon: CreditCard },
   { id: "boosts", label: "Boosts", icon: Star },
   { id: "employers", label: "Employers", icon: Users },
@@ -108,6 +111,12 @@ function Operations() {
   const { t } = useLanguage();
   const { data } = useSuspenseQuery({ ...adminQuery, refetchOnMount: "always" });
   const qc = useQueryClient();
+  const loadServiceListings = useServerFn(getAdminServiceListings);
+  const moderateListing = useServerFn(moderateServiceListing);
+  const { data: serviceListings = [], isLoading: serviceListingsLoading } = useQuery({
+    queryKey: ["admin-service-listings"],
+    queryFn: () => loadServiceListings(),
+  });
   const act = useServerFn(adminAction);
   const exp = useServerFn(exportAdminCsv);
   async function csv(kind: "workers" | "employers" | "payments" | "reports", name: string) {
@@ -121,6 +130,7 @@ function Operations() {
   }
   const jobPosts = data.jobPosts as Array<{ id: string; employer_id: string; title: string; category: string; city: string; suburb: string; salary_min: number | null; salary_max: number | null; salary_currency: string; arrangement: string; employment_type: string; description: string; requirements: string; application_deadline: string | null; status: string; admin_note: string; created_at: string }>;
   const pendingJobCount = jobPosts.filter((job) => job.status === "pending").length;
+  const pendingServiceCount = serviceListings.filter((listing) => listing.status === "pending").length;
   const [tab, setTab] = useState<Tab>(pendingJobCount > 0 ? "jobs" : "workers"),
     [status, setStatus] = useState("pending"),
     [search, setSearch] = useState(""),
@@ -137,6 +147,21 @@ function Operations() {
       await act({ data: action });
       await qc.invalidateQueries({ queryKey: ["admin-data"] });
       await qc.invalidateQueries({ queryKey: ["marketplace"] });
+      await qc.invalidateQueries({ queryKey: ["admin-service-listings"] });
+      setNotice(t("admin.saved"));
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function moderateService(id: string, nextStatus: "approved" | "rejected" | "pending", adminNote: string) {
+    setBusy(true);
+    setError(null);
+    setNotice("");
+    try {
+      await moderateListing({ data: { listingId: id, status: nextStatus, note: adminNote } });
+      await qc.invalidateQueries({ queryKey: ["admin-service-listings"] });
       setNotice(t("admin.saved"));
     } catch (e) {
       setError(errorMessage(e));
@@ -190,6 +215,7 @@ function Operations() {
             value: data.workers.filter((w) => w.status === "approved").length,
           },
           { label: "Pending vacancies", value: pendingJobCount },
+          { label: "Pending service listings", value: pendingServiceCount },
           { label: t("admin.activeBoosts"), value: boosts.length },
           { label: t("admin.revenue"), value: `$${revenue.toFixed(2)}` },
         ].map((s) => (
@@ -227,6 +253,7 @@ function Operations() {
             "Vacancies: " + jobPosts.length + " total; " + pendingJobCount + " pending approval; " + jobPosts.filter((job) => job.status === "approved").length + " approved; " + jobPosts.filter((job) => job.status === "rejected").length + " rejected.",
             "Payment records: " + data.payments.length + "; pending: " + data.payments.filter((payment) => payment.status === "pending").length + "; confirmed: " + data.payments.filter((payment) => payment.status === "confirmed").length + ".",
             "Interview requests: " + data.interviews.length + ". Support inbox messages: " + data.inbox.length + ".",
+            "Property, accommodation, marketplace and home-service listings: " + serviceListings.length + " total; " + pendingServiceCount + " awaiting admin review.",
           ].join("\n")}
         />
       </section>
@@ -249,8 +276,9 @@ function Operations() {
             }}
           >
             <tabItem.icon />
-            {tabItem.id === "jobs" ? tabItem.label : t("admin." + tabItem.id)}
+            {tabItem.id === "jobs" || tabItem.id === "service-listings" ? tabItem.label : t("admin." + tabItem.id)}
             {tabItem.id === "jobs" && pendingJobCount > 0 && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-extrabold text-amber-900">{pendingJobCount}</span>}
+            {tabItem.id === "service-listings" && pendingServiceCount > 0 && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-extrabold text-amber-900">{pendingServiceCount}</span>}
             {tabItem.id === "reports" &&
               data.inbox.some((i) => i.kind === "report" && i.status === "new") && (
                 <span className="font-bold">•</span>
@@ -478,6 +506,58 @@ function Operations() {
                   </div>
                 </article>
               ))}
+          </>
+        )}
+        {tab === "service-listings" && (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold text-navy">Property, accommodation, marketplace and home-service listings</h2>
+                <p className="mt-1 text-sm text-muted-foreground">Only approved listings appear on the public service pages. Contact numbers are visible only in this admin review area.</p>
+              </div>
+              <div className="flex gap-2">
+                <select aria-label="Service listing status" value={status} onChange={(e) => setStatus(e.target.value)} className={inputClass + " sm:w-44"}>
+                  {["pending", "approved", "rejected", "all"].map((s) => <option key={s} value={s}>{s === "all" ? "All listings" : s[0]?.toUpperCase() + s.slice(1)}</option>)}
+                </select>
+                <Button size="sm" variant="outline" onClick={() => void qc.invalidateQueries({ queryKey: ["admin-service-listings"] })}><RefreshCw className="size-4" /> Refresh</Button>
+              </div>
+            </div>
+            {serviceListingsLoading ? <p className="py-8 text-sm text-muted-foreground">Loading service listings...</p> : serviceListings.filter((listing) => (status === "all" || listing.status === status) && `${listing.title} ${listing.city} ${listing.suburb ?? ""} ${listing.listing_type}`.toLowerCase().includes(search.toLowerCase())).length === 0 ? (
+              <Empty text="No service listings in this view." />
+            ) : serviceListings.filter((listing) => (status === "all" || listing.status === status) && `${listing.title} ${listing.city} ${listing.suburb ?? ""} ${listing.listing_type}`.toLowerCase().includes(search.toLowerCase())).map((listing) => (
+              <article key={listing.id} className="mt-5 rounded-xl border border-border p-5">
+                <div className="flex flex-wrap gap-4">
+                  {listing.photoUrls[0] && <img src={listing.photoUrls[0]} alt={listing.title} className="size-28 rounded-lg object-cover" />}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold uppercase tracking-wide text-primary">{listing.listing_type.replace("_", " ")}</p>
+                    <h3 className="mt-1 text-lg font-bold text-navy">{listing.title}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">{listing.suburb ? listing.suburb + ", " : ""}{listing.city}{listing.price_label ? " · " + listing.price_label : ""}</p>
+                    <p className="mt-1 text-xs font-semibold capitalize text-primary">{listing.status} · Submitted {new Date(listing.created_at).toLocaleDateString("en-GB")}</p>
+                    <p className="mt-2 text-sm font-semibold">Owner contact: {listing.contact_phone || "Not provided"}</p>
+                  </div>
+                </div>
+                <p className="mt-4 whitespace-pre-line text-sm leading-6 text-muted-foreground">{listing.description}</p>
+                <details className="mt-3 text-sm">
+                  <summary className="cursor-pointer font-semibold text-navy">Category details and photos ({listing.photoUrls.length})</summary>
+                  <pre className="mt-2 overflow-x-auto whitespace-pre-wrap rounded-lg bg-surface-muted p-3 text-xs">{JSON.stringify(listing.details, null, 2)}</pre>
+                  {listing.photoUrls.length > 1 && <div className="mt-3 flex flex-wrap gap-2">{listing.photoUrls.slice(1).map((url) => <img key={url} src={url} alt={listing.title} className="size-20 rounded-lg object-cover" />)}</div>}
+                </details>
+                <Field label="Administrator note">
+                  <textarea id={`service-listing-note-${listing.id}`} defaultValue={listing.admin_note ?? ""} maxLength={1000} rows={2} className={inputClass} />
+                </Field>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Button disabled={busy || listing.status === "approved"} onClick={() => {
+                    const noteValue = (document.getElementById(`service-listing-note-${listing.id}`) as HTMLTextAreaElement | null)?.value ?? "";
+                    void moderateService(listing.id, "approved", noteValue);
+                  }}>Approve listing</Button>
+                  <Button variant="outline" disabled={busy || listing.status === "rejected"} onClick={() => {
+                    const noteValue = (document.getElementById(`service-listing-note-${listing.id}`) as HTMLTextAreaElement | null)?.value ?? "";
+                    void moderateService(listing.id, "rejected", noteValue);
+                  }}>Reject listing</Button>
+                  {listing.status !== "pending" && <Button variant="outline" disabled={busy} onClick={() => void moderateService(listing.id, "pending", "")}>Return to pending</Button>}
+                </div>
+              </article>
+            ))}
           </>
         )}
         {tab === "payments" && (
