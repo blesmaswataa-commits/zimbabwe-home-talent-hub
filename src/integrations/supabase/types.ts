@@ -898,7 +898,43 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      homestaff_public_profiles: {
+        Row: {
+          account_types: string[] | null
+          business_description: string | null
+          business_logo_path: string | null
+          business_name: string | null
+          city: string | null
+          display_name: string | null
+          profile_photo_path: string | null
+          suburb: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_types?: string[] | null
+          business_description?: string | null
+          business_logo_path?: string | null
+          business_name?: string | null
+          city?: string | null
+          display_name?: string | null
+          profile_photo_path?: string | null
+          suburb?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          account_types?: string[] | null
+          business_description?: string | null
+          business_logo_path?: string | null
+          business_name?: string | null
+          city?: string | null
+          display_name?: string | null
+          profile_photo_path?: string | null
+          suburb?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       admin_legacy_interview_status: {
