@@ -1222,6 +1222,7 @@ export type Database = {
       }
       workers: {
         Row: {
+          age: number | null
           arrangement: string
           auth_user_id: string | null
           availability: string
@@ -1242,6 +1243,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          age?: number | null
           arrangement: string
           auth_user_id?: string | null
           availability: string
@@ -1261,6 +1263,7 @@ export type Database = {
           suburb: string
         }
         Update: {
+          age?: number | null
           arrangement?: string
           auth_user_id?: string | null
           availability?: string
