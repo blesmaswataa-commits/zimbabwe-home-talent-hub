@@ -48,6 +48,7 @@ export type Listing = "free" | "featured" | "premium";
 export interface Worker {
   id: string;
   name: string;
+  age: number | null;
   category: CategoryId;
   city: string;
   suburb: string;
