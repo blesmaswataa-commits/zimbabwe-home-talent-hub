@@ -21,10 +21,13 @@ export function SiteFooter() {
         <div>
           <h2 className="text-sm font-bold">{t("footer.explore")}</h2>
           <ul className="mt-4 space-y-3 text-sm text-navy-foreground/70">
-            <li><Link to="/workers" className="transition hover:text-navy-foreground">{t("footer.workers")}</Link></li>
-            <li><Link to="/jobs" className="transition hover:text-navy-foreground">{t("footer.jobs")}</Link></li>
-            <li><Link to="/how-it-works" className="transition hover:text-navy-foreground">{t("footer.how")}</Link></li>
-            <li><Link to="/pricing" className="transition hover:text-navy-foreground">{t("footer.listings")}</Link></li>
+            <li><Link to="/workers" className="transition hover:text-navy-foreground">Workers</Link></li>
+            <li><Link to="/jobs" className="transition hover:text-navy-foreground">Jobs</Link></li>
+            <li><Link to="/rentals" className="transition hover:text-navy-foreground">Property</Link></li>
+            <li><Link to="/accommodation" className="transition hover:text-navy-foreground">Accommodation</Link></li>
+            <li><Link to="/marketplace" className="transition hover:text-navy-foreground">Buy & Sell</Link></li>
+            <li><Link to="/home-services" className="transition hover:text-navy-foreground">Home Services</Link></li>
+            <li><Link to="/explore" className="transition hover:text-navy-foreground">Explore all</Link></li>
           </ul>
         </div>
         <div>
@@ -48,7 +51,7 @@ export function SiteFooter() {
       <div className="border-t border-navy-foreground/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-navy-foreground/55 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>© 2026 HomeStaff Zimbabwe. {t("footer.rights")}</p>
-          <p>{t("footer.safety")}</p>
+          <p>Stay safe: check identity, references, ownership, prices and agreements before committing.</p>
         </div>
       </div>
     </footer>
