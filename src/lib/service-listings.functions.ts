@@ -187,3 +187,26 @@ export const moderateServiceListing = createServerFn({ method: "POST" })
     check(result.error);
     return { ok: true };
   });
+
+
+export const getServiceListingContact = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.object({ listingId: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    const listing = await context.supabase
+      .from("service_listings")
+      .select("id")
+      .eq("id", data.listingId)
+      .eq("status", "approved")
+      .maybeSingle();
+    if (listing.error || !listing.data) throw new Error("This listing is not available.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await limit(supabaseAdmin, `service-contact:${context.userId}`, 20);
+    const contact = await supabaseAdmin
+      .from("service_listing_private")
+      .select("contact_phone")
+      .eq("listing_id", data.listingId)
+      .maybeSingle();
+    if (contact.error || !contact.data) throw new Error("Contact details are not available yet.");
+    return { phone: contact.data.contact_phone };
+  });
