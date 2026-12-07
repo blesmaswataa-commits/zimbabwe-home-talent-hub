@@ -13,7 +13,7 @@ export const Route = createFileRoute("/list")({
 });
 
 const types = [
-  { value: "property", label: "Property for rent" },
+  { value: "property", label: "Property for sale or rent" },
   { value: "accommodation", label: "Hotel, lodge or guesthouse" },
   { value: "marketplace", label: "Item for sale" },
   { value: "home-service", label: "Home service" },
@@ -44,6 +44,10 @@ function ListingIntake() {
   const [photoError, setPhotoError] = useState("");
   const [photoInputKey, setPhotoInputKey] = useState(0);
   const [categoryDetail, setCategoryDetail] = useState("");
+  const [propertyAction, setPropertyAction] = useState("rent");
+  const [advertiserType, setAdvertiserType] = useState("owner");
+  const [landSize, setLandSize] = useState("");
+  const [furnished, setFurnished] = useState("not specified");
   const [bedrooms, setBedrooms] = useState("");
   const [bathrooms, setBathrooms] = useState("");
   const [condition, setCondition] = useState("used");
@@ -81,6 +85,10 @@ function ListingIntake() {
     const details: Record<string, string | number | null> = {};
     if (kind === "property") {
       details.property_type = categoryDetail;
+      details.transaction_type = propertyAction;
+      details.advertiser_type = advertiserType;
+      details.land_size = landSize || null;
+      details.furnished = furnished;
       details.bedrooms = bedrooms ? Number(bedrooms) : null;
       details.bathrooms = bathrooms ? Number(bathrooms) : null;
     } else if (kind === "accommodation") {
@@ -125,6 +133,10 @@ function ListingIntake() {
     setPhotoError("");
     setPhotoInputKey((key) => key + 1);
     setCategoryDetail("");
+    setPropertyAction("rent");
+    setAdvertiserType("owner");
+    setLandSize("");
+    setFurnished("not specified");
     setBedrooms("");
     setBathrooms("");
     setCondition("used");
@@ -167,7 +179,7 @@ function ListingIntake() {
               <div><dt className="font-bold text-navy">Title</dt><dd>{title}</dd></div>
               <div><dt className="font-bold text-navy">Location</dt><dd>{location}</dd></div>
               <div><dt className="font-bold text-navy">Price / rate</dt><dd>{price || "Not specified"}</dd></div>
-              {kind === "property" && <><div><dt className="font-bold text-navy">Bedrooms / bathrooms</dt><dd>{bedrooms || "Not specified"} / {bathrooms || "Not specified"}</dd></div><div><dt className="font-bold text-navy">Property type</dt><dd>{categoryDetail}</dd></div></>}
+              {kind === "property" && <><div><dt className="font-bold text-navy">Advert type</dt><dd>{propertyAction === "sale" ? "For sale" : propertyAction === "rent" ? "For rent" : "For lease"}</dd></div><div><dt className="font-bold text-navy">Property type</dt><dd>{categoryDetail}</dd></div><div><dt className="font-bold text-navy">Bedrooms / bathrooms</dt><dd>{bedrooms || "Not specified"} / {bathrooms || "Not specified"}</dd></div><div><dt className="font-bold text-navy">Advertiser</dt><dd>{advertiserType.replaceAll("_", " ")}</dd></div><div><dt className="font-bold text-navy">Land / floor size</dt><dd>{landSize || "Not specified"}</dd></div><div><dt className="font-bold text-navy">Furnishing</dt><dd>{furnished}</dd></div></>}
               {kind === "accommodation" && <div><dt className="font-bold text-navy">Accommodation type</dt><dd>{categoryDetail}</dd></div>}
               {kind === "marketplace" && <><div><dt className="font-bold text-navy">Item category</dt><dd>{categoryDetail}</dd></div><div><dt className="font-bold text-navy">Condition</dt><dd>{condition}</dd></div></>}
               {kind === "home-service" && <><div><dt className="font-bold text-navy">Service type</dt><dd>{categoryDetail}</dd></div><div><dt className="font-bold text-navy">Areas served</dt><dd>{serviceArea}</dd></div></>}
@@ -189,7 +201,7 @@ function ListingIntake() {
                 {types.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}
               </select>
             </Field>
-            {kind === "property" && <><Field label="Property type"><select className={inputClass} required value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose type</option><option>House</option><option>Flat / apartment</option><option>Cottage</option><option>Room</option><option>Commercial property</option></select></Field><div className="grid grid-cols-2 gap-3"><Field label="Bedrooms"><input className={inputClass} type="number" min="0" max="30" value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} /></Field><Field label="Bathrooms"><input className={inputClass} type="number" min="0" max="30" value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} /></Field></div></>}
+            {kind === "property" && <div className="space-y-4 rounded-2xl border border-primary/15 bg-primary/5 p-4"><div className="grid gap-3 sm:grid-cols-2"><Field label="I want to"><select className={inputClass} value={propertyAction} onChange={(e) => setPropertyAction(e.target.value)}><option value="sale">Sell property</option><option value="rent">Rent out property</option><option value="lease">Lease property</option></select></Field><Field label="I am a"><select className={inputClass} value={advertiserType} onChange={(e) => setAdvertiserType(e.target.value)}><option value="owner">Property owner</option><option value="estate_agent">Estate agent</option><option value="letting_agent">Letting agent</option><option value="developer">Property developer</option><option value="authorised_representative">Authorised representative</option></select></Field></div><Field label="Property type"><select className={inputClass} required value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose type</option><option>House</option><option>Flat / apartment</option><option>Cottage</option><option>Room</option><option>Residential stand / land</option><option>Commercial building</option><option>Office</option><option>Shop</option><option>Warehouse</option><option>Farm / agricultural land</option><option>Lodge / guest house</option><option>Industrial property</option></select></Field><div className="grid grid-cols-2 gap-3"><Field label="Bedrooms"><input className={inputClass} type="number" min="0" max="100" value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} /></Field><Field label="Bathrooms"><input className={inputClass} type="number" min="0" max="100" value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} /></Field></div><div className="grid gap-3 sm:grid-cols-2"><Field label="Land / floor size"><input className={inputClass} maxLength={80} value={landSize} onChange={(e) => setLandSize(e.target.value)} placeholder="e.g. 450 m² or 2 hectares" /></Field><Field label="Furnishing"><select className={inputClass} value={furnished} onChange={(e) => setFurnished(e.target.value)}><option value="not specified">Not specified</option><option value="furnished">Furnished</option><option value="part furnished">Part furnished</option><option value="unfurnished">Unfurnished</option></select></Field></div></div>}
             {kind === "accommodation" && <Field label="Accommodation type"><select className={inputClass} required value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose type</option><option>Hotel</option><option>Lodge</option><option>Guesthouse</option><option>Bed and breakfast</option><option>Self-catering</option></select></Field>}
             {kind === "marketplace" && <><Field label="Item category"><select className={inputClass} required value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose category</option><option>Furniture</option><option>Appliances</option><option>Electronics</option><option>Clothing</option><option>Household goods</option><option>Other</option></select></Field><Field label="Item condition"><select className={inputClass} value={condition} onChange={(e) => setCondition(e.target.value)}><option value="new">New</option><option value="like-new">Like new</option><option value="used">Used</option><option value="for-parts">For parts / repair</option></select></Field></>}
             {kind === "home-service" && <><Field label="Service type"><select className={inputClass} required value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose service</option><option>Cleaning</option><option>Laundry</option><option>Gardening</option><option>Plumbing</option><option>Electrical</option><option>Painting</option><option>Repairs and maintenance</option><option>Other</option></select></Field><Field label="Areas served"><input className={inputClass} required value={serviceArea} onChange={(e) => setServiceArea(e.target.value)} placeholder="e.g. Chitungwiza, Waterfalls, Harare" /></Field></>}
