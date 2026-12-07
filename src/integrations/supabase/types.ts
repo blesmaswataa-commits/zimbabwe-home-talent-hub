@@ -188,6 +188,36 @@ export type Database = {
         }
         Relationships: []
       }
+      worker_moderation_events: {
+        Row: {
+          admin_id: string
+          created_at: string
+          id: string
+          new_status: string
+          note: string
+          previous_status: string
+          worker_id: string
+        }
+        Insert: {
+          admin_id: string
+          created_at?: string
+          id?: string
+          new_status: string
+          note?: string
+          previous_status: string
+          worker_id: string
+        }
+        Update: {
+          admin_id?: string
+          created_at?: string
+          id?: string
+          new_status?: string
+          note?: string
+          previous_status?: string
+          worker_id?: string
+        }
+        Relationships: []
+      }
       inbox: {
         Row: {
           contact: string
