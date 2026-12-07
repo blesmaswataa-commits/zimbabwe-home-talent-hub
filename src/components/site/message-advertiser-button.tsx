@@ -26,7 +26,6 @@ export function MessageAdvertiserButton({ listingId, label = "Message advertiser
     } catch (e) { setError(e instanceof Error ? e.message : "Could not start this conversation."); }
     finally { setBusy(false); }
   }
-  if (signedIn === null) return <Button size="sm" variant="outline" disabled><MessageCircle className="size-4"/> Checking…</Button>;
-  if (!signedIn) return <Button asChild size="sm" variant="outline"><Link to="/auth" search={{ next: "account" }}><MessageCircle className="size-4"/> Sign in to message</Link></Button>;
+  if (!signedIn) return null;
   return <div className="inline-flex flex-col gap-1"><Button size="sm" variant="outline" disabled={busy} onClick={() => void openChat()}><MessageCircle className="size-4"/>{busy ? "Opening chat…" : label}</Button>{error && <span role="alert" className="max-w-48 text-xs text-destructive">{error}</span>}</div>;
 }
