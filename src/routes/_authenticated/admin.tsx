@@ -36,6 +36,7 @@ import { HomeStaffSiteDoctor } from "@/components/site/home-staff-site-doctor";
 import { getAdminServiceListings, moderateServiceListing } from "@/lib/service-listings.functions";
 import { AdminServiceRequests } from "@/components/site/admin-service-requests";
 import { AdminRevenueCentre } from "@/components/site/admin-revenue-centre";
+import { AdminWorkerClaims } from "@/components/site/admin-worker-claims";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
@@ -59,6 +60,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 });
 const tabs = [
   { id: "workers", label: "Workers", icon: Users },
+  { id: "worker-claims", label: "Profile claims", icon: ShieldCheck },
   { id: "jobs", label: "Vacancies", icon: BriefcaseBusiness },
   { id: "service-listings", label: "Service listings", icon: Building2 },
   { id: "service-requests", label: "Customer requests", icon: Inbox },
@@ -286,7 +288,7 @@ function Operations() {
             }}
           >
             <tabItem.icon />
-            {tabItem.id === "jobs" || tabItem.id === "service-listings" || tabItem.id === "service-requests" ? tabItem.label : t("admin." + tabItem.id)}
+            {tabItem.id === "jobs" || tabItem.id === "service-listings" || tabItem.id === "service-requests" || tabItem.id === "worker-claims" ? tabItem.label : t("admin." + tabItem.id)}
             {tabItem.id === "jobs" && pendingJobCount > 0 && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-extrabold text-amber-900">{pendingJobCount}</span>}
             {tabItem.id === "service-listings" && pendingServiceCount > 0 && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-extrabold text-amber-900">{pendingServiceCount}</span>}
             {tabItem.id === "reports" &&
@@ -469,6 +471,7 @@ function Operations() {
             </div>
           </>
         )}
+        {tab === "worker-claims" && <AdminWorkerClaims />}
         {tab === "jobs" && (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
