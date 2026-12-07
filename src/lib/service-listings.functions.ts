@@ -1,0 +1,140 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Json } from "@/integrations/supabase/types";
+import { check, limit, publicClient } from "@/lib/marketplace.server";
+
+const listingTypeSchema = z.enum(["property", "accommodation", "marketplace", "home_service"]);
+
+export const getApprovedServiceListings = createServerFn({ method: "GET" })
+  .inputValidator((data: unknown) => z.object({ listingType: listingTypeSchema }).parse(data))
+  .handler(async ({ data }) => {
+    const client = publicClient(process.env["SUPABASE_URL"], process.env["SUPABASE_PUBLISHABLE_KEY"]);
+    const result = await client
+      .from("service_listings")
+      .select("id,listing_type,title,city,suburb,price_label,description,details,photo_paths,created_at,updated_at")
+      .eq("listing_type", data.listingType)
+      .order("created_at", { ascending: false })
+      .limit(60);
+    check(result.error);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const listings = await Promise.all((result.data ?? []).map(async (listing) => {
+      const photoUrls = await Promise.all(listing.photo_paths.map(async (path) => {
+        const { data: signed, error } = await supabaseAdmin.storage
+          .from("service-listing-media")
+          .createSignedUrl(path, 3600);
+        if (error || !signed) return null;
+        const publicUrl = import.meta.env["VITE_SUPABASE_URL"];
+        const signedUrl = new URL(signed.signedUrl);
+        return publicUrl ? `${publicUrl}${signedUrl.pathname}${signedUrl.search}` : signed.signedUrl;
+      }));
+      return { ...listing, photoUrls: photoUrls.filter((url): url is string => Boolean(url)) };
+    }));
+    return listings;
+  });
+
+const listingFields = z.object({
+  listing_type: listingTypeSchema,
+  title: z.string().trim().min(5).max(120),
+  city: z.string().trim().min(2).max(80),
+  suburb: z.string().trim().max(80).optional().default(""),
+  price_label: z.string().trim().max(80).optional().default(""),
+  description: z.string().trim().min(20).max(5000),
+  contact_phone: z.string().trim().min(7).max(30),
+  details: z.record(z.string(), z.unknown()),
+});
+
+function imageFile(file: FormDataEntryValue): { file: File; bytes: Uint8Array; extension: string; mime: string } {
+  if (!(file instanceof File) || file.size === 0) throw new Error("One of the selected photos is not a valid file.");
+  if (file.size > 5 * 1024 * 1024) throw new Error("Each photo must be 5 MB or smaller.");
+  const bytes = new Uint8Array();
+  return { file, bytes, extension: "", mime: "" };
+}
+
+export const submitServiceListing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: FormData) => {
+    if (!(input instanceof FormData)) throw new Error("Invalid listing form.");
+    return input;
+  })
+  .handler(async ({ data, context }) => {
+    const fields = listingFields.parse({
+      listing_type: data.get("listing_type"),
+      title: data.get("title"),
+      city: data.get("city"),
+      suburb: data.get("suburb") ?? "",
+      price_label: data.get("price_label") ?? "",
+      description: data.get("description"),
+      contact_phone: data.get("contact_phone"),
+      details: JSON.parse(String(data.get("details") ?? "{}")),
+    });
+    const rawPhotos = data.getAll("photos").filter((entry) => entry instanceof File && entry.size > 0);
+    if (rawPhotos.length > 6) throw new Error("Choose no more than 6 photos.");
+    const photos = rawPhotos.map((entry) => {
+      const { file } = imageFile(entry);
+      return file;
+    });
+    const validatedPhotos = await Promise.all(photos.map(async (file) => {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const jpeg = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
+      const png = bytes[0] === 137 && bytes[1] === 80 && bytes[2] === 78 && bytes[3] === 71;
+      const webp = new TextDecoder().decode(bytes.slice(0, 4)) === "RIFF" && new TextDecoder().decode(bytes.slice(8, 12)) === "WEBP";
+      if (!jpeg && !png && !webp) throw new Error("Photos must be genuine JPG, PNG or WebP image files.");
+      return { bytes, mime: jpeg ? "image/jpeg" : png ? "image/png" : "image/webp", extension: jpeg ? "jpg" : png ? "png" : "webp" };
+    }));
+
+    const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
+    await limit(client, `service-listing:${context.userId}`, 5);
+    const listingId = crypto.randomUUID();
+    const paths: string[] = [];
+    try {
+      for (const [index, photo] of validatedPhotos.entries()) {
+        const path = `${context.userId}/${listingId}/${index + 1}.${photo.extension}`;
+        const uploaded = await client.storage.from("service-listing-media").upload(path, photo.bytes, {
+          contentType: photo.mime,
+          upsert: false,
+        });
+        check(uploaded.error);
+        paths.push(path);
+      }
+      const inserted = await client.from("service_listings").insert({
+        id: listingId,
+        owner_id: context.userId,
+        listing_type: fields.listing_type,
+        title: fields.title,
+        city: fields.city,
+        suburb: fields.suburb || null,
+        price_label: fields.price_label || null,
+        description: fields.description,
+        details: fields.details as Json,
+        photo_paths: paths,
+      }).select("id,status").single();
+      check(inserted.error);
+      const privateInsert = await client.from("service_listing_private").insert({
+        listing_id: listingId,
+        owner_id: context.userId,
+        contact_phone: fields.contact_phone,
+      });
+      if (privateInsert.error) {
+        await client.from("service_listings").delete().eq("id", listingId);
+        check(privateInsert.error);
+      }
+      return { id: listingId, status: "pending" as const };
+    } catch (error) {
+      if (paths.length) await client.storage.from("service-listing-media").remove(paths);
+      await client.from("service_listings").delete().eq("id", listingId);
+      throw error;
+    }
+  });
+
+export const getMyServiceListings = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const result = await context.supabase
+      .from("service_listings")
+      .select("id,listing_type,title,city,suburb,price_label,description,details,photo_paths,status,admin_note,created_at,updated_at")
+      .eq("owner_id", context.userId)
+      .order("created_at", { ascending: false });
+    check(result.error);
+    return result.data ?? [];
+  });
