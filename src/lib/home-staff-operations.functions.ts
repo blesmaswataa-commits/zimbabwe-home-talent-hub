@@ -106,7 +106,7 @@ export const runHomeStaffOperations = createServerFn({ method: "POST" })
       );
       if (inserted.error) throw new Error("The review completed but its audit log could not be saved.");
     }
-    const history = await supabaseAdmin.from("homestaff_ai_operations_log")
+    const history = await operationsDb.from("homestaff_ai_operations_log")
       .select("id,operation_type,entity_type,severity,recommendation,created_at")
       .order("created_at", { ascending: false }).limit(12);
     return {
