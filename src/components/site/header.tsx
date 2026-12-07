@@ -86,7 +86,7 @@ export function SiteHeader() {
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </Button>
       </div>
-      {open && <nav className="border-t border-border bg-background px-4 pb-5 pt-3 lg:hidden" aria-label="Mobile navigation">
+      {open && <nav className="max-h-[calc(100dvh-4.5rem)] touch-pan-y overflow-y-auto overscroll-contain border-t border-border bg-background px-4 pb-5 pt-3 [webkit-overflow-scrolling:touch] lg:hidden" aria-label="Mobile navigation">
         <div className="mb-3"><LanguageSelect mobile /></div>
         {NAV.map((item) => <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t(item.label)}</Link>)}
         <Link to="/list" onClick={() => setOpen(false)} className="mt-3 flex h-12 items-center justify-center rounded-xl bg-gold font-extrabold text-forest-deep">Create a listing</Link>
