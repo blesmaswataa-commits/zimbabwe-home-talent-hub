@@ -210,3 +210,107 @@ export const getServiceListingContact = createServerFn({ method: "POST" })
     if (contact.error || !contact.data) throw new Error("Contact details are not available yet.");
     return { phone: contact.data.contact_phone };
   });
+
+
+const serviceRequestTypeSchema = z.enum([
+  "property_viewing",
+  "accommodation_booking",
+  "service_quote",
+  "seller_enquiry",
+]);
+const createServiceRequestSchema = z.object({
+  listingId: z.string().uuid(),
+  requestType: serviceRequestTypeSchema,
+  message: z.string().trim().min(10).max(3000),
+  requestedFor: z.string().datetime().optional(),
+  partySize: z.number().int().min(1).max(50).optional(),
+  details: z.record(z.string(), z.unknown()).optional().default({}),
+});
+
+export const createServiceListingRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => createServiceRequestSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const listing = await context.supabase
+      .from("service_listings")
+      .select("id,owner_id,listing_type,status")
+      .eq("id", data.listingId)
+      .eq("status", "approved")
+      .maybeSingle();
+    if (listing.error || !listing.data) throw new Error("This listing is no longer available.");
+    const expectedType = {
+      property: "property_viewing",
+      accommodation: "accommodation_booking",
+      home_service: "service_quote",
+      marketplace: "seller_enquiry",
+    } as const;
+    if (expectedType[listing.data.listing_type as keyof typeof expectedType] !== data.requestType) {
+      throw new Error("This request type does not match the listing.");
+    }
+    if (listing.data.owner_id === context.userId) throw new Error("You cannot send an enquiry to your own listing.");
+    const result = await context.supabase.from("service_listing_requests").insert({
+      listing_id: data.listingId,
+      requester_id: context.userId,
+      owner_id: listing.data.owner_id,
+      request_type: data.requestType,
+      message: data.message,
+      requested_for: data.requestedFor ?? null,
+      party_size: data.partySize ?? null,
+      details: data.details,
+    }).select("id,status").single();
+    check(result.error);
+    return result.data;
+  });
+
+export const getMyServiceListingRequests = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const result = await context.supabase
+      .from("service_listing_requests")
+      .select("id,listing_id,requester_id,owner_id,request_type,message,requested_for,party_size,details,status,owner_response,created_at,updated_at,service_listings(title,listing_type,city,suburb)")
+      .or(`requester_id.eq.${context.userId},owner_id.eq.${context.userId}`)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    check(result.error);
+    return result.data ?? [];
+  });
+
+const respondServiceRequestSchema = z.object({
+  requestId: z.string().uuid(),
+  status: z.enum(["accepted", "declined", "completed"]),
+  response: z.string().trim().max(2000).optional().default(""),
+});
+
+export const respondToServiceListingRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => respondServiceRequestSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const result = await context.supabase
+      .from("service_listing_requests")
+      .update({ status: data.status, owner_response: data.response || null })
+      .eq("id", data.requestId)
+      .eq("owner_id", context.userId)
+      .eq("status", "pending")
+      .select("id,status")
+      .maybeSingle();
+    check(result.error);
+    if (!result.data) throw new Error("This request is no longer pending or you do not own the listing.");
+    return result.data;
+  });
+
+export const cancelServiceListingRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ requestId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const result = await context.supabase
+      .from("service_listing_requests")
+      .update({ status: "cancelled" })
+      .eq("id", data.requestId)
+      .eq("requester_id", context.userId)
+      .eq("status", "pending")
+      .select("id,status")
+      .maybeSingle();
+    check(result.error);
+    if (!result.data) throw new Error("This request is no longer pending or you did not create it.");
+    return result.data;
+  });
