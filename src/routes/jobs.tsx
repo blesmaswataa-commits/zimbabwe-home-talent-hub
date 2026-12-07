@@ -47,7 +47,7 @@ function JobsPage() {
             {filtered.map((job) => (
               <article key={job.id} className="rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40 hover:shadow-card">
                 <div className="flex items-start justify-between gap-3">
-                  <div><p className="text-xs font-bold uppercase tracking-wide text-primary">{CATEGORIES.find((c) => c.id === job.category)?.short ?? job.category}</p><h3 className="mt-1 text-xl font-extrabold text-navy">{job.title}</h3><p className="mt-1 text-sm text-muted-foreground">{job.suburb ? job.suburb + ", " : ""}{job.city}</p></div>
+                  <div><p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide text-primary">{CATEGORIES.find((c) => c.id === job.category)?.short ?? job.category}{job.isPromoted && <span className="rounded-full bg-gold-soft px-2 py-1 text-[10px] font-extrabold text-navy">Featured</span>}</p><h3 className="mt-1 text-xl font-extrabold text-navy">{job.title}</h3><p className="mt-1 text-sm text-muted-foreground">{job.suburb ? job.suburb + ", " : ""}{job.city}</p></div>
                   <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold capitalize text-navy">{job.employment_type.replace("_", " ")}</span>
                 </div>
                 <p className="mt-4 line-clamp-3 text-sm leading-6 text-muted-foreground">{job.description}</p>
