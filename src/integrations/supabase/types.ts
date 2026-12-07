@@ -142,6 +142,7 @@ export type Database = {
       homestaff_profiles: {
         Row: {
           account_types: string[]
+          is_public: boolean
           business_description: string | null
           business_logo_path: string | null
           business_name: string | null
@@ -157,6 +158,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           account_types?: string[]
+          is_public?: boolean
           business_description?: string | null
           business_logo_path?: string | null
           business_name?: string | null
@@ -171,6 +173,7 @@ export type Database = {
         }
         Update: {
           account_types?: string[]
+          is_public?: boolean
           business_description?: string | null
           business_logo_path?: string | null
           business_name?: string | null
