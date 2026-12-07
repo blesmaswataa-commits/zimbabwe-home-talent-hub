@@ -58,6 +58,22 @@ function ProfilePage() {
         phone: data.phone ?? "", city: data.city ?? "", suburb: data.suburb ?? "",
         profile_photo_path: data.profile_photo_path, business_logo_path: data.business_logo_path,
       });
+      else {
+        // Carry the role chosen at signup into the profile editor, so users
+        // do not appear to lose their Worker or Employer selection.
+        const signupRole = auth.user.user_metadata?.account_type;
+        const initialRoles = signupRole === "worker" || signupRole === "employer"
+          ? [signupRole]
+          : ["individual"];
+        const metadataName = auth.user.user_metadata?.full_name;
+        setProfile(current => ({
+          ...current,
+          display_name: typeof metadataName === "string" && metadataName.trim()
+            ? metadataName.trim()
+            : (auth.user.email?.split("@")[0] ?? ""),
+          account_types: initialRoles,
+        }));
+      }
       setUserId(auth.user.id);
       setLoading(false);
     })();
