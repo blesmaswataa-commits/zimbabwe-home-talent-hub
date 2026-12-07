@@ -90,6 +90,7 @@ function PropertyMarketplace() {
             <div className="relative">
               {listing.photoUrls[0] ? <img src={listing.photoUrls[0]} alt={listing.title} loading="lazy" className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.02]"/> : <div className="grid aspect-[16/10] place-items-center bg-surface-muted"><Building2 className="size-10 text-primary/50"/></div>}
               <span className="absolute left-3 top-3 rounded-full bg-gold px-3 py-1.5 text-xs font-extrabold text-forest-deep">{transaction}</span>
+              {listing.isPromoted && <span className="absolute right-3 top-3 rounded-full bg-primary px-3 py-1.5 text-xs font-extrabold text-white">Featured</span>}
               {listing.photoUrls.length > 1 && <span className="absolute bottom-3 right-3 rounded-full bg-black/65 px-2.5 py-1 text-xs font-bold text-white">{listing.photoUrls.length} photos</span>}
             </div>
             <div className="p-5">
