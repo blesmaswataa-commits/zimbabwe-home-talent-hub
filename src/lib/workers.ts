@@ -1,13 +1,27 @@
 export const CATEGORIES = [
-  { id: "maid", label: "Maid / Housekeeper", short: "Maid" },
-  { id: "nanny", label: "Nanny / Childcare", short: "Nanny" },
-  { id: "cook", label: "Cook", short: "Cook" },
-  { id: "caregiver", label: "Caregiver", short: "Caregiver" },
-  { id: "gardener", label: "Gardener", short: "Gardener" },
-  { id: "assistant", label: "House Assistant", short: "House Assistant" },
-  { id: "house_manager", label: "House Manager", short: "House Manager" },
-  { id: "other", label: "Other domestic services", short: "Domestic services" },
+  { id: "maid", label: "Maid / Housekeeper", short: "Maid / Housekeeper", group: "Household care" },
+  { id: "nanny", label: "Nanny", short: "Nanny", group: "Household care" },
+  { id: "babysitter", label: "Babysitter", short: "Babysitter", group: "Household care" },
+  { id: "cook", label: "Cook", short: "Cook", group: "Household care" },
+  { id: "caregiver", label: "Caregiver", short: "Caregiver", group: "Household care" },
+  { id: "house_manager", label: "House Manager", short: "House Manager", group: "Household care" },
+  { id: "assistant", label: "House Assistant", short: "House Assistant", group: "Household care" },
+  { id: "laundry_assistant", label: "Laundry Assistant", short: "Laundry Assistant", group: "Household care" },
+  { id: "cleaner", label: "Cleaner", short: "Cleaner", group: "Household care" },
+  { id: "driver", label: "Private / Family Driver", short: "Driver", group: "Household operations" },
+  { id: "security_guard", label: "Residential Security Guard", short: "Security Guard", group: "Household operations" },
+  { id: "gardener", label: "Gardener", short: "Gardener", group: "Household operations" },
+  { id: "pool_attendant", label: "Pool Attendant", short: "Pool Attendant", group: "Household operations" },
+  { id: "farm_worker", label: "Farm Worker", short: "Farm Worker", group: "Household operations" },
+  { id: "pet_care", label: "Pet Care Assistant", short: "Pet Care", group: "Household operations" },
+  { id: "handyman", label: "Handyman / Maintenance", short: "Handyman", group: "Property & skilled trades" },
+  { id: "electrician", label: "Electrician", short: "Electrician", group: "Property & skilled trades" },
+  { id: "plumber", label: "Plumber", short: "Plumber", group: "Property & skilled trades" },
+  { id: "personal_assistant", label: "Personal Assistant", short: "Personal Assistant", group: "Property & skilled trades" },
+  { id: "other", label: "Other domestic / home services", short: "Other services", group: "Property & skilled trades" },
 ] as const;
+
+export const CATEGORY_GROUPS = ["Household care", "Household operations", "Property & skilled trades"] as const;
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];
 
