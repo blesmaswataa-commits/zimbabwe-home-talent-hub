@@ -30,7 +30,25 @@ function ListingIntake() {
   const [price, setPrice] = useState("");
   const [description, setDescription] = useState("");
   const [contact, setContact] = useState("");
-  const [photos, setPhotos] = useState<FileList | null>(null);
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [photoError, setPhotoError] = useState("");
+
+  function selectPhotos(files: FileList | null) {
+    const selected = Array.from(files ?? []);
+    if (selected.length > 6) {
+      setPhotos([]);
+      setPhotoError("Choose no more than 6 photos.");
+      return;
+    }
+    const invalid = selected.find((file) => !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024);
+    if (invalid) {
+      setPhotos([]);
+      setPhotoError("Use JPG, PNG or WebP photos. Each photo must be 5 MB or smaller.");
+      return;
+    }
+    setPhotos(selected);
+    setPhotoError("");
+  }
   const [categoryDetail, setCategoryDetail] = useState("");
   const [bedrooms, setBedrooms] = useState("");
   const [bathrooms, setBathrooms] = useState("");
@@ -71,11 +89,11 @@ function ListingIntake() {
               {kind === "home-service" && <><div><dt className="font-bold text-navy">Service type</dt><dd>{categoryDetail || "Not specified"}</dd></div><div><dt className="font-bold text-navy">Areas served</dt><dd>{serviceArea || "Not specified"}</dd></div></>}
               <div><dt className="font-bold text-navy">Description</dt><dd className="whitespace-pre-wrap">{description}</dd></div>
               <div><dt className="font-bold text-navy">Contact number</dt><dd>{contact}</dd></div>
-              <div><dt className="font-bold text-navy">Photos selected</dt><dd>{photos?.length ?? 0}</dd></div>
+              <div><dt className="font-bold text-navy">Photos selected</dt><dd>{photos.length}{photos.length > 0 ? ` — ${photos.map((photo) => photo.name).join(", ")}` : ""}</dd></div>
             </dl>
             <div className="mt-5 flex flex-wrap gap-3">
               <Button onClick={() => setPreview(false)} variant="outline">Edit listing</Button>
-              <Button onClick={() => { setTitle(""); setLocation(""); setPrice(""); setDescription(""); setContact(""); setPhotos(null); setCategoryDetail(""); setBedrooms(""); setBathrooms(""); setCondition("new"); setServiceArea(""); setPreview(false); }}>Start another listing</Button>
+              <Button onClick={() => { setTitle(""); setLocation(""); setPrice(""); setDescription(""); setContact(""); setPhotos([]); setPhotoError(""); setCategoryDetail(""); setBedrooms(""); setBathrooms(""); setCondition("new"); setServiceArea(""); setPreview(false); }}>Start another listing</Button>
             </div>
           </section>
         ) : (
@@ -84,16 +102,16 @@ function ListingIntake() {
             <Field label="What would you like to list?">
               <select className={inputClass} value={kind} onChange={(e) => setKind(e.target.value)}>{types.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select>
             </Field>
-            {kind === "property" && <><Field label="Property type"><select className={inputClass} value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose type</option><option>House</option><option>Flat / apartment</option><option>Cottage</option><option>Room</option><option>Commercial property</option></select></Field><div className="grid grid-cols-2 gap-3"><Field label="Bedrooms"><input className={inputClass} type="number" min="0" max="30" value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} /></Field><Field label="Bathrooms"><input className={inputClass} type="number" min="0" max="30" value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} /></Field></div></>}
+            {kind === "property" && <><Field label="Property type"><select className={inputClass} required value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose type</option><option>House</option><option>Flat / apartment</option><option>Cottage</option><option>Room</option><option>Commercial property</option></select></Field><div className="grid grid-cols-2 gap-3"><Field label="Bedrooms"><input className={inputClass} type="number" min="0" max="30" value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} /></Field><Field label="Bathrooms"><input className={inputClass} type="number" min="0" max="30" value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} /></Field></div></>}
             {kind === "accommodation" && <Field label="Accommodation type"><select className={inputClass} value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose type</option><option>Hotel</option><option>Lodge</option><option>Guesthouse</option><option>Bed and breakfast</option><option>Self-catering</option></select></Field>}
-            {kind === "marketplace" && <><Field label="Item category"><select className={inputClass} value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose category</option><option>Furniture</option><option>Appliances</option><option>Electronics</option><option>Clothing</option><option>Household goods</option><option>Other</option></select></Field><Field label="Item condition"><select className={inputClass} value={condition} onChange={(e) => setCondition(e.target.value)}><option value="new">New</option><option value="like-new">Like new</option><option value="used">Used</option><option value="for-parts">For parts / repair</option></select></Field></>}
-            {kind === "home-service" && <><Field label="Service type"><select className={inputClass} value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose service</option><option>Cleaning</option><option>Laundry</option><option>Gardening</option><option>Plumbing</option><option>Electrical</option><option>Painting</option><option>Repairs and maintenance</option><option>Other</option></select></Field><Field label="Areas served"><input className={inputClass} value={serviceArea} onChange={(e) => setServiceArea(e.target.value)} placeholder="e.g. Chitungwiza, Waterfalls, Harare" /></Field></>}
+            {kind === "marketplace" && <><Field label="Item category"><select className={inputClass} required value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose category</option><option>Furniture</option><option>Appliances</option><option>Electronics</option><option>Clothing</option><option>Household goods</option><option>Other</option></select></Field><Field label="Item condition"><select className={inputClass} value={condition} onChange={(e) => setCondition(e.target.value)}><option value="new">New</option><option value="like-new">Like new</option><option value="used">Used</option><option value="for-parts">For parts / repair</option></select></Field></>}
+            {kind === "home-service" && <><Field label="Service type"><select className={inputClass} required value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose service</option><option>Cleaning</option><option>Laundry</option><option>Gardening</option><option>Plumbing</option><option>Electrical</option><option>Painting</option><option>Repairs and maintenance</option><option>Other</option></select></Field><Field label="Areas served"><input className={inputClass} required value={serviceArea} onChange={(e) => setServiceArea(e.target.value)} placeholder="e.g. Chitungwiza, Waterfalls, Harare" /></Field></>}
             <Field label="Listing title"><input className={inputClass} required minLength={4} maxLength={100} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. 3-bedroom house in Chitungwiza" /></Field>
             <Field label="City and suburb"><input className={inputClass} required maxLength={100} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Harare, Avondale" /></Field>
             <Field label="Price or rate" hint="Enter the amount and currency, or write negotiable."><input className={inputClass} maxLength={60} value={price} onChange={(e) => setPrice(e.target.value)} placeholder="e.g. USD 450 per month" /></Field>
             <Field label="Description"><textarea className={inputClass} required minLength={20} maxLength={2000} rows={5} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Describe the property, accommodation, item or service, including important details." /></Field>
             <Field label="Contact phone number"><input className={inputClass} required type="tel" maxLength={25} value={contact} onChange={(e) => setContact(e.target.value)} placeholder="Your contact number" /></Field>
-            <Field label="Photos" hint="You can select multiple photos. Photo upload will be enabled when listing submissions are connected."><input className={inputClass} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => setPhotos(e.target.files)} /></Field>
+            <Field label="Photos" hint="Optional: choose up to 6 JPG, PNG or WebP photos, maximum 5 MB each. These are selected on your device only; they are not uploaded or saved yet."><input className={inputClass} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(e) => selectPhotos(e.target.files)} />{photoError && <p role="alert" className="mt-2 text-sm text-destructive">{photoError}</p>}{photos.length > 0 && <p className="mt-2 text-sm text-muted-foreground">{photos.length} photo(s) selected</p>}</Field>
             <div className="rounded-xl bg-surface-muted p-4 text-sm leading-6 text-muted-foreground">HomeStaff will review listings before publication. Do not include passwords, banking PINs or sensitive identity documents in the description.</div>
             <Button type="submit" className="h-12 w-full">Preview my listing</Button>
           </form>
