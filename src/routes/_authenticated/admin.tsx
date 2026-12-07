@@ -37,6 +37,7 @@ import { getAdminServiceListings, moderateServiceListing } from "@/lib/service-l
 import { AdminServiceRequests } from "@/components/site/admin-service-requests";
 import { AdminRevenueCentre } from "@/components/site/admin-revenue-centre";
 import { AdminWorkerClaims } from "@/components/site/admin-worker-claims";
+import { HomeStaffOperationsManager } from "@/components/site/home-staff-operations-manager";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
