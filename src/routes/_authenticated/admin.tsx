@@ -16,6 +16,7 @@ import {
   Users,
   Mail,
   Inbox,
+  History,
   CalendarCheck,
   BriefcaseBusiness,
   Building2,
@@ -70,6 +71,7 @@ const tabs = [
   { id: "boosts", label: "Boosts", icon: Star },
   { id: "employers", label: "Employers", icon: Users },
   { id: "interviews", label: "Interviews", icon: CalendarCheck },
+  { id: "moderation", label: "Moderation history", icon: History },
   { id: "reports", label: "Reports", icon: Flag },
   { id: "inbox", label: "Inbox", icon: Mail },
   { id: "settings", label: "Settings", icon: Settings },
@@ -747,6 +749,30 @@ function Operations() {
           </>
         )}
         {tab === "interviews" && <AdminInterviews data={data} />}
+        {tab === "moderation" && (
+          <section className="space-y-4">
+            <div>
+              <h2 className="text-xl font-bold text-navy">Worker moderation history</h2>
+              <p className="mt-1 text-sm text-muted-foreground">The latest 100 approval, rejection and removal decisions, recorded with the administrator and timestamp.</p>
+            </div>
+            {data.moderationEvents.length === 0 && <Empty text="No worker moderation decisions have been recorded yet." />}
+            {data.moderationEvents.map((event) => (
+              <article key={event.id} className="rounded-xl border border-border p-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-bold text-navy">{workerName(event.worker_id)}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {event.previous_status} → {event.new_status}
+                    </p>
+                  </div>
+                  <time className="text-xs text-muted-foreground">{new Date(event.created_at).toLocaleString()}</time>
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">Administrator: {event.admin_id}</p>
+                {event.note && <p className="mt-2 whitespace-pre-line text-sm">{event.note}</p>}
+              </article>
+            ))}
+          </section>
+        )}
         {(tab === "reports" || tab === "inbox") && (
           <>
             <h2 className="text-xl font-bold text-navy">
