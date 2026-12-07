@@ -94,6 +94,7 @@ function PropertyMarketplace() {
             </div>
             <div className="p-5">
               <p className="flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-primary"><MapPin className="size-3.5"/>{listing.suburb ? listing.suburb + ", " : ""}{listing.city}</p>
+              <div className="mt-3 flex items-center gap-2 border-t border-border pt-3">{listing.advertiser.imageUrl ? <img src={listing.advertiser.imageUrl} alt="" className="size-9 rounded-full border border-border object-contain" /> : <div className="grid size-9 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary">{listing.advertiser.name.slice(0,1).toUpperCase()}</div>}<div className="min-w-0"><p className="truncate text-sm font-bold text-navy">{listing.advertiser.name}</p><p className="text-[11px] text-muted-foreground">Advertiser</p></div></div>
               <h3 className="mt-2 text-lg font-extrabold text-navy">{listing.title}</h3>
               <p className="mt-2 text-lg font-extrabold text-primary">{listing.price_label || "Price on enquiry"}</p>
               <div className="mt-3 flex flex-wrap gap-2">{typeof details.property_type === "string" && <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-navy">{details.property_type}</span>}{features.map((feature) => <span key={feature.label+feature.suffix} className="inline-flex items-center gap-1 rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-navy"><feature.icon className="size-3.5"/>{feature.label} {feature.suffix}</span>)}</div>
