@@ -24,4 +24,7 @@ export function activeListing(row: Pick<WorkerRow,'listing'|'boost_expires_at'|'
 export function toWorker(row: WorkerRow, photoUrl: string | null): Worker {
  return { ...row, category: registrationSchema.shape.category.parse(row.category), arrangement: registrationSchema.shape.arrangement.parse(row.arrangement), availability: registrationSchema.shape.availability.parse(row.availability), listing: activeListing(row), registeredDaysAgo: Math.max(0, (Date.now()-Date.parse(row.created_at))/86400000), verified: false, photoUrl, phone: row.phone };
 }
+export function isEmployerAccount(accountTypes: readonly string[] | null | undefined): boolean {
+ return Array.isArray(accountTypes) && accountTypes.includes('employer');
+}
 export function whatsappLink(phone: string, message: string) { return `https://wa.me/${phoneSchema.parse(phone)}?text=${encodeURIComponent(message)}`; }
