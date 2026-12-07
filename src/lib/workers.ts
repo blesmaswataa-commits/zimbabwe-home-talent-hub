@@ -19,9 +19,15 @@ export const CATEGORIES = [
   { id: "plumber", label: "Plumber", short: "Plumber", group: "Property & skilled trades" },
   { id: "personal_assistant", label: "Personal Assistant", short: "Personal Assistant", group: "Property & skilled trades" },
   { id: "other", label: "Other domestic / home services", short: "Other services", group: "Property & skilled trades" },
+  { id: "estate_agent", label: "Estate / Real Estate Agent", short: "Estate Agent", group: "Real estate professionals" },
+  { id: "letting_agent", label: "Letting Agent", short: "Letting Agent", group: "Real estate professionals" },
+  { id: "property_manager", label: "Property Manager", short: "Property Manager", group: "Real estate professionals" },
+  { id: "property_surveyor", label: "Land / Property Surveyor", short: "Property Surveyor", group: "Real estate professionals" },
+  { id: "property_developer", label: "Property Developer", short: "Property Developer", group: "Real estate professionals" },
+  { id: "property_valuer", label: "Property Valuer", short: "Property Valuer", group: "Real estate professionals" },
 ] as const;
 
-export const CATEGORY_GROUPS = ["Household care", "Household operations", "Property & skilled trades"] as const;
+export const CATEGORY_GROUPS = ["Household care", "Household operations", "Property & skilled trades", "Real estate professionals"] as const;
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];
 
