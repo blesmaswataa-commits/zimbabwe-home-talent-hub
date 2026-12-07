@@ -67,11 +67,11 @@ export function SiteHeader() {
         </nav>
         <div className="hidden items-center gap-3 lg:flex">
           <Link to="/list" className="inline-flex h-10 items-center rounded-xl bg-gold px-3 text-sm font-extrabold text-forest-deep">Create a listing</Link>
-          <Link to="/shortlist" className="text-sm font-semibold text-muted-foreground hover:text-navy">{t("nav.shortlist")}</Link>
-          <Link to="/auth" search={{ next: "applications" }} className="text-sm font-semibold text-muted-foreground hover:text-navy">Applications</Link>
-          <Link to="/auth" search={{ next: "saved-jobs" }} className="text-sm font-semibold text-muted-foreground hover:text-navy">Saved jobs</Link>
-          <Link to="/auth" search={{ next: "my-vacancies" }} className="text-sm font-semibold text-muted-foreground hover:text-navy">My vacancies</Link>
-          <Link to="/auth" search={{ next: "interviews" }} className="text-sm font-semibold text-muted-foreground hover:text-navy">{t("nav.interviews")}</Link>
+          <Link to={currentUser ? "/shortlist" : "/auth"} {...(!currentUser ? { search: { next: "shortlist" as const } } : {})} className="text-sm font-semibold text-muted-foreground hover:text-navy">{t("nav.shortlist")}</Link>
+          <Link to={currentUser ? "/applications" : "/auth"} {...(!currentUser ? { search: { next: "applications" as const } } : {})} className="text-sm font-semibold text-muted-foreground hover:text-navy">Applications</Link>
+          <Link to={currentUser ? "/saved-jobs" : "/auth"} {...(!currentUser ? { search: { next: "saved-jobs" as const } } : {})} className="text-sm font-semibold text-muted-foreground hover:text-navy">Saved jobs</Link>
+          <Link to={currentUser ? "/my-vacancies" : "/auth"} {...(!currentUser ? { search: { next: "my-vacancies" as const } } : {})} className="text-sm font-semibold text-muted-foreground hover:text-navy">My vacancies</Link>
+          <Link to={currentUser ? "/interviews" : "/auth"} {...(!currentUser ? { search: { next: "interviews" as const } } : {})} className="text-sm font-semibold text-muted-foreground hover:text-navy">{t("nav.interviews")}</Link>
           <LanguageSelect />
           {currentUser ? <>
             <Link to={dashboardPath} className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary-soft px-3 text-sm font-bold text-navy"><LayoutDashboard className="size-4" />{accountLabel}</Link><Link to="/profile" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-bold text-navy hover:bg-muted"><Settings className="size-4" />Profile settings</Link><Link to="/history" className="inline-flex h-10 items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-navy"><Activity className="size-4" />My activity & projects</Link>
@@ -101,10 +101,10 @@ export function SiteHeader() {
         {NAV.map((item) => <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t(item.label)}</Link>)}
         <Link to="/list" onClick={() => setOpen(false)} className="mt-3 flex h-12 items-center justify-center rounded-xl bg-gold font-extrabold text-forest-deep">Create a listing</Link>
         <Link to="/shortlist" onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t("nav.shortlist")}</Link>
-        <Link to="/auth" search={{ next: "applications" }} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">Applications</Link>
-        <Link to="/auth" search={{ next: "saved-jobs" }} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">Saved jobs</Link>
-        <Link to="/auth" search={{ next: "my-vacancies" }} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">My vacancies</Link>
-        <Link to="/auth" search={{ next: "interviews" }} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t("nav.interviews")}</Link>
+        <Link to={currentUser ? "/applications" : "/auth"} {...(!currentUser ? { search: { next: "applications" as const } } : {})} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">Applications</Link>
+        <Link to={currentUser ? "/saved-jobs" : "/auth"} {...(!currentUser ? { search: { next: "saved-jobs" as const } } : {})} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">Saved jobs</Link>
+        <Link to={currentUser ? "/my-vacancies" : "/auth"} {...(!currentUser ? { search: { next: "my-vacancies" as const } } : {})} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">My vacancies</Link>
+        <Link to={currentUser ? "/interviews" : "/auth"} {...(!currentUser ? { search: { next: "interviews" as const } } : {})} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t("nav.interviews")}</Link>
         {!currentUser && <>
           <Link to="/auth" onClick={() => setOpen(false)} className="mt-4 flex h-12 items-center justify-center rounded-xl border border-border font-bold text-navy">{t("nav.login")}</Link>
           <Link to="/register" onClick={() => setOpen(false)} className="mt-3 flex h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground">{t("nav.register")}</Link>
