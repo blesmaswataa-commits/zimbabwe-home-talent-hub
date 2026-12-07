@@ -234,6 +234,7 @@ function Operations() {
           reviewItems={[
             ...data.workers.filter((worker) => worker.status === "pending").map((worker) => ({ id: worker.id, kind: "worker" as const, label: worker.name, detail: worker.city })),
             ...jobPosts.filter((job) => job.status === "pending").map((job) => ({ id: job.id, kind: "vacancy" as const, label: job.title, detail: job.city })),
+            ...serviceListings.filter((listing) => listing.status === "pending").map((listing) => ({ id: listing.id, kind: "service-listing" as const, label: listing.title, detail: listing.city })),
           ]}
           onReview={(kind, id) => {
             setStatus("pending");
@@ -242,10 +243,14 @@ function Operations() {
               setTab("workers");
               choose(id);
               requestAnimationFrame(() => document.getElementById("worker-review-panel")?.scrollIntoView({ behavior: "smooth", block: "center" }));
-            } else {
+            } else if (kind === "vacancy") {
               setTab("jobs");
               setSelected(null);
               requestAnimationFrame(() => document.getElementById(`vacancy-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+            } else {
+              setTab("service-listings");
+              setSelected(null);
+              requestAnimationFrame(() => document.getElementById(`service-listing-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
             }
           }}
           context={[
@@ -525,7 +530,7 @@ function Operations() {
             {serviceListingsLoading ? <p className="py-8 text-sm text-muted-foreground">Loading service listings...</p> : serviceListings.filter((listing) => (status === "all" || listing.status === status) && `${listing.title} ${listing.city} ${listing.suburb ?? ""} ${listing.listing_type}`.toLowerCase().includes(search.toLowerCase())).length === 0 ? (
               <Empty text="No service listings in this view." />
             ) : serviceListings.filter((listing) => (status === "all" || listing.status === status) && `${listing.title} ${listing.city} ${listing.suburb ?? ""} ${listing.listing_type}`.toLowerCase().includes(search.toLowerCase())).map((listing) => (
-              <article key={listing.id} className="mt-5 rounded-xl border border-border p-5">
+              <article id={`service-listing-${listing.id}`} key={listing.id} className="mt-5 scroll-mt-24 rounded-xl border border-border p-5">
                 <div className="flex flex-wrap gap-4">
                   {listing.photoUrls[0] && <img src={listing.photoUrls[0]} alt={listing.title} className="size-28 rounded-lg object-cover" />}
                   <div className="min-w-0 flex-1">
