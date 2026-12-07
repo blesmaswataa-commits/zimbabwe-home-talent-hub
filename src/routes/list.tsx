@@ -154,7 +154,7 @@ function ListingIntake() {
             <p className="mt-4 rounded-lg bg-surface-muted p-3 text-xs text-muted-foreground">Reference: {submittedId}</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Button onClick={startAnother}>Create another listing</Button>
-              <Button asChild variant="outline"><Link to="/explore">Explore HomeStaff</Link></Button>
+              <Button asChild variant="outline"><Link to="/my-listings">View my listings</Link></Button>
             </div>
           </section>
         ) : preview ? (
