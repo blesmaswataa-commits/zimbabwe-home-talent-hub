@@ -31,7 +31,7 @@ function MyListingsPage() {
   };
   return (
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14">
-      <Link to="/account" className="text-sm font-semibold text-primary hover:underline">← My account</Link>
+      <Link to="/" className="text-sm font-semibold text-primary hover:underline">← My account</Link>
       <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">Your adverts</p>
