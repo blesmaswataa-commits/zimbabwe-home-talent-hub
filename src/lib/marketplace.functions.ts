@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   activeListing,
+  isEmployerAccount,
   registrationSchema,
   messageSchema,
   managementSchema,
@@ -56,7 +57,16 @@ export const getWorkerContact = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => workerContactSchema.parse(data))
   .handler(async ({ data, context }) => {
-    // Contact details are fetched server-side only after authentication; ordinary clients have no direct SELECT grant on phone.
+    // Require an employer role on the signed-in user's own RLS-protected profile.
+    const account = await context.supabase
+      .from("homestaff_profiles")
+      .select("account_types")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    if (account.error || !isEmployerAccount(account.data?.account_types)) {
+      throw new Error("An employer account is required to view worker contact details.");
+    }
+    // Contact details remain server-side and are returned only for approved workers.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const result = await supabaseAdmin
       .from("workers")
