@@ -1,33 +1,11 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
+## Development and platform ownership
+- GitHub is the source of truth for application code. Make changes on `homestaff-staging`; never modify `main` or production unless the owner explicitly authorizes it.
+- Supabase is the source of truth for database schema, authentication, row-level security and storage. Inspect existing schema and policies before changes. Make schema changes through reviewed Supabase migrations, verify them with read-only queries and security advisors, and never edit generated ORM schema or migration artifacts by hand outside the documented Supabase workflow.
+- Cloudflare is the staging and production runtime. Deploy and verify staging first. Do not deploy production without explicit owner approval.
+- Keep secrets in the relevant platform secret store (Cloudflare or Supabase); never commit secret values or expose service-role credentials in browser code.
+- Do not introduce paid services, plans, branches or resources without the owner's explicit approval.
+- Preserve existing functionality and avoid destructive schema or data changes. Prefer additive, reversible changes with least-privilege RLS policies.
 
-## What Lovable manages
-
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
-
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
-- **Generated files.** Do not edit a file whose header says it is automatically
-  generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
-- **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `add_connector` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
-  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
-  own key and store it in Secrets.
-- **Secrets.** Lovable manages them. Do not put secret values in the repo.
-<!-- LOVABLE:END -->
 
 ## HomeStaff Zimbabwe
 - Public marketplace reads use a publishable server client and approved-only RLS; private registration data lives separately and media stays in a private bucket, because pending listings and CVs must never leak.
