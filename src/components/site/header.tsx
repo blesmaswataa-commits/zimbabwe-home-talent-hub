@@ -100,7 +100,7 @@ export function SiteHeader() {
         <div className="mb-3"><LanguageSelect mobile /></div>
         {NAV.map((item) => <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t(item.label)}</Link>)}
         <Link to="/list" onClick={() => setOpen(false)} className="mt-3 flex h-12 items-center justify-center rounded-xl bg-gold font-extrabold text-forest-deep">Create a listing</Link>
-        <Link to="/shortlist" onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t("nav.shortlist")}</Link>
+        <Link to={currentUser ? "/shortlist" : "/auth"} {...(!currentUser ? { search: { next: "shortlist" as const } } : {})} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t("nav.shortlist")}</Link>
         <Link to={currentUser ? "/applications" : "/auth"} {...(!currentUser ? { search: { next: "applications" as const } } : {})} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">Applications</Link>
         <Link to={currentUser ? "/saved-jobs" : "/auth"} {...(!currentUser ? { search: { next: "saved-jobs" as const } } : {})} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">Saved jobs</Link>
         <Link to={currentUser ? "/my-vacancies" : "/auth"} {...(!currentUser ? { search: { next: "my-vacancies" as const } } : {})} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">My vacancies</Link>
