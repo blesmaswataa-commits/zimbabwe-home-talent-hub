@@ -44,11 +44,10 @@ const listingFields = z.object({
   details: z.record(z.string(), z.unknown()),
 });
 
-function imageFile(file: FormDataEntryValue): { file: File; bytes: Uint8Array; extension: string; mime: string } {
+function imageFile(file: FormDataEntryValue): File {
   if (!(file instanceof File) || file.size === 0) throw new Error("One of the selected photos is not a valid file.");
   if (file.size > 5 * 1024 * 1024) throw new Error("Each photo must be 5 MB or smaller.");
-  const bytes = new Uint8Array();
-  return { file, bytes, extension: "", mime: "" };
+  return file;
 }
 
 export const submitServiceListing = createServerFn({ method: "POST" })
@@ -70,10 +69,13 @@ export const submitServiceListing = createServerFn({ method: "POST" })
     });
     const rawPhotos = data.getAll("photos").filter((entry) => entry instanceof File && entry.size > 0);
     if (rawPhotos.length > 6) throw new Error("Choose no more than 6 photos.");
-    const photos = rawPhotos.map((entry) => {
-      const { file } = imageFile(entry);
-      return file;
-    });
+    const photos = rawPhotos.map(imageFile);
+    const details = fields.details;
+    const requiredDetail = (key: string) => typeof details[key] === "string" && String(details[key]).trim().length > 0;
+    if (fields.listing_type === "property" && !requiredDetail("property_type")) throw new Error("Choose a property type.");
+    if (fields.listing_type === "accommodation" && !requiredDetail("accommodation_type")) throw new Error("Choose an accommodation type.");
+    if (fields.listing_type === "marketplace" && !requiredDetail("marketplace_category")) throw new Error("Choose an item category.");
+    if (fields.listing_type === "home_service" && (!requiredDetail("service_type") || !requiredDetail("areas_served"))) throw new Error("Choose a service type and enter the areas served.");
     const validatedPhotos = await Promise.all(photos.map(async (file) => {
       const bytes = new Uint8Array(await file.arrayBuffer());
       const jpeg = bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255;
