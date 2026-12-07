@@ -44,6 +44,11 @@ function ListingIntake() {
   const [photoError, setPhotoError] = useState("");
   const [photoInputKey, setPhotoInputKey] = useState(0);
   const [categoryDetail, setCategoryDetail] = useState("");
+  const [roomType, setRoomType] = useState("standard");
+  const [maxGuests, setMaxGuests] = useState("2");
+  const [amenities, setAmenities] = useState("");
+  const [checkInTime, setCheckInTime] = useState("14:00");
+  const [checkOutTime, setCheckOutTime] = useState("10:00");
   const [propertyAction, setPropertyAction] = useState("rent");
   const [advertiserType, setAdvertiserType] = useState("owner");
   const [landSize, setLandSize] = useState("");
@@ -93,6 +98,11 @@ function ListingIntake() {
       details.bathrooms = bathrooms ? Number(bathrooms) : null;
     } else if (kind === "accommodation") {
       details.accommodation_type = categoryDetail;
+      details.room_type = roomType;
+      details.max_guests = Number(maxGuests);
+      details.amenities = amenities.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 20);
+      details.check_in_time = checkInTime;
+      details.check_out_time = checkOutTime;
     } else if (kind === "marketplace") {
       details.marketplace_category = categoryDetail;
       details.condition = condition;
@@ -133,6 +143,11 @@ function ListingIntake() {
     setPhotoError("");
     setPhotoInputKey((key) => key + 1);
     setCategoryDetail("");
+    setRoomType("standard");
+    setMaxGuests("2");
+    setAmenities("");
+    setCheckInTime("14:00");
+    setCheckOutTime("10:00");
     setPropertyAction("rent");
     setAdvertiserType("owner");
     setLandSize("");
@@ -180,7 +195,7 @@ function ListingIntake() {
               <div><dt className="font-bold text-navy">Location</dt><dd>{location}</dd></div>
               <div><dt className="font-bold text-navy">Price / rate</dt><dd>{price || "Not specified"}</dd></div>
               {kind === "property" && <><div><dt className="font-bold text-navy">Advert type</dt><dd>{propertyAction === "sale" ? "For sale" : propertyAction === "rent" ? "For rent" : "For lease"}</dd></div><div><dt className="font-bold text-navy">Property type</dt><dd>{categoryDetail}</dd></div><div><dt className="font-bold text-navy">Bedrooms / bathrooms</dt><dd>{bedrooms || "Not specified"} / {bathrooms || "Not specified"}</dd></div><div><dt className="font-bold text-navy">Advertiser</dt><dd>{advertiserType.replaceAll("_", " ")}</dd></div><div><dt className="font-bold text-navy">Land / floor size</dt><dd>{landSize || "Not specified"}</dd></div><div><dt className="font-bold text-navy">Furnishing</dt><dd>{furnished}</dd></div></>}
-              {kind === "accommodation" && <div><dt className="font-bold text-navy">Accommodation type</dt><dd>{categoryDetail}</dd></div>}
+              {kind === "accommodation" && <><div><dt className="font-bold text-navy">Accommodation type</dt><dd>{categoryDetail}</dd></div><div><dt className="font-bold text-navy">Room type / guests</dt><dd>{roomType.replaceAll("_", " ")} · Up to {maxGuests} guests</dd></div><div><dt className="font-bold text-navy">Amenities</dt><dd>{amenities || "Not specified"}</dd></div><div><dt className="font-bold text-navy">Check-in / check-out</dt><dd>{checkInTime} / {checkOutTime}</dd></div></> }
               {kind === "marketplace" && <><div><dt className="font-bold text-navy">Item category</dt><dd>{categoryDetail}</dd></div><div><dt className="font-bold text-navy">Condition</dt><dd>{condition}</dd></div></>}
               {kind === "home-service" && <><div><dt className="font-bold text-navy">Service type</dt><dd>{categoryDetail}</dd></div><div><dt className="font-bold text-navy">Areas served</dt><dd>{serviceArea}</dd></div></>}
               <div><dt className="font-bold text-navy">Description</dt><dd className="whitespace-pre-wrap">{description}</dd></div>
@@ -202,7 +217,7 @@ function ListingIntake() {
               </select>
             </Field>
             {kind === "property" && <div className="space-y-4 rounded-2xl border border-primary/15 bg-primary/5 p-4"><div className="grid gap-3 sm:grid-cols-2"><Field label="I want to"><select className={inputClass} value={propertyAction} onChange={(e) => setPropertyAction(e.target.value)}><option value="sale">Sell property</option><option value="rent">Rent out property</option><option value="lease">Lease property</option></select></Field><Field label="I am a"><select className={inputClass} value={advertiserType} onChange={(e) => setAdvertiserType(e.target.value)}><option value="owner">Property owner</option><option value="estate_agent">Estate agent</option><option value="letting_agent">Letting agent</option><option value="developer">Property developer</option><option value="authorised_representative">Authorised representative</option></select></Field></div><Field label="Property type"><select className={inputClass} required value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose type</option><option>House</option><option>Flat / apartment</option><option>Cottage</option><option>Room</option><option>Residential stand / land</option><option>Commercial building</option><option>Office</option><option>Shop</option><option>Warehouse</option><option>Farm / agricultural land</option><option>Lodge / guest house</option><option>Industrial property</option></select></Field><div className="grid grid-cols-2 gap-3"><Field label="Bedrooms"><input className={inputClass} type="number" min="0" max="100" value={bedrooms} onChange={(e) => setBedrooms(e.target.value)} /></Field><Field label="Bathrooms"><input className={inputClass} type="number" min="0" max="100" value={bathrooms} onChange={(e) => setBathrooms(e.target.value)} /></Field></div><div className="grid gap-3 sm:grid-cols-2"><Field label="Land / floor size"><input className={inputClass} maxLength={80} value={landSize} onChange={(e) => setLandSize(e.target.value)} placeholder="e.g. 450 m² or 2 hectares" /></Field><Field label="Furnishing"><select className={inputClass} value={furnished} onChange={(e) => setFurnished(e.target.value)}><option value="not specified">Not specified</option><option value="furnished">Furnished</option><option value="part furnished">Part furnished</option><option value="unfurnished">Unfurnished</option></select></Field></div></div>}
-            {kind === "accommodation" && <Field label="Accommodation type"><select className={inputClass} required value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose type</option><option>Hotel</option><option>Lodge</option><option>Guesthouse</option><option>Bed and breakfast</option><option>Self-catering</option></select></Field>}
+            {kind === "accommodation" && <div className="space-y-4 rounded-2xl border border-primary/15 bg-primary/5 p-4"><Field label="Accommodation type"><select className={inputClass} required value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose type</option><option>Hotel</option><option>Lodge</option><option>Guesthouse</option><option>Bed and breakfast</option><option>Self-catering</option><option>Holiday home</option><option>Camping / caravan site</option><option>Backpacker / hostel</option></select></Field><div className="grid gap-3 sm:grid-cols-2"><Field label="Room / unit type"><select className={inputClass} value={roomType} onChange={(e) => setRoomType(e.target.value)}><option value="standard">Standard room</option><option value="single">Single room</option><option value="double">Double room</option><option value="twin">Twin room</option><option value="family">Family room</option><option value="suite">Suite</option><option value="entire_property">Entire property</option><option value="camp_site">Camp site</option></select></Field><Field label="Maximum guests"><input className={inputClass} type="number" min="1" max="50" required value={maxGuests} onChange={(e) => setMaxGuests(e.target.value)} /></Field></div><Field label="Amenities (comma-separated)" hint="e.g. Wi-Fi, swimming pool, secure parking, breakfast, air conditioning"><input className={inputClass} maxLength={500} value={amenities} onChange={(e) => setAmenities(e.target.value)} placeholder="Wi-Fi, secure parking, swimming pool"/></Field><div className="grid grid-cols-2 gap-3"><Field label="Check-in time"><input className={inputClass} type="time" value={checkInTime} onChange={(e) => setCheckInTime(e.target.value)} /></Field><Field label="Check-out time"><input className={inputClass} type="time" value={checkOutTime} onChange={(e) => setCheckOutTime(e.target.value)} /></Field></div></div>}
             {kind === "marketplace" && <><Field label="Item category"><select className={inputClass} required value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose category</option><option>Furniture</option><option>Appliances</option><option>Electronics</option><option>Clothing</option><option>Household goods</option><option>Other</option></select></Field><Field label="Item condition"><select className={inputClass} value={condition} onChange={(e) => setCondition(e.target.value)}><option value="new">New</option><option value="like-new">Like new</option><option value="used">Used</option><option value="for-parts">For parts / repair</option></select></Field></>}
             {kind === "home-service" && <><Field label="Service type"><select className={inputClass} required value={categoryDetail} onChange={(e) => setCategoryDetail(e.target.value)}><option value="">Choose service</option><option>Cleaning</option><option>Laundry</option><option>Gardening</option><option>Plumbing</option><option>Electrical</option><option>Painting</option><option>Repairs and maintenance</option><option>Other</option></select></Field><Field label="Areas served"><input className={inputClass} required value={serviceArea} onChange={(e) => setServiceArea(e.target.value)} placeholder="e.g. Chitungwiza, Waterfalls, Harare" /></Field></>}
             <Field label="Listing title"><input className={inputClass} required minLength={5} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. 3-bedroom house in Chitungwiza" /></Field>
