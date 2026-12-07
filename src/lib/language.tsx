@@ -5,9 +5,9 @@ export type Language = "en" | "sn" | "nd";
 const messages: Record<Language, Record<string, string>> = {
   en: {
     "nav.workers": "Find a Worker", "nav.jobs": "Find a Job", "nav.how": "How it works", "nav.forWorkers": "For Workers", "nav.shortlist": "Shortlist", "nav.interviews": "Interviews", "nav.login": "Log in", "nav.register": "Register free", "nav.menu": "Open menu",
-    "hero.eyebrow": "Every profile is reviewed before publication", "hero.title1": "Real Workers.", "hero.title2": "Reviewed Profiles.", "hero.title3": "Trusted Connections.", "hero.description": "Find reliable household workers or your next job opportunity anywhere in Zimbabwe.", "hero.findWorkers": "FIND WORKERS", "hero.findJobs": "FIND A JOB",
-    "trust.reviewed": "Reviewed profiles", "trust.approved": "Approved listings", "trust.whatsapp": "WhatsApp support",
-    "search.title": "Start with what your household needs", "search.description": "Search reviewed worker profiles. No account required.",
+    "hero.eyebrow": "Your home. Your work. Your marketplace.", "hero.title1": "Your home.", "hero.title2": "Your work.", "hero.title3": "Your marketplace.", "hero.description": "Find household workers, discover local professionals, explore property and accommodation, and buy or sell across Zimbabwe.", "hero.findWorkers": "FIND WORKERS", "hero.findJobs": "FIND A JOB",
+    "trust.reviewed": "Listings reviewed before publication", "trust.approved": "Approved listings shown publicly", "trust.whatsapp": "WhatsApp support",
+    "search.title": "Find household workers", "search.description": "Search reviewed worker profiles by role and location. No account required.",
     "categories.eyebrow": "Find the right person", "categories.title": "Browse by role", "categories.description": "Start with the skills your household needs.", "categories.all": "View all categories", "categories.maid": "Domestic worker", "categories.nanny": "Nanny", "categories.cook": "Cook", "categories.gardener": "Gardener", "categories.caregiver": "Caregiver", "categories.housekeeper": "Housekeeper",
     "featured.eyebrow": "More visibility", "featured.title": "Featured workers", "featured.description": "Profiles are promoted only after the team confirms payment.", "featured.viewAll": "View all",
     "jobs.eyebrow": "New opportunities", "jobs.title": "Recent jobs", "jobs.description": "A place for reviewed domestic job listings.",
@@ -17,9 +17,9 @@ const messages: Record<Language, Record<string, string>> = {
   },
   sn: {
     "nav.workers": "Tsvaga Mushandi", "nav.jobs": "Tsvaga Basa", "nav.how": "Mashandiro azvo", "nav.forWorkers": "Kune Vashandi", "nav.shortlist": "Vandasarudza", "nav.interviews": "Hurukuro", "nav.login": "Pinda", "nav.register": "Nyoresa mahara", "nav.menu": "Vhura menyu",
-    "hero.eyebrow": "Maprofile ese anoongororwa asati aburitswa", "hero.title1": "Vashandi Chaivo.", "hero.title2": "Maprofile Akaongororwa.", "hero.title3": "Kubatana Kwakavimbika.", "hero.description": "Tsvaga vashandi vemumba vakavimbika kana mikana yebasa muZimbabwe yose.", "hero.findWorkers": "TSVAGA VASHANDI", "hero.findJobs": "TSVAGA BASA",
-    "trust.reviewed": "Maprofile Akaongororwa", "trust.approved": "Zviziviso zvakatenderwa", "trust.whatsapp": "Rubatsiro paWhatsApp",
-    "search.title": "Tanga nezvinodiwa nemusha wako", "search.description": "Tsvaga maprofile evashandi akaongororwa. Hapana account inodiwa.",
+    "hero.eyebrow": "Musha wako. Basa rako. Musika wako.", "hero.title1": "Musha wako.", "hero.title2": "Basa rako.", "hero.title3": "Musika wako.", "hero.description": "Tsvaga vashandi vemumba, nyanzvi dzemuno, dzimba dzekutenga kana kurenda, pekugara uye zvinhu zvekutenga nekutengesa muZimbabwe.", "hero.findWorkers": "TSVAGA VASHANDI", "hero.findJobs": "TSVAGA BASA",
+    "trust.reviewed": "Zviziviso zvinoongororwa zvisati zvaburitswa", "trust.approved": "Zviziviso zvakatenderwa zvinoratidzwa pachena", "trust.whatsapp": "Rubatsiro paWhatsApp",
+    "search.title": "Tsvaga vashandi vemumba", "search.description": "Tsvaga maprofile evashandi akaongororwa nebasa nenzvimbo. Hapana account inodiwa.",
     "categories.eyebrow": "Tsvaga munhu akakukodzera", "categories.title": "Tsvaga nebasa", "categories.description": "Tanga nehunyanzvi hunodiwa nemusha wako.", "categories.all": "Ona mapoka ese", "categories.maid": "Mushandi wepamba", "categories.nanny": "Muchengeti wevana", "categories.cook": "Mubiki", "categories.gardener": "Murimi webindu", "categories.caregiver": "Muchengeti", "categories.housekeeper": "Mutariri wemba",
     "featured.eyebrow": "Kuwedzera kuonekwa", "featured.title": "Vashandi vakasarudzwa", "featured.description": "Maprofile anowedzerwa kuonekwa chete kana timu yasimbisa muripo.", "featured.viewAll": "Ona vese",
     "jobs.eyebrow": "Mikana mitsva", "jobs.title": "Mabasa achangoburwa", "jobs.description": "Nzvimbo yezviziviso zvemabasa epamba zvakaongororwa.",
@@ -29,9 +29,9 @@ const messages: Record<Language, Record<string, string>> = {
   },
   nd: {
     "nav.workers": "Dinga Isisebenzi", "nav.jobs": "Dinga Umsebenzi", "nav.how": "Indlela Esebenza Ngayo", "nav.forWorkers": "Eyabasebenzi", "nav.shortlist": "Engikukhethileyo", "nav.interviews": "Izingxoxo", "nav.login": "Ngena", "nav.register": "Bhalisa Mahala", "nav.menu": "Vula imenyu",
-    "hero.eyebrow": "Wonke amaphrofayili ayahlolwa engakafakwa", "hero.title1": "Abasebenzi Bangempela.", "hero.title2": "Amaphrofayili Ahloliwe.", "hero.title3": "Ukuxhumana Okwethembekileyo.", "hero.description": "Thola abasebenzi basekhaya abathembekileyo kumbe amathuba omsebenzi eZimbabwe yonke.", "hero.findWorkers": "DINGA ABASEBENZI", "hero.findJobs": "DINGA UMSEBENZI",
-    "trust.reviewed": "Amaphrofayili Ahloliwe", "trust.approved": "Izikhangiso Ezivunyiweyo", "trust.whatsapp": "Usizo kuWhatsApp",
-    "search.title": "Qala ngezidingo zekhaya lakho", "search.description": "Dinga amaphrofayili abasebenzi ahloliweyo. Akudingeki i-akhawunti.",
+    "hero.eyebrow": "Ikhaya lakho. Umsebenzi wakho. Indawo yakho yokuthenga lokuthengisa.", "hero.title1": "Ikhaya lakho.", "hero.title2": "Umsebenzi wakho.", "hero.title3": "Indawo yakho yokuthenga lokuthengisa.", "hero.description": "Thola abasebenzi basekhaya, ochwepheshe bendawo, izindlu zokuthenga kumbe ukuqasha, indawo yokuhlala, lokuthenga lokuthengisa eZimbabwe.", "hero.findWorkers": "DINGA ABASEBENZI", "hero.findJobs": "DINGA UMSEBENZI",
+    "trust.reviewed": "Izikhangiso ziyahlolwa zingakakhitshwa", "trust.approved": "Izikhangiso ezivunyiweyo ziyaboniswa", "trust.whatsapp": "Usizo kuWhatsApp",
+    "search.title": "Thola abasebenzi basekhaya", "search.description": "Dinga amaphrofayela abasebenzi ahloliweyo ngomsebenzi lendawo. Akudingeki i-akhawunti.",
     "categories.eyebrow": "Thola okufaneleyo", "categories.title": "Khangela ngohlobo lomsebenzi", "categories.description": "Qala ngamakhono adingwa likhaya lakho.", "categories.all": "Bona zonke izigaba", "categories.maid": "Isisebenzi sasekhaya", "categories.nanny": "Umgcinikazi wabantwana", "categories.cook": "Umpheki", "categories.gardener": "Umlimi wensimu", "categories.caregiver": "Umgcinikazi", "categories.housekeeper": "Umgcinikazi wendlu",
     "featured.eyebrow": "Ukuvezwa okwengezelelweyo", "featured.title": "Abasebenzi abakhethiweyo", "featured.description": "Amaphrofayili akhushulelwa phezulu kuphela ngemva kokuqinisekiswa kwemali.", "featured.viewAll": "Bona bonke",
     "jobs.eyebrow": "Amathuba amatsha", "jobs.title": "Imisebenzi emitsha", "jobs.description": "Indawo yezaziso zemisebenzi yasekhaya ehloliweyo.",
