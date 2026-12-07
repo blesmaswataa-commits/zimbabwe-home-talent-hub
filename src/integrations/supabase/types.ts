@@ -600,6 +600,63 @@ export type Database = {
           },
         ]
       }
+      service_listing_requests: {
+        Row: {
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          listing_id: string
+          message: string
+          owner_id: string
+          owner_response: string | null
+          party_size: number | null
+          request_type: string
+          requested_for: string | null
+          requester_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          listing_id: string
+          message: string
+          owner_id: string
+          owner_response?: string | null
+          party_size?: number | null
+          request_type: string
+          requested_for?: string | null
+          requester_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          listing_id?: string
+          message?: string
+          owner_id?: string
+          owner_response?: string | null
+          party_size?: number | null
+          request_type?: string
+          requested_for?: string | null
+          requester_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_listing_requests_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "service_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_listings: {
         Row: {
           admin_note: string | null
