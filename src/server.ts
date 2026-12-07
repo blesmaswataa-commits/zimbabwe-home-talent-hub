@@ -212,8 +212,10 @@ async function handleUptimeIoWebhook(request: Request, env: DoctorEnv): Promise<
   if (eventType === "webhook.test" || eventType === "test") {
     return Response.json({ ok: true, message: "HomeStaff Site Doctor webhook is connected." });
   }
-  const eventIdValue = payload.id ?? payload.notification_id ?? payload.event_id ?? payload.delivery_id ?? payload.incident_id;\n  const eventId = eventIdValue === undefined || eventIdValue === null ? "" : String(eventIdValue);
-  if (!eventId) return new Response("Missing event ID", { status: 400 });\n  if (eventId.length > 200) return new Response("Invalid event ID", { status: 400 });
+  const eventIdValue = payload.id ?? payload.notification_id ?? payload.event_id ?? payload.delivery_id ?? payload.incident_id;
+  const eventId = eventIdValue === undefined || eventIdValue === null ? "" : String(eventIdValue);
+  if (!eventId) return new Response("Missing event ID", { status: 400 });
+  if (eventId.length > 200) return new Response("Invalid event ID", { status: 400 });
 
   const monitor = payload.monitor && typeof payload.monitor === "object" ? payload.monitor as Record<string, unknown> : {};
   const data = payload.data && typeof payload.data === "object" ? payload.data as Record<string, unknown> : {};
