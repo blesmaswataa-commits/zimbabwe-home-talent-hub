@@ -143,7 +143,7 @@ function ProfilePage() {
   if (loading) return <main className="mx-auto max-w-3xl px-4 py-12 text-sm text-muted-foreground">Loading your profile...</main>;
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 md:py-14">
-      <Link to="/account" className="inline-flex items-center gap-2 text-sm font-semibold text-primary"><ArrowLeft className="size-4" /> My account</Link>
+      <div className="flex flex-wrap items-center gap-4"><Link to="/account" className="inline-flex items-center gap-2 text-sm font-semibold text-primary"><ArrowLeft className="size-4" /> My account</Link><Link to="/history" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">My activity & projects</Link></div>
       <div className="mt-5 flex items-center gap-3"><UserRound className="size-8 text-primary" /><div><h1 className="text-3xl font-extrabold text-navy">My HomeStaff profile</h1><p className="mt-1 text-sm text-muted-foreground">One account for work, property, accommodation, products and services.</p></div></div>
       <form onSubmit={save} className="mt-7 space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-7">
         <section><h2 className="font-bold text-navy">Account types</h2><p className="mt-1 text-xs text-muted-foreground">Select every role that describes you. These labels do not restrict which services you can use.</p>
