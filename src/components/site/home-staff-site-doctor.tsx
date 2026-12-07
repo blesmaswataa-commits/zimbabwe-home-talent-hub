@@ -55,7 +55,7 @@ export function HomeStaffSiteDoctor() {
           <Activity className="size-5 text-primary" />
           <div>
             <h2 className="font-bold text-navy">HomeStaff Site Doctor</h2>
-            <p className="text-xs text-muted-foreground">Admin-only application and database diagnostics</p>
+            <p className="text-xs text-muted-foreground">Admin diagnostics plus automated 5-minute website and database monitoring</p>
           </div>
         </div>
         <Button onClick={() => void checkSite()} disabled={busy} size="sm">
@@ -144,7 +144,7 @@ export function HomeStaffSiteDoctor() {
       )}
       {!report && !error && (
         <p className="mt-3 text-sm text-muted-foreground">
-          Run a check to test database connectivity and access to the main HomeStaff tables. This check does not change any data.
+          The automated Site Doctor checks the live staging website and eight core database services every five minutes, retries a failed check once, records persistent incidents, and creates an in-app admin alert. It does not modify customer records or silently deploy code.
         </p>
       )}
     </section>
