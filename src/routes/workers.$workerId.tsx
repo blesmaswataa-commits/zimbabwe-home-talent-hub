@@ -65,6 +65,7 @@ function Profile() {
     }
   };
   const facts = [
+    ...(worker.age !== null ? [{ icon: Briefcase, label: "Age", value: `${worker.age} years` }] : []),
     { icon: Briefcase, label: t("profile.experience"), value: `${worker.experience} ${worker.experience === 1 ? "year" : "years"}` },
     { icon: Home, label: t("profile.arrangement"), value: ARRANGEMENT_LABEL[worker.arrangement] },
     { icon: CalendarCheck, label: t("profile.availability"), value: AVAILABILITY_LABEL[worker.availability] },
