@@ -95,6 +95,7 @@ function JobDetailPage() {
             catch { setSaveError("Sign in to like or save this vacancy."); }
             finally { setInteractionBusy(false); }
           }}><Bookmark className={saved ? "fill-current" : ""} /> {saved ? "Saved" : "Save job"}</Button>
+          {signedIn ? <Button type="button" variant="outline" disabled={chatBusy} onClick={async () => { setChatBusy(true); try { await createConversation({ data: { targetType: "vacancy", targetId: job.id } }); await navigate({ to: "/inbox" }); } catch (e) { setSaveError(e instanceof Error ? e.message : "Could not open chat."); } finally { setChatBusy(false); } }}><MessageCircle /> {chatBusy ? "Opening chat…" : "Message employer"}</Button> : <Button asChild variant="outline"><Link to="/auth" search={{ next: "applications" }}><MessageCircle /> Sign in to message</Link></Button>}
           {saveError && <p role="alert" className="text-xs text-destructive">{saveError} <Link to="/auth" search={{ next: "applications" }} className="font-bold underline">Sign in</Link>.</p>}
         </div>
         <div className="mt-7 rounded-xl bg-primary-soft p-4">
