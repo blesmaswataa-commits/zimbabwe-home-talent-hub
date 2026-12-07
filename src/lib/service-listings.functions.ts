@@ -24,6 +24,18 @@ export const getApprovedServiceListings = createServerFn({ method: "GET" })
       : { data: [], error: null };
     check(profileResult.error);
     const profiles = new Map((profileResult.data ?? []).map((profile) => [profile.user_id, profile]));
+    const listingIds = (result.data ?? []).map((listing) => listing.id);
+    const promotionResult = listingIds.length
+      ? await supabaseAdmin.from("monetization_promotions")
+          .select("target_id,ends_at")
+          .eq("service_area", data.listingType === "home_service" ? "home_services" : data.listingType)
+          .eq("target_type", data.listingType === "marketplace" ? "marketplace_item" : data.listingType)
+          .eq("status", "active")
+          .gt("ends_at", new Date().toISOString())
+          .in("target_id", listingIds)
+      : { data: [], error: null };
+    check(promotionResult.error);
+    const promotedIds = new Set((promotionResult.data ?? []).map((promotion) => promotion.target_id));
     const listings = await Promise.all((result.data ?? []).map(async (listing) => {
       const photoUrls = await Promise.all(listing.photo_paths.map(async (path) => {
         const { data: signed, error } = await supabaseAdmin.storage
@@ -41,6 +53,8 @@ export const getApprovedServiceListings = createServerFn({ method: "GET" })
         : null;
       return {
         ...listing,
+        isPromoted: promotedIds.has(listing.id),
+        promotionEndsAt: promotionResult.data?.find((promotion) => promotion.target_id === listing.id)?.ends_at ?? null,
         advertiser: profile ? {
           name: profile.business_name || profile.display_name || "HomeStaff member",
           imageUrl: advertiserImage,
@@ -49,7 +63,7 @@ export const getApprovedServiceListings = createServerFn({ method: "GET" })
         photoUrls: photoUrls.filter((url): url is string => Boolean(url)),
       };
     }));
-    return listings;
+    return listings.sort((a, b) => Number(b.isPromoted) - Number(a.isPromoted) || b.created_at.localeCompare(a.created_at));
   });
 
 const listingFields = z.object({
