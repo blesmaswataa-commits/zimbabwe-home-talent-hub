@@ -23,11 +23,11 @@ export function SearchBar({ initialCategory = "", initialLocation = "" }: { init
       <label className="flex min-h-14 items-center gap-3 rounded-xl px-3 py-2 transition-colors focus-within:bg-primary-soft/60 hover:bg-muted">
         <Users className="size-5 shrink-0 text-primary" aria-hidden="true" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground">I need help with</span>
+          <span className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Household role</span>
           <span className="sr-only">Job category</span>
           <select value={category} onChange={(event) => setCategory(event.target.value)} className="mt-0.5 w-full cursor-pointer bg-transparent text-sm font-semibold text-navy outline-hidden">
             <option value="">All categories</option>
-            {CATEGORIES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+            {CATEGORIES.filter((item) => item.group === "Household care" || item.group === "Household operations").map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select>
         </span>
       </label>
