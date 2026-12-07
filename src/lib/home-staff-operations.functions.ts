@@ -32,7 +32,7 @@ export const runHomeStaffOperations = createServerFn({ method: "POST" })
         .eq("status", "pending").order("created_at", { ascending: true }).limit(50),
       jobDb.rpc("homestaff_admin_job_posts"),
       supabaseAdmin.from("service_listings")
-        .select("id,title,listing_type,city,description,price_label,photos,status")
+        .select("id,title,listing_type,city,description,price_label,status")
         .eq("status", "pending").order("created_at", { ascending: true }).limit(50),
     ]);
     if (workersResult.error) throw new Error("Could not inspect pending worker registrations.");
