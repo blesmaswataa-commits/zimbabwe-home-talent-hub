@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Bookmark, BriefcaseBusiness, CalendarDays, Eye, Heart, MapPin, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
