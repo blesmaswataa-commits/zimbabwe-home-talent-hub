@@ -128,8 +128,12 @@ export type Database = {
       }
       interview_events: {
         Row: {
+          action: string | null
+          actor_id: string | null
+          actor_role: string | null
           actor_type: string
           created_at: string
+          details: NonNullable<Json>
           id: string
           interview_id: string
           kind: string
@@ -137,16 +141,24 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          actor_type: string
+          action?: string | null
+          actor_id?: string | null
+          actor_role?: string | null
+          actor_type?: string
           created_at?: string
+          details?: NonNullable<Json>
           id?: string
           interview_id: string
-          kind: string
+          kind?: string
           note?: string
         }
         Update: {
+          action?: string | null
+          actor_id?: string | null
+          actor_role?: string | null
           actor_type?: string
           created_at?: string
+          details?: NonNullable<Json>
           id?: string
           interview_id?: string
           kind?: string
@@ -154,7 +166,7 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "interview_events_interview_id_fkey"
+            foreignKeyName: "interview_events_request_id_fkey"
             columns: ["interview_id"]
             isOneToOne: false
             referencedRelation: "interview_requests"
@@ -170,6 +182,8 @@ export type Database = {
           interview_id: string
           kind: string
           message: string
+          notification_type: string | null
+          read_at: string | null
           recipient_id: string
           recipient_type: string
         }
@@ -180,7 +194,9 @@ export type Database = {
           id?: string
           interview_id: string
           kind: string
-          message: string
+          message?: string
+          notification_type?: string | null
+          read_at?: string | null
           recipient_id: string
           recipient_type: string
         }
@@ -191,12 +207,14 @@ export type Database = {
           interview_id?: string
           kind?: string
           message?: string
+          notification_type?: string | null
+          read_at?: string | null
           recipient_id?: string
           recipient_type?: string
         }
         Relationships: [
           {
-            foreignKeyName: "interview_notifications_interview_id_fkey"
+            foreignKeyName: "interview_notifications_request_id_fkey"
             columns: ["interview_id"]
             isOneToOne: false
             referencedRelation: "interview_requests"
@@ -297,6 +315,346 @@ export type Database = {
           },
         ]
       }
+      job_applications: {
+        Row: {
+          applicant_id: string
+          cover_message: string
+          created_at: string
+          employer_note: string
+          id: string
+          job_id: string
+          status: string
+          updated_at: string
+          worker_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          applicant_id: string
+          cover_message?: string
+          created_at?: string
+          employer_note?: string
+          id?: string
+          job_id: string
+          status?: string
+          updated_at?: string
+          worker_id?: string | null
+        }
+        Update: {
+          applicant_id?: string
+          cover_message?: string
+          created_at?: string
+          employer_note?: string
+          id?: string
+          job_id?: string
+          status?: string
+          updated_at?: string
+          worker_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_applications_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "job_posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_applications_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_notifications: {
+        Row: {
+          application_id: string | null
+          created_at: string
+          id: string
+          job_id: string | null
+          kind: string
+          message: string
+          read_at: string | null
+          recipient_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id?: string | null
+          created_at?: string
+          id?: string
+          job_id?: string | null
+          kind: string
+          message: string
+          read_at?: string | null
+          recipient_id: string
+        }
+        Update: {
+          application_id?: string | null
+          created_at?: string
+          id?: string
+          job_id?: string | null
+          kind?: string
+          message?: string
+          read_at?: string | null
+          recipient_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_notifications_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "job_applications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_notifications_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "job_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_post_likes: {
+        Row: {
+          created_at: string
+          job_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          job_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          job_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_post_likes_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "job_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_post_saves: {
+        Row: {
+          created_at: string
+          job_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          job_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          job_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_post_saves_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "job_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_post_views: {
+        Row: {
+          created_at: string
+          id: string
+          job_id: string
+          viewer_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          job_id: string
+          viewer_key: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          job_id?: string
+          viewer_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_post_views_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "job_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_posts: {
+        Row: {
+          admin_note: string
+          application_deadline: string | null
+          approved_at: string | null
+          arrangement: string
+          category: string
+          city: string
+          created_at: string
+          description: string
+          employer_id: string
+          employment_type: string
+          id: string
+          requirements: string
+          salary_currency: string
+          salary_max: number | null
+          salary_min: number | null
+          status: string
+          suburb: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_note?: string
+          application_deadline?: string | null
+          approved_at?: string | null
+          arrangement: string
+          category: string
+          city: string
+          created_at?: string
+          description: string
+          employer_id: string
+          employment_type?: string
+          id?: string
+          requirements?: string
+          salary_currency?: string
+          salary_max?: number | null
+          salary_min?: number | null
+          status?: string
+          suburb: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          admin_note?: string
+          application_deadline?: string | null
+          approved_at?: string | null
+          arrangement?: string
+          category?: string
+          city?: string
+          created_at?: string
+          description?: string
+          employer_id?: string
+          employment_type?: string
+          id?: string
+          requirements?: string
+          salary_currency?: string
+          salary_max?: number | null
+          salary_min?: number | null
+          status?: string
+          suburb?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      service_listing_private: {
+        Row: {
+          contact_phone: string
+          created_at: string
+          listing_id: string
+          owner_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_phone: string
+          created_at?: string
+          listing_id: string
+          owner_id: string
+          updated_at?: string
+        }
+        Update: {
+          contact_phone?: string
+          created_at?: string
+          listing_id?: string
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_listing_private_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: true
+            referencedRelation: "service_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      service_listings: {
+        Row: {
+          admin_note: string | null
+          approved_at: string | null
+          city: string
+          created_at: string
+          description: string
+          details: NonNullable<Json>
+          id: string
+          listing_type: string
+          owner_id: string
+          photo_paths: string[]
+          price_label: string | null
+          status: string
+          suburb: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_note?: string | null
+          approved_at?: string | null
+          city: string
+          created_at?: string
+          description: string
+          details?: NonNullable<Json>
+          id?: string
+          listing_type: string
+          owner_id: string
+          photo_paths?: string[]
+          price_label?: string | null
+          status?: string
+          suburb?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          admin_note?: string | null
+          approved_at?: string | null
+          city?: string
+          created_at?: string
+          description?: string
+          details?: NonNullable<Json>
+          id?: string
+          listing_type?: string
+          owner_id?: string
+          photo_paths?: string[]
+          price_label?: string | null
+          status?: string
+          suburb?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       submission_limits: {
         Row: {
           count: number
@@ -376,8 +734,8 @@ export type Database = {
       }
       workers: {
         Row: {
-          auth_user_id: string | null
           arrangement: string
+          auth_user_id: string | null
           availability: string
           boost_expires_at: string | null
           category: string
@@ -396,8 +754,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          auth_user_id?: string | null
           arrangement: string
+          auth_user_id?: string | null
           availability: string
           boost_expires_at?: string | null
           category: string
@@ -415,8 +773,8 @@ export type Database = {
           suburb: string
         }
         Update: {
-          auth_user_id?: string | null
           arrangement?: string
+          auth_user_id?: string | null
           availability?: string
           boost_expires_at?: string | null
           category?: string
@@ -499,6 +857,102 @@ export type Database = {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
+        }
+        Returns: boolean
+      }
+      homestaff_admin_job_posts: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      homestaff_create_job_post: {
+        Args: {
+          _application_deadline: string
+          _arrangement: string
+          _category: string
+          _city: string
+          _description: string
+          _employer_id: string
+          _employment_type: string
+          _requirements: string
+          _salary_currency: string
+          _salary_max: number
+          _salary_min: number
+          _suburb: string
+          _title: string
+        }
+        Returns: string
+      }
+      homestaff_job_interaction_state: {
+        Args: { _job_id: string; _user_id: string }
+        Returns: Json
+      }
+      homestaff_moderate_job_post: {
+        Args: { _admin_note: string; _job_id: string; _status: string }
+        Returns: boolean
+      }
+      homestaff_moderate_service_listing: {
+        Args: { _admin_note?: string; _listing_id: string; _status: string }
+        Returns: {
+          admin_note: string | null
+          approved_at: string | null
+          city: string
+          created_at: string
+          description: string
+          details: NonNullable<Json>
+          id: string
+          listing_type: string
+          owner_id: string
+          photo_paths: string[]
+          price_label: string | null
+          status: string
+          suburb: string | null
+          title: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "service_listings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      homestaff_my_job_applications: {
+        Args: { _user_id: string }
+        Returns: Json
+      }
+      homestaff_my_job_posts: { Args: { _employer_id: string }; Returns: Json }
+      homestaff_my_saved_jobs: { Args: { _user_id: string }; Returns: Json }
+      homestaff_public_job_posts: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      homestaff_record_job_view: {
+        Args: { _job_id: string; _viewer_key: string }
+        Returns: boolean
+      }
+      homestaff_submit_job_application: {
+        Args: {
+          _applicant_id: string
+          _cover_message: string
+          _job_id: string
+          _worker_id: string
+        }
+        Returns: string
+      }
+      homestaff_toggle_job_like: {
+        Args: { _job_id: string; _user_id: string }
+        Returns: boolean
+      }
+      homestaff_toggle_job_save: {
+        Args: { _job_id: string; _user_id: string }
+        Returns: boolean
+      }
+      homestaff_update_job_application: {
+        Args: {
+          _application_id: string
+          _employer_id: string
+          _employer_note: string
+          _status: string
         }
         Returns: boolean
       }
