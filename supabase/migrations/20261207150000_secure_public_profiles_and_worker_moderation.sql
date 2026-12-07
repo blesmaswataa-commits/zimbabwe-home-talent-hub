@@ -6,9 +6,32 @@ alter table public.homestaff_profiles
 comment on column public.homestaff_profiles.is_public is
   'Whether the owner chooses to publish the safe fields exposed by homestaff_public_profiles.';
 
--- Keep the existing safe projection; only opted-in profiles are visible.
+-- A SECURITY INVOKER view must respect the caller's base-table RLS.
+-- Permit public reads only for opted-in profiles; existing owner policy remains.
+drop policy if exists "Public profiles are visible" on public.homestaff_profiles;
+create policy "Public profiles are visible"
+  on public.homestaff_profiles
+  for select
+  to anon, authenticated
+  using (is_public is true);
+
+-- Give anon only the safe columns needed by the public view.
+-- Do not grant anon table-wide SELECT (phone and other private fields stay inaccessible).
+grant select (
+  user_id,
+  display_name,
+  account_types,
+  business_name,
+  business_description,
+  city,
+  suburb,
+  profile_photo_path,
+  business_logo_path
+) on public.homestaff_profiles to anon;
+
+-- Keep the safe projection and make it explicitly SECURITY INVOKER.
 create or replace view public.homestaff_public_profiles
-with (security_barrier = true)
+with (security_invoker = true, security_barrier = true)
 as
 select
   user_id,
