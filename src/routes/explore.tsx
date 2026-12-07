@@ -31,7 +31,7 @@ function ExplorePage() {
       </section>
 
       <section id="discover" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
-        <div className="max-w-2xl"><p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">Discover HomeStaff</p><h2 className="mt-2 text-3xl font-extrabold text-navy">What are you looking for?</h2><p className="mt-3 text-sm leading-6 text-muted-foreground">Choose a section to explore. New marketplace and accommodation listings will appear here as those services are opened.</p></div>
+        <div className="max-w-2xl"><p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">Discover HomeStaff</p><h2 className="mt-2 text-3xl font-extrabold text-navy">What are you looking for?</h2><p className="mt-3 text-sm leading-6 text-muted-foreground">Choose a section to explore approved listings, or publish your own property, accommodation, product or service listing.</p></div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2">
           {sections.map((item) => <article id={item.id} key={item.id} className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-card">
             <div className="flex items-start justify-between gap-4 p-5 sm:p-6">
@@ -43,8 +43,8 @@ function ExplorePage() {
               <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.description}</p>
               <p className="mt-3 text-xs font-semibold text-muted-foreground">{item.detail}</p>
               <div className="mt-5 rounded-xl border border-dashed border-border bg-surface-muted p-4">
-                <p className="text-sm font-bold text-navy">Listings are being prepared</p>
-                <p className="mt-1 text-xs leading-5 text-muted-foreground">We are building verified listings and secure enquiry or booking steps before opening this section.</p>
+                <p className="text-sm font-bold text-navy">Browse approved listings</p>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">Approved listings are displayed here. Owners and providers can submit new listings for review.</p>
               </div>
               <Link to={item.href} className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-primary hover:underline"> {item.action} <ArrowRight className="size-4" /></Link>
             </div>
@@ -64,8 +64,8 @@ function ExplorePage() {
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
         <div className="rounded-3xl bg-navy p-7 text-white md:flex md:items-center md:justify-between md:gap-8 md:p-10">
-          <div><div className="flex items-center gap-2 text-gold"><Building2 className="size-5" /><span className="text-xs font-extrabold uppercase tracking-[0.16em]">Property owners, hotels and sellers</span></div><h2 className="mt-3 text-2xl font-extrabold">Want to list something on HomeStaff?</h2><p className="mt-2 max-w-xl text-sm leading-6 text-white/75">Contact our team to register your interest while we prepare the listing and verification tools for each new section.</p></div>
-          <Link to="/contact" className="mt-6 inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gold px-5 text-sm font-extrabold text-forest-deep md:mt-0">Contact HomeStaff <ArrowRight className="size-4" /></Link>
+          <div><div className="flex items-center gap-2 text-gold"><Building2 className="size-5" /><span className="text-xs font-extrabold uppercase tracking-[0.16em]">Property owners, hotels and sellers</span></div><h2 className="mt-3 text-2xl font-extrabold">Want to list something on HomeStaff?</h2><p className="mt-2 max-w-xl text-sm leading-6 text-white/75">Create your listing directly. Add photos and details, then track it while HomeStaff reviews it before publication.</p></div>
+          <Link to="/list" className="mt-6 inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-gold px-5 text-sm font-extrabold text-forest-deep md:mt-0">Create a listing <ArrowRight className="size-4" /></Link>
         </div>
         <p className="mt-5 flex items-start gap-2 text-xs leading-5 text-muted-foreground"><MapPin className="mt-0.5 size-4 shrink-0" /> Starting in Zimbabwe. Always verify property ownership, accommodation terms, seller identity and service-provider details before making payments or agreements.</p>
       </section>
