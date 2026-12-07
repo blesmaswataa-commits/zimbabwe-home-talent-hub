@@ -24,12 +24,13 @@ type Profile = {
   display_name: string; account_types: string[]; business_name: string;
   business_description: string; phone: string; city: string; suburb: string;
   profile_photo_path: string | null; business_logo_path: string | null;
+  is_public: boolean;
 };
 
 const emptyProfile: Profile = {
   display_name: "", account_types: ["individual"], business_name: "",
   business_description: "", phone: "", city: "", suburb: "",
-  profile_photo_path: null, business_logo_path: null,
+  profile_photo_path: null, business_logo_path: null, is_public: false,
 };
 
 function ProfilePage() {
@@ -57,6 +58,7 @@ function ProfilePage() {
         business_name: data.business_name ?? "", business_description: data.business_description ?? "",
         phone: data.phone ?? "", city: data.city ?? "", suburb: data.suburb ?? "",
         profile_photo_path: data.profile_photo_path, business_logo_path: data.business_logo_path,
+        is_public: data.is_public ?? false,
       });
       else {
         // Carry the role chosen at signup into the profile editor, so users
@@ -116,7 +118,7 @@ function ProfilePage() {
         business_description: profile.business_description.trim() || null,
         phone: profile.phone.trim() || null, city: profile.city.trim() || null,
         suburb: profile.suburb.trim() || null, profile_photo_path: profilePath,
-        business_logo_path: logoPath,
+        business_logo_path: logoPath, is_public: profile.is_public,
       }, { onConflict: "user_id" });
       if (result.error) throw result.error;
       setProfile(current => ({ ...current, profile_photo_path: profilePath, business_logo_path: logoPath }));
@@ -149,6 +151,14 @@ function ProfilePage() {
         <section><h2 className="font-bold text-navy">Account types</h2><p className="mt-1 text-xs text-muted-foreground">Select every role that describes you. These labels do not restrict which services you can use.</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">{roles.map(([value,label]) => <label key={value} className="flex items-center gap-2 rounded-lg border border-border p-3 text-sm"><input type="checkbox" checked={profile.account_types.includes(value)} onChange={e => update("account_types", e.target.checked ? [...profile.account_types, value] : profile.account_types.filter(v => v !== value))} />{label}</label>)}</div>
         </section>
+        <section className="rounded-xl border border-border p-4">
+          <label className="flex items-start gap-3 text-sm font-semibold text-navy">
+            <input type="checkbox" checked={profile.is_public} onChange={e => update("is_public", e.target.checked)} className="mt-0.5" />
+            <span>Publish my HomeStaff profile
+              <span className="mt-1 block text-xs font-normal leading-5 text-muted-foreground">When enabled, your display name, account types, business details, city, suburb and profile images may appear in the public HomeStaff profile directory. Your phone number is never included. This is off by default; you can change it at any time.</span>
+            </span>
+          </label>
+        </section>
         <Field label="Display name"><input className={inputClass} required maxLength={120} value={profile.display_name} onChange={e => update("display_name",e.target.value)} placeholder="Your name or public display name" /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Business name (optional)"><input className={inputClass} maxLength={160} value={profile.business_name} onChange={e => update("business_name",e.target.value)} /></Field>
@@ -161,7 +171,7 @@ function ProfilePage() {
           <Field label="Profile photo (optional)"><div className="flex items-center gap-3">{(photoPreview || storedPhotoUrl) ? <img src={photoPreview || storedPhotoUrl} alt="Profile preview" className="size-16 rounded-full object-cover" /> : <div className="grid size-16 place-items-center rounded-full bg-surface-muted"><ImagePlus /></div>}<input className="min-w-0 text-xs" type="file" accept="image/jpeg,image/png,image/webp" onChange={e => selectImage(e.target.files?.[0],"photo")} /></div></Field>
           <Field label="Business logo (optional)"><div className="flex items-center gap-3">{(logoPreview || storedLogoUrl) ? <img src={logoPreview || storedLogoUrl} alt="Business logo preview" className="size-16 rounded-xl border border-border object-contain" /> : <div className="grid size-16 place-items-center rounded-xl bg-surface-muted"><ImagePlus /></div>}<input className="min-w-0 text-xs" type="file" accept="image/jpeg,image/png,image/webp" onChange={e => selectImage(e.target.files?.[0],"logo")} /></div></Field>
         </div>
-        <p className="text-xs leading-5 text-muted-foreground">Your display name, business name, description, location and optional images can appear on approved public listings. Your phone number is not displayed on your public profile. Images must be JPG, PNG or WebP, up to 5 MB.</p>
+        <p className="text-xs leading-5 text-muted-foreground">Your profile details are only shown in the public profile directory when you enable “Publish my HomeStaff profile”. Your phone number is never displayed publicly. Images must be JPG, PNG or WebP, up to 5 MB.</p>
         <FormError error={error} />
         {saved && <p role="status" className="flex items-center gap-2 text-sm font-semibold text-primary"><CheckCircle2 className="size-4" />Profile saved successfully.</p>}
         <Button type="submit" disabled={saving || !userId || !profile.display_name.trim()} className="h-12 w-full">{saving ? "Saving profile..." : "Save profile"}</Button>
