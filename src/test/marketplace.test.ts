@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { activeListing, BOOST_PLANS, phoneSchema } from '@/lib/marketplace';
+import { activeListing, BOOST_PLANS, phoneSchema, isEmployerAccount } from '@/lib/marketplace';
 import { CATEGORIES, searchWorkers, type Worker } from '@/lib/workers';
 describe('Operating rules',()=>{
  it('7-day featured costs $5',()=>{expect(BOOST_PLANS.featured.price).toBe(5);expect(BOOST_PLANS.featured.days).toBe(7);});
@@ -13,5 +13,11 @@ describe('Operating rules',()=>{
   const base:Worker={id:'1',name:'Test Worker',category:'maid',city:'Harare',suburb:'Avondale',experience:4,salary:200,arrangement:'either',availability:'immediate',intro:'Experienced household worker available for a new role.',listing:'free',registeredDaysAgo:1,verified:false};
   const other={...base,id:'2',category:'cook' as const,city:'Bulawayo'};
   expect(searchWorkers([base,other],{category:'maid',location:'Harare'}).map(w=>w.id)).toEqual(['1']);
+ });
+ it('only employer account types qualify to reveal worker contact details',()=>{
+  expect(isEmployerAccount(['employer'])).toBe(true);
+  expect(isEmployerAccount(['worker'])).toBe(false);
+  expect(isEmployerAccount(['individual','seller'])).toBe(false);
+  expect(isEmployerAccount(null)).toBe(false);
  });
 });
