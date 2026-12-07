@@ -439,3 +439,64 @@ export const exportAdminCsv = createServerFn({ method: "POST" })
       columns: ["id", "name", "contact", "profile", "message", "status", "created_at"],
     };
   });
+
+const conversationStartSchema = z.object({
+  targetType: z.enum(["profile","worker","vacancy","listing"]),
+  targetId: z.string().uuid(),
+});
+export const startConversation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => conversationStartSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
+    await limit(client, `chat-start:${context.userId}`, 12);
+    let recipientId: string | null = null;
+    let contextType: "general" | "worker" | "vacancy" | "property" | "marketplace" | "home_service" | "accommodation" = "general";
+    let subject = "HomeStaff conversation";
+    if (data.targetType === "profile") {
+      const result = await client.from("homestaff_public_profiles").select("user_id,business_name,display_name").eq("user_id", data.targetId).maybeSingle();
+      if (result.error || !result.data) throw new Error("This HomeStaff profile is not available.");
+      recipientId = result.data.user_id;
+      subject = result.data.business_name || result.data.display_name || subject;
+    } else if (data.targetType === "worker") {
+      const result = await client.from("workers").select("auth_user_id,name").eq("id", data.targetId).eq("status", "approved").maybeSingle();
+      if (result.error || !result.data?.auth_user_id) throw new Error("This worker is not available for messages.");
+      recipientId = result.data.auth_user_id;
+      contextType = "worker";
+      subject = `Worker profile: ${result.data.name}`;
+    } else if (data.targetType === "vacancy") {
+      const result = await client.from("job_posts").select("employer_id,title,status").eq("id", data.targetId).eq("status", "approved").maybeSingle();
+      if (result.error || !result.data?.employer_id) throw new Error("This vacancy is not available for messages.");
+      recipientId = result.data.employer_id;
+      contextType = "vacancy";
+      subject = `Vacancy: ${result.data.title}`;
+    } else {
+      const result = await client.from("service_listings").select("owner_id,title,listing_type,status").eq("id", data.targetId).eq("status", "approved").maybeSingle();
+      if (result.error || !result.data?.owner_id) throw new Error("This listing is not available for messages.");
+      recipientId = result.data.owner_id;
+      contextType = result.data.listing_type === "property" ? "property" : result.data.listing_type === "marketplace" ? "marketplace" : result.data.listing_type === "accommodation" ? "accommodation" : "home_service";
+      subject = `Enquiry: ${result.data.title}`;
+    }
+    if (!recipientId || recipientId === context.userId) throw new Error("You cannot start a conversation with your own account.");
+    let existingQuery = client.from("message_threads").select("id").eq("context_type", contextType).or(`and(created_by.eq.${context.userId},recipient_id.eq.${recipientId}),and(created_by.eq.${recipientId},recipient_id.eq.${context.userId})`).order("last_message_at", { ascending: false }).limit(1);
+    const existing = await existingQuery.maybeSingle();
+    if (existing.error) throw new Error("Could not check existing conversations.");
+    if (existing.data?.id) return { threadId: existing.data.id };
+    const created = await client.from("message_threads").insert({ created_by: context.userId, recipient_id: recipientId, subject, context_type: contextType, context_id: data.targetId }).select("id").single();
+    if (created.error) throw new Error("Could not start this conversation. Please try again.");
+    return { threadId: created.data.id };
+  });
+
+const chatMessageSchema = z.object({ threadId: z.string().uuid(), body: z.string().trim().min(1).max(5000) });
+export const sendChatMessage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => chatMessageSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
+    await limit(client, `chat-send:${context.userId}`, 40);
+    const member = await client.from("message_thread_members").select("thread_id").eq("thread_id", data.threadId).eq("user_id", context.userId).maybeSingle();
+    if (member.error || !member.data) throw new Error("You are not a member of this conversation.");
+    const result = await client.from("messages").insert({ thread_id: data.threadId, sender_id: context.userId, body: data.body }).select("id,thread_id,sender_id,body,created_at").single();
+    if (result.error) throw new Error("Message could not be sent. Please try again.");
+    return result.data;
+  });
