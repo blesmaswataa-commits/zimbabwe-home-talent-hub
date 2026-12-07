@@ -11,6 +11,7 @@ type DoctorEnv = {
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
   HOMESTAFF_PUBLIC_URL?: string;
+  UPTIMEIO_WEBHOOK_TOKEN?: string;
 };
 
 type ScheduledController = { cron: string; scheduledTime: number };
@@ -171,10 +172,136 @@ async function runScheduledSiteDoctor(controller: ScheduledController, env: Doct
   });
 }
 
+async function deterministicEventUuid(eventId: string): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("uptimeio:" + eventId)));
+  digest[6] = (digest[6] & 0x0f) | 0x50;
+  digest[8] = (digest[8] & 0x3f) | 0x80;
+  const hex = Array.from(digest.slice(0, 16), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+function constantTimeTextEqual(left: string, right: string): boolean {
+  const a = new TextEncoder().encode(left);
+  const b = new TextEncoder().encode(right);
+  if (a.length !== b.length) return false;
+  let difference = 0;
+  for (let index = 0; index < a.length; index += 1) difference |= a[index] ^ b[index];
+  return difference === 0;
+}
+
+async function handleUptimeIoWebhook(request: Request, env: DoctorEnv): Promise<Response> {
+  if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
+  const expectedToken = env.UPTIMEIO_WEBHOOK_TOKEN;
+  const authorization = request.headers.get("Authorization") ?? "";
+  if (!expectedToken || !constantTimeTextEqual(authorization, `Bearer ${expectedToken}`)) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+  const contentType = request.headers.get("Content-Type") ?? "";
+  if (!contentType.toLowerCase().includes("application/json")) return new Response("Expected application/json", { status: 415 });
+  const rawBody = await request.text();
+  if (rawBody.length > 32_000) return new Response("Payload too large", { status: 413 });
+  let payload: Record<string, unknown>;
+  try {
+    payload = JSON.parse(rawBody) as Record<string, unknown>;
+  } catch {
+    return new Response("Invalid JSON", { status: 400 });
+  }
+
+  const eventType = String(payload.event ?? payload.type ?? "");
+  if (eventType === "webhook.test" || eventType === "test") {
+    return Response.json({ ok: true, message: "HomeStaff Site Doctor webhook is connected." });
+  }
+  const eventId = typeof payload.id === "string" ? payload.id : typeof payload.notification_id === "string" ? payload.notification_id : "";
+  if (!eventId || eventId.length > 200) return new Response("Missing event ID", { status: 400 });
+
+  const monitor = payload.monitor && typeof payload.monitor === "object" ? payload.monitor as Record<string, unknown> : {};
+  const data = payload.data && typeof payload.data === "object" ? payload.data as Record<string, unknown> : {};
+  const monitorName = String(monitor.name ?? data.name ?? payload.monitor_name ?? payload.name ?? "UptimeIO monitor").slice(0, 160);
+  const target = String(monitor.url ?? monitor.target ?? data.url ?? data.target ?? payload.url ?? "").slice(0, 300);
+  const summary = String(payload.message ?? payload.summary ?? data.message ?? data.summary ?? eventType ?? "External monitor notification").slice(0, 280);
+  const isDown = /down|incident|failed|failure/i.test(eventType);
+  const isRecovery = /recover|up|resolved/i.test(eventType);
+  const severity = isDown ? "high" : isRecovery ? "info" : "review";
+  const recommendation = isDown
+    ? "UptimeIO confirmed an external monitoring incident. Investigate the affected service, then verify recovery before closing the incident."
+    : isRecovery
+      ? "UptimeIO reported that the monitored service recovered. Verify HomeStaff and its dependent services before considering the incident resolved."
+      : "UptimeIO sent an event that needs administrator review.";
+  const reasons = [`Event: ${eventType || "unspecified"}`, `Monitor: ${monitorName}`, ...(target ? [`Target: ${target}`] : []), summary].slice(0, 6);
+
+  const base = env.SUPABASE_URL?.replace(/\/$/, "");
+  const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!base || !serviceKey) return new Response("Monitoring storage unavailable", { status: 503 });
+  const headers = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
+  const runId = await deterministicEventUuid(eventId);
+  try {
+    const duplicateCheck = await doctorFetch(`${base}/rest/v1/homestaff_ai_operations_log?select=id&run_id=eq.${runId}&limit=1`, { headers });
+    if (!duplicateCheck.ok) return new Response("Unable to check duplicate event", { status: 503 });
+    if ((await duplicateCheck.json() as unknown[]).length > 0) {
+      return Response.json({ ok: true, duplicate: true });
+    }
+
+    const audit = await doctorFetch(`${base}/rest/v1/homestaff_ai_operations_log`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({
+        run_id: runId,
+        actor_id: null,
+        operation_type: "uptimeio_webhook",
+        entity_type: "external_monitor",
+        entity_id: null,
+        severity,
+        recommendation,
+        reasons,
+        action_taken: "none",
+      }),
+    });
+    if (!audit.ok) {
+      console.error("UptimeIO webhook audit insert failed.", audit.status);
+      return new Response("Unable to record monitoring event", { status: 503 });
+    }
+
+    const adminsResponse = await doctorFetch(`${base}/rest/v1/user_roles?select=user_id&role=eq.admin`, { headers });
+    if (adminsResponse.ok) {
+      const admins = await adminsResponse.json() as Array<{ user_id: string }>;
+      if (admins.length) {
+        const title = isDown ? "External monitor detected an outage" : isRecovery ? "External monitor reports recovery" : "External monitoring update";
+        const body = `${monitorName}: ${summary}${target ? ` Target: ${target}` : ""}`.slice(0, 490);
+        const notifications = admins.map((admin) => ({
+          recipient_id: admin.user_id,
+          actor_id: null,
+          kind: "system",
+          title,
+          body,
+          link: "/admin",
+          related_type: "external_monitor",
+          related_id: null,
+        }));
+        const notificationResponse = await doctorFetch(`${base}/rest/v1/user_notifications`, {
+          method: "POST",
+          headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify(notifications),
+        });
+        if (!notificationResponse.ok) console.error("UptimeIO admin notification insert failed.", notificationResponse.status);
+      }
+    } else {
+      console.error("UptimeIO webhook could not list administrators.", adminsResponse.status);
+    }
+    return Response.json({ ok: true, recorded: true });
+  } catch (error) {
+    console.error("UptimeIO webhook processing failed.", error);
+    return new Response("Monitoring event processing failed", { status: 503 });
+  }
+}
+
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded twice.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/uptimeio/webhook") {
+      return handleUptimeIoWebhook(request, env as DoctorEnv);
+    }
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
