@@ -199,3 +199,21 @@ export const getMyPromotionTargets=createServerFn({method:"GET"})
       ...(listings.data??[]).map(x=>({id:x.id,label:`${x.listing_type}: ${x.title} — ${x.city}`,targetType:({property:"property",accommodation:"accommodation",marketplace:"marketplace_item",home_service:"home_service"} as const)[x.listing_type as "property"|"accommodation"|"marketplace"|"home_service"],serviceArea:x.listing_type==="property"?"property":x.listing_type==="accommodation"?"accommodation":x.listing_type==="marketplace"?"marketplace":"home_services"}))
     ];
   });
+
+const productUpdateSchema=z.object({productId:z.string().uuid(),price:z.number().min(0.5).max(5000),isActive:z.boolean()});
+export const updateMonetizationProduct=createServerFn({method:"POST"})
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input:unknown)=>productUpdateSchema.parse(input))
+  .handler(async({data,context})=>{
+    const role=await context.supabase.rpc("has_role",{_user_id:context.userId,_role:"admin"});
+    if(role.error||!role.data) throw new Error("Admin access required.");
+    const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
+    const result=await supabaseAdmin.from("monetization_products")
+      .update({price:data.price,is_active:data.isActive})
+      .eq("id",data.productId)
+      .select("id,price,is_active")
+      .maybeSingle();
+    check(result.error);
+    if(!result.data) throw new Error("Pricing product not found.");
+    return result.data;
+  });
