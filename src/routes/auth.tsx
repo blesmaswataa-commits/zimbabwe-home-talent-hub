@@ -8,10 +8,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; welcome?: "employer"; next?: "interviews" | "register" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" } => ({
+  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; welcome?: "employer"; next?: "interviews" | "register" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" | "requests" } => ({
     ...(s["recovery"] === true || s["recovery"] === "true" ? { recovery: true } : {}),
     ...(s["welcome"] === "employer" ? { welcome: "employer" } : {}),
-    ...(s["next"] === "interviews" || s["next"] === "register" || s["next"] === "post-job" || s["next"] === "shortlist" || s["next"] === "applications" || s["next"] === "saved-jobs" || s["next"] === "my-vacancies" || s["next"] === "account" || s["next"] === "list" || s["next"] === "billing" ? { next: s["next"] as "interviews" | "register" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" } : {}),
+    ...(s["next"] === "interviews" || s["next"] === "register" || s["next"] === "post-job" || s["next"] === "shortlist" || s["next"] === "applications" || s["next"] === "saved-jobs" || s["next"] === "my-vacancies" || s["next"] === "account" || s["next"] === "list" || s["next"] === "billing" || s["next"] === "requests" ? { next: s["next"] as "interviews" | "register" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" | "requests" } : {}),
   }),
   head: () => ({ meta: [...meta("Secure sign in — HomeStaff Zimbabwe", "Sign in to manage your HomeStaff account.").meta, { name: "robots", content: "noindex" }] }),
   component: Auth,
@@ -37,7 +37,7 @@ function Auth() {
     if (!data.user) return;
     const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
     if (role.error) throw role.error;
-    const target = preferred === "register" ? "/register" : preferred === "post-job" ? "/post-job" : preferred === "account" ? "/account" : next === "register" ? "/register" : next === "list" ? "/list" : next === "billing" ? "/billing" : next === "post-job" ? "/post-job"
+    const target = preferred === "register" ? "/register" : preferred === "post-job" ? "/post-job" : preferred === "account" ? "/account" : next === "register" ? "/register" : next === "list" ? "/list" : next === "billing" ? "/billing" : next === "requests" ? "/requests" : next === "post-job" ? "/post-job"
       : next === "shortlist" ? "/shortlist"
       : next === "applications" ? "/applications"
       : next === "saved-jobs" ? "/saved-jobs"
