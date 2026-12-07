@@ -13,7 +13,7 @@ export const Route = createFileRoute("/home-services")({
   component:HomeServicesMarketplace,
 });
 const inputClass="h-12 w-full rounded-xl border border-white/20 bg-white px-3 text-sm font-semibold text-navy outline-none focus:border-gold";
-const serviceTypes=["All services","Cleaning","Laundry","Gardening","Plumbing","Electrical","Painting","Carpentry","Handyman / repairs","Pest control","Moving / removals","Pool maintenance","Appliance repair","Other"];
+const serviceTypes=["All services","Builders and building contractors","Bricklayers","Architects","Quantity surveyors","Civil and structural engineers","Carpenters","Roofers","Cleaning","Laundry","Gardening","Plumbing","Electrical","Painting","Tilers","Plasterers and ceiling installers","Welders and metal fabricators","Hardware stores and building suppliers","Cement, bricks and roofing suppliers","Paint and tile shops","Solar installers","Borehole drilling","Fencing and gates","Security systems","Handyman / repairs","Pest control","Moving / removals","Pool maintenance","Appliance repair","Other"];
 
 function HomeServicesMarketplace(){
  const load=useServerFn(getApprovedServiceListings);
