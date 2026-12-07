@@ -15,8 +15,35 @@ import { useLanguage } from "@/lib/language";
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => Promise.all([context.queryClient.ensureQueryData(marketplaceQuery), context.queryClient.ensureQueryData(publicJobPostsQuery)]),
   head: () => meta("Find Trusted Domestic Workers in Zimbabwe — HomeStaff Zimbabwe", "Find trusted maids, nannies, cooks, caregivers and housekeepers across Zimbabwe, or create a free profile to find your next employer."),
+  pendingComponent: HomeLoading,
   component: Index,
 });
+
+function HomeLoading() {
+  return (
+    <div aria-busy="true" aria-label="Loading HomeStaff homepage" className="min-h-[calc(100svh-4.5rem)] bg-background">
+      <section className="flex min-h-[34rem] items-center bg-navy px-4 py-16 sm:px-6 md:min-h-[38rem] lg:px-8">
+        <div className="mx-auto w-full max-w-7xl animate-pulse">
+          <div className="h-6 w-44 rounded-full bg-white/15" />
+          <div className="mt-7 h-10 max-w-2xl rounded-lg bg-white/15 sm:h-14" />
+          <div className="mt-3 h-10 max-w-xl rounded-lg bg-white/15 sm:h-14" />
+          <div className="mt-6 h-5 max-w-lg rounded bg-white/10" />
+          <div className="mt-3 h-5 max-w-md rounded bg-white/10" />
+          <div className="mt-9 flex flex-wrap gap-3">
+            <div className="h-12 w-44 rounded-xl bg-gold/70" />
+            <div className="h-12 w-44 rounded-xl border border-white/20 bg-white/10" />
+          </div>
+        </div>
+      </section>
+      <section className="mx-auto max-w-7xl animate-pulse px-4 py-10 sm:px-6 lg:px-8">
+        <div className="h-7 w-64 rounded bg-muted" />
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {Array.from({ length: 6 }, (_, index) => <div key={index} className="h-28 rounded-2xl bg-muted" />)}
+        </div>
+      </section>
+    </div>
+  );
+}
 
 const HOME_CATEGORIES = [
   { key: "maid", label: "categories.maid", category: "maid" },
