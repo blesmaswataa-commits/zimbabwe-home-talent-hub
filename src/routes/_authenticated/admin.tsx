@@ -35,6 +35,7 @@ import { HomeStaffAI } from "@/components/site/home-staff-ai";
 import { HomeStaffSiteDoctor } from "@/components/site/home-staff-site-doctor";
 import { getAdminServiceListings, moderateServiceListing } from "@/lib/service-listings.functions";
 import { AdminServiceRequests } from "@/components/site/admin-service-requests";
+import { AdminRevenueCentre } from "@/components/site/admin-revenue-centre";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
@@ -62,6 +63,7 @@ const tabs = [
   { id: "service-listings", label: "Service listings", icon: Building2 },
   { id: "service-requests", label: "Customer requests", icon: Inbox },
   { id: "payments", label: "Payments", icon: CreditCard },
+  { id: "revenue", label: "Revenue Centre", icon: CreditCard },
   { id: "boosts", label: "Boosts", icon: Star },
   { id: "employers", label: "Employers", icon: Users },
   { id: "interviews", label: "Interviews", icon: CalendarCheck },
@@ -773,6 +775,7 @@ function Operations() {
               ))}
           </>
         )}
+        {tab === "revenue" && <AdminRevenueCentre />}
         {tab === "settings" && (
           <form onSubmit={saveSettings} className="max-w-2xl space-y-5">
             <h2 className="text-xl font-bold text-navy">Business settings</h2>
