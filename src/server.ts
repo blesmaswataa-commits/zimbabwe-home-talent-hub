@@ -79,19 +79,17 @@ async function runScheduledSiteDoctor(controller: ScheduledController, env: Doct
   ];
 
   await Promise.all(checks.map(async (check) => {
-    try {
-      let response = await check.run();
-      if (!response.ok) response = await check.run(); // One safe retry; no records are changed.
-      if (!response.ok) failures.push(`${check.name} returned HTTP ${response.status} after an automatic retry.`);
-    } catch (cause) {
+    let lastFailure = "unknown failure";
+    for (let attempt = 0; attempt < 2; attempt += 1) {
       try {
         const response = await check.run();
-        if (!response.ok) failures.push(`${check.name} returned HTTP ${response.status} after an automatic retry.`);
-      } catch (retryCause) {
-        const message = retryCause instanceof Error ? retryCause.message : String(retryCause);
-        failures.push(`${check.name} failed twice: ${message.slice(0, 160)}`);
+        if (response.ok) return;
+        lastFailure = `HTTP ${response.status}`;
+      } catch (cause) {
+        lastFailure = cause instanceof Error ? cause.message : String(cause);
       }
     }
+    failures.push(`${check.name} failed twice; last result: ${lastFailure.slice(0, 160)}.`);
   }));
 
   const logUrl = `${base}/rest/v1/homestaff_ai_operations_log?select=severity,recommendation,created_at&operation_type=eq.scheduled_site_doctor&entity_type=eq.system&order=created_at.desc&limit=1`;
