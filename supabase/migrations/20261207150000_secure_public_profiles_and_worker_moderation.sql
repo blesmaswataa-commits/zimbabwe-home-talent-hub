@@ -31,6 +31,12 @@ create policy "Customers create requests for approved listings"
 alter table public.homestaff_profiles
   add column if not exists is_public boolean not null default false;
 
+-- The profile table uses column-level grants; explicitly allow owners to
+-- read and change only their own publication toggle (RLS still scopes rows).
+grant select (is_public) on public.homestaff_profiles to authenticated;
+grant insert (is_public) on public.homestaff_profiles to authenticated;
+grant update (is_public) on public.homestaff_profiles to authenticated;
+
 comment on column public.homestaff_profiles.is_public is
   'Whether the owner chooses to publish the safe fields exposed by homestaff_public_profiles.';
 
@@ -108,7 +114,7 @@ create or replace function public.admin_moderate_worker(
 returns uuid
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $function$
 declare
   v_previous_status text;
