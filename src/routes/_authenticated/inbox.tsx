@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowUpRight, CheckCheck, Inbox, Loader2, MessageCircle, Search, Send, ShieldCheck, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { startConversation, sendChatMessage } from "@/lib/marketplace.functions";
 import { Button } from "@/components/ui/button";
 import { meta } from "@/components/site/page";
 
@@ -17,6 +19,8 @@ type PublicProfile = { user_id: string; display_name: string | null; business_na
 
 function InboxPage() {
   const [userId, setUserId] = useState("");
+  const createConversation = useServerFn(startConversation);
+  const sendChat = useServerFn(sendChatMessage);
   const [threads, setThreads] = useState<Thread[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
   const [profiles, setProfiles] = useState<PublicProfile[]>([]);
@@ -98,10 +102,8 @@ function InboxPage() {
 
   async function startChat(profile: PublicProfile) {
     setError("");
-    const subject = "HomeStaff conversation";
-    const created = await supabase.from("message_threads").insert({ created_by: userId, recipient_id: profile.user_id, subject, context_type: "general" }).select("id").single();
-    if (created.error) { setError(created.error.message); return; }
-    setSelected(created.data.id); setShowNew(false); setSearch(""); setMobileChat(true);
+    const created = await createConversation({ data: { targetType: "profile", targetId: profile.user_id } });
+    setSelected(created.threadId); setShowNew(false); setSearch(""); setMobileChat(true);
     await loadInbox(userId);
   }
 
@@ -109,9 +111,7 @@ function InboxPage() {
     event.preventDefault();
     if (!draft.trim() || !selected) return;
     setSending(true); setError("");
-    const result = await supabase.from("messages").insert({ thread_id: selected, sender_id: userId, body: draft.trim() });
-    if (result.error) setError(result.error.message);
-    else { setDraft(""); const refreshed = await supabase.from("messages").select("id,thread_id,sender_id,body,created_at").eq("thread_id", selected).order("created_at", { ascending: true }); setMessages((refreshed.data ?? []) as ChatMessage[]); await loadInbox(userId); }
+    try { await sendChat({ data: { threadId: selected, body: draft.trim() } }); setDraft(""); const refreshed = await supabase.from("messages").select("id,thread_id,sender_id,body,created_at").eq("thread_id", selected).order("created_at", { ascending: true }); setMessages((refreshed.data ?? []) as ChatMessage[]); await loadInbox(userId); } catch (e) { setError(e instanceof Error ? e.message : "Message could not be sent."); }
     setSending(false);
   }
 
