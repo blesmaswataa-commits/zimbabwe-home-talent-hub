@@ -36,7 +36,20 @@ export const getMarketplace = createServerFn({ method: "GET" }).handler(async ()
       .filter((w) => w.status === "approved")
       .map(async (w) => toWorker({ ...w, phone: "", auth_user_id: null } as import("./marketplace").WorkerRow, await signedFile(supabaseAdmin, w.photo_path))),
   );
-  return { workers: profiles, settings: settings.data };
+  const workerIds = profiles.map((worker) => worker.id);
+  const promotions = workerIds.length
+    ? await supabaseAdmin.from("monetization_promotions")
+        .select("target_id")
+        .eq("service_area", "recruitment")
+        .eq("target_type", "worker")
+        .eq("status", "active")
+        .gt("ends_at", new Date().toISOString())
+        .in("target_id", workerIds)
+    : { data: [], error: null };
+  check(promotions.error);
+  const promotedIds = new Set((promotions.data ?? []).map((promotion) => promotion.target_id));
+  const visibleWorkers = profiles.map((worker) => promotedIds.has(worker.id) ? { ...worker, listing: "featured" as const } : worker);
+  return { workers: visibleWorkers, settings: settings.data };
 });
 const workerContactSchema = z.object({ workerId: z.string().uuid() });
 export const getWorkerContact = createServerFn({ method: "POST" })
