@@ -1,8 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import type { LucideIcon } from "lucide-react";
 import { ArrowRight, BadgeCheck, CheckCircle2, ShieldCheck } from "lucide-react";
-import { getApprovedServiceListings } from "@/lib/service-listings.functions";
+import { getApprovedServiceListings, getServiceListingContact } from "@/lib/service-listings.functions";
 
 type ListingType = "property" | "accommodation" | "marketplace" | "home_service";
 type ServicePageConfig = {
@@ -13,6 +16,18 @@ type ServicePageConfig = {
 
 export function ServiceLanding({ config }: { config: ServicePageConfig }) {
   const Icon = config.icon;
+  const getContact = useServerFn(getServiceListingContact);
+  const [contacts, setContacts] = useState<Record<string, string>>({});
+  const [contactError, setContactError] = useState<string | null>(null);
+  async function showContact(listingId: string) {
+    setContactError(null);
+    try {
+      const result = await getContact({ data: { listingId } });
+      setContacts((current) => ({ ...current, [listingId]: result.phone }));
+    } catch {
+      setContactError("Sign in to view contact details. If you are already signed in, refresh and try again.");
+    }
+  }
   const { data: listings = [], isLoading } = useQuery({
     queryKey: ["service-listings", config.listingType],
     queryFn: () => getApprovedServiceListings({ data: { listingType: config.listingType } }),
@@ -57,6 +72,14 @@ export function ServiceLanding({ config }: { config: ServicePageConfig }) {
                 <p className="mt-3 line-clamp-4 whitespace-pre-line text-sm leading-6 text-muted-foreground">{listing.description}</p>
                 {details.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{details.slice(0,4).map(([key,value])=><span key={key} className="rounded-full bg-surface-muted px-2.5 py-1 text-xs text-navy">{key.replaceAll("_"," ")}: {String(value)}</span>)}</div>}
                 {listing.photoUrls.length > 1 && <p className="mt-3 text-xs text-muted-foreground">{listing.photoUrls.length} photos</p>}
+                <div className="mt-4 border-t border-border pt-3">
+                  {contacts[listing.id] ? (
+                    <a href={`tel:${contacts[listing.id]}`} className="text-sm font-bold text-primary">Call {contacts[listing.id]}</a>
+                  ) : (
+                    <Button size="sm" variant="outline" onClick={() => void showContact(listing.id)}>Show contact</Button>
+                  )}
+                  {contactError && !contacts[listing.id] && <p className="mt-2 text-xs text-muted-foreground">{contactError} <Link to="/auth" search={{ next: "explore" }} className="font-bold text-primary underline">Sign in</Link></p>}
+                </div>
               </div>
             </article>;
           })}
