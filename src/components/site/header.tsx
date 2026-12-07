@@ -103,7 +103,7 @@ export function SiteHeader() {
           <Link to="/register" onClick={() => setOpen(false)} className="flex h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground">{t("nav.register")}</Link>
         </div>}
         <div className="mb-3"><LanguageSelect mobile /></div>
-        {NAV.map((item) => <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{item.label}</Link>)}
+        {NAV.map((item) => <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t(item.label)}</Link>)}
         <Link to="/explore" onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-primary">Explore all HomeStaff</Link>
         <Link to="/list" onClick={() => setOpen(false)} className="mt-3 flex h-12 items-center justify-center rounded-xl bg-gold font-extrabold text-forest-deep">Post a listing</Link>
         {currentUser && <section className="mt-5 rounded-2xl border border-primary/20 bg-primary-soft/40 p-3" aria-label="Your account">
