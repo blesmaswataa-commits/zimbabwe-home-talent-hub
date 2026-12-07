@@ -11,6 +11,7 @@ import { SectionHeading } from "@/components/site/section-heading";
 import { EmptyState } from "@/components/site/empty-state";
 import { marketplaceQuery, publicJobPostsQuery } from "@/lib/marketplace.queries";
 import { useLanguage } from "@/lib/language";
+import { CATEGORIES, CATEGORY_GROUPS } from "@/lib/workers";
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => Promise.all([context.queryClient.ensureQueryData(marketplaceQuery), context.queryClient.ensureQueryData(publicJobPostsQuery)]),
@@ -46,12 +47,12 @@ function HomeLoading() {
 }
 
 const HOME_CATEGORIES = [
-  { key: "maid", label: "categories.maid", category: "maid" },
-  { key: "nanny", label: "categories.nanny", category: "nanny" },
-  { key: "cook", label: "categories.cook", category: "cook" },
-  { key: "gardener", label: "categories.gardener", category: "gardener" },
-  { key: "caregiver", label: "categories.caregiver", category: "caregiver" },
-  { key: "housekeeper", label: "categories.housekeeper", category: "maid" },
+  { key: "maid", label: "Maid / Housekeeper", category: "maid" },
+  { key: "nanny", label: "Nanny", category: "nanny" },
+  { key: "cook", label: "Cook", category: "cook" },
+  { key: "gardener", label: "Gardener", category: "gardener" },
+  { key: "caregiver", label: "Caregiver", category: "caregiver" },
+  { key: "housekeeper", label: "House Manager", category: "house_manager" },
 ] as const;
 
 function Index() {
@@ -145,10 +146,22 @@ function Index() {
             <Link key={item.key} to="/workers" search={{ category: item.category }} className="reveal group overflow-hidden rounded-2xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card motion-reduce:transform-none">
               <ImageSlot photo={CATEGORY_PHOTOS[item.key] ?? null} width={600} height={400} className="aspect-[3/2] w-full" />
               <span className="flex items-center justify-between gap-2 p-3.5 sm:p-4">
-                <span className="text-sm font-extrabold text-navy sm:text-base">{t(item.label)}</span>
+                <span className="text-sm font-extrabold text-navy sm:text-base">{item.label}</span>
                 <ArrowRight className="size-4 shrink-0 text-primary transition group-hover:translate-x-0.5" aria-hidden="true" />
               </span>
             </Link>
+          ))}
+        </div>
+        <div className="mt-8 grid gap-4 lg:grid-cols-3">
+          {CATEGORY_GROUPS.map((group) => (
+            <div key={group} className="rounded-2xl border border-border bg-surface-muted p-4 sm:p-5">
+              <h3 className="text-sm font-extrabold text-navy">{group}</h3>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {CATEGORIES.filter((item) => item.group === group).map((item) => (
+                  <Link key={item.id} to="/workers" search={{ category: item.id }} className="rounded-full border border-border bg-card px-3 py-2 text-xs font-semibold text-navy transition hover:border-primary hover:bg-primary-soft">{item.label}</Link>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       </section>
