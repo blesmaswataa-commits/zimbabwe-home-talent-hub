@@ -63,7 +63,7 @@ export function SiteHeader() {
           <LogoMark /><span className="truncate text-[15px] font-extrabold tracking-tight text-forest-deep sm:text-base">HomeStaff<span className="text-forest"> Zimbabwe</span></span>
         </Link>
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Main navigation">
-          {NAV.map((item) => <Link key={item.to} to={item.to} className="text-sm font-semibold text-muted-foreground transition-colors hover:text-navy" activeProps={{ className: "text-navy" }}>{t(item.label)}</Link>)}
+          <Link to="/inbox" onClick={() => setOpen(false)} className="flex items-center gap-2 border-b border-border py-3.5 text-base font-semibold text-navy"><MessageSquare className="size-4 text-primary"/>Inbox</Link>\n        {NAV.map((item) => <Link key={item.to} to={item.to} className="text-sm font-semibold text-muted-foreground transition-colors hover:text-navy" activeProps={{ className: "text-navy" }}>{t(item.label)}</Link>)}
         </nav>
         <div className="hidden items-center gap-3 lg:flex">
           <Link to="/list" className="inline-flex h-10 items-center rounded-xl bg-gold px-3 text-sm font-extrabold text-forest-deep">Create a listing</Link>
