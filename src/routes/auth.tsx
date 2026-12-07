@@ -112,18 +112,18 @@ function Auth() {
         <form onSubmit={send} className="mt-7 space-y-5">
           {mode === "signup" && (
             <fieldset className="space-y-3">
-              <legend className="text-sm font-semibold text-navy">I want to…</legend>
+              <legend className="text-sm font-semibold text-navy">How would you like to get started?</legend>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className={`flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors ${accountType === "worker" ? "border-primary bg-primary-soft" : "border-border"}`}>
                   <input type="radio" name="accountType" value="worker" checked={accountType === "worker"} onChange={() => setAccountType("worker")} className="mt-1 accent-primary" />
-                  <span><span className="block font-semibold text-navy">Find work</span><span className="mt-1 block text-xs text-muted-foreground">Create a worker profile, upload your CV and apply for opportunities.</span></span>
+                  <span><span className="block font-semibold text-navy">Find work</span><span className="mt-1 block text-xs text-muted-foreground">Build your worker profile, upload your CV, browse vacancies and apply for opportunities.</span></span>
                 </label>
                 <label className={`flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors ${accountType === "employer" ? "border-primary bg-primary-soft" : "border-border"}`}>
                   <input type="radio" name="accountType" value="employer" checked={accountType === "employer"} onChange={() => setAccountType("employer")} className="mt-1 accent-primary" />
-                  <span><span className="block font-semibold text-navy">Hire workers</span><span className="mt-1 block text-xs text-muted-foreground">Post vacancies, find workers and manage applicants.</span></span>
+                  <span><span className="block font-semibold text-navy">Hire workers</span><span className="mt-1 block text-xs text-muted-foreground">Post vacancies, find suitable workers, review applications and manage interviews.</span></span>
                 </label>
               </div>
-              <p className="text-xs text-muted-foreground">One HomeStaff account can use both worker and employer features later.</p>
+              <p className="text-xs text-muted-foreground">Choose one to get started. You can add the other role later in your profile and use both worker and employer features with the same account — no second registration is needed.</p>
             </fieldset>
           )}
           {mode !== "recovery" && <Field label={t("auth.email")}><input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} /></Field>}
@@ -156,7 +156,7 @@ function Auth() {
           </div>
         ) : <Button variant="link" className="mt-4 w-full" onClick={() => change("signin")}>{t("auth.back")}</Button>}
       </div>
-      <p className="mt-5 text-center text-xs leading-5 text-muted-foreground">Your HomeStaff account gives you access to the services available to your account, including worker registration, job applications and employer vacancy management.</p>
+      <p className="mt-5 text-center text-xs leading-5 text-muted-foreground">One HomeStaff login gives you access to the services enabled on your profile. You can update your account roles later without creating another account.</p>
     </main>
   );
 }
