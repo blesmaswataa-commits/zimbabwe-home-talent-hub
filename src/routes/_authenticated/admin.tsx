@@ -15,6 +15,7 @@ import {
   Star,
   Users,
   Mail,
+  Inbox,
   CalendarCheck,
   BriefcaseBusiness,
   Building2,
@@ -33,6 +34,7 @@ import { useLanguage } from "@/lib/language";
 import { HomeStaffAI } from "@/components/site/home-staff-ai";
 import { HomeStaffSiteDoctor } from "@/components/site/home-staff-site-doctor";
 import { getAdminServiceListings, moderateServiceListing } from "@/lib/service-listings.functions";
+import { AdminServiceRequests } from "@/components/site/admin-service-requests";
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
@@ -58,6 +60,7 @@ const tabs = [
   { id: "workers", label: "Workers", icon: Users },
   { id: "jobs", label: "Vacancies", icon: BriefcaseBusiness },
   { id: "service-listings", label: "Service listings", icon: Building2 },
+  { id: "service-requests", label: "Customer requests", icon: Inbox },
   { id: "payments", label: "Payments", icon: CreditCard },
   { id: "boosts", label: "Boosts", icon: Star },
   { id: "employers", label: "Employers", icon: Users },
@@ -565,6 +568,7 @@ function Operations() {
             ))}
           </>
         )}
+        {tab === "service-requests" && <AdminServiceRequests />}
         {tab === "payments" && (
           <>
             <h2 className="text-xl font-bold text-navy">Manual EcoCash payments</h2>
