@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Menu, X, LogOut, LayoutDashboard, Activity } from "lucide-react";
+import { Menu, X, LogOut, LayoutDashboard, Activity, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/language";
@@ -74,7 +74,7 @@ export function SiteHeader() {
           <Link to="/auth" search={{ next: "interviews" }} className="text-sm font-semibold text-muted-foreground hover:text-navy">{t("nav.interviews")}</Link>
           <LanguageSelect />
           {currentUser ? <>
-            <Link to={dashboardPath} className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary-soft px-3 text-sm font-bold text-navy"><LayoutDashboard className="size-4" />{accountLabel}</Link><Link to="/history" className="inline-flex h-10 items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-navy"><Activity className="size-4" />My activity</Link>
+            <Link to={dashboardPath} className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary-soft px-3 text-sm font-bold text-navy"><LayoutDashboard className="size-4" />{accountLabel}</Link><Link to="/profile" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-bold text-navy hover:bg-muted"><Settings className="size-4" />Profile settings</Link><Link to="/history" className="inline-flex h-10 items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-navy"><Activity className="size-4" />My activity</Link>
             <span className="max-w-36 truncate text-xs text-muted-foreground" title={currentUser.email}>{currentUser.email}</span>
             <Button variant="outline" size="sm" onClick={() => void signOut()}><LogOut className="size-4" /> Sign out</Button>
           </> : <>
@@ -96,7 +96,7 @@ export function SiteHeader() {
         <Link to="/auth" search={{ next: "my-vacancies" }} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">My vacancies</Link>
         <Link to="/auth" search={{ next: "interviews" }} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t("nav.interviews")}</Link>
         {currentUser ? <>
-          <Link to={dashboardPath} onClick={() => setOpen(false)} className="mt-4 flex h-12 items-center justify-center gap-2 rounded-xl bg-primary-soft font-bold text-navy"><LayoutDashboard className="size-4" />{accountLabel}</Link><Link to="/history" onClick={() => setOpen(false)} className="mt-2 flex h-12 items-center justify-center gap-2 rounded-xl border border-border font-bold text-navy"><Activity className="size-4" />My activity & projects</Link>
+          <Link to={dashboardPath} onClick={() => setOpen(false)} className="mt-4 flex h-12 items-center justify-center gap-2 rounded-xl bg-primary-soft font-bold text-navy"><LayoutDashboard className="size-4" />{accountLabel}</Link><Link to="/profile" onClick={() => setOpen(false)} className="mt-2 flex h-12 items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/5 font-bold text-navy"><Settings className="size-4" />Profile settings</Link><Link to="/history" onClick={() => setOpen(false)} className="mt-2 flex h-12 items-center justify-center gap-2 rounded-xl border border-border font-bold text-navy"><Activity className="size-4" />My activity & projects</Link>
           <p className="mt-2 truncate text-center text-xs text-muted-foreground">{currentUser.email}</p>
           <Button variant="outline" className="mt-3 h-12 w-full" onClick={() => void signOut()}><LogOut className="size-4" /> Sign out</Button>
         </> : <>
