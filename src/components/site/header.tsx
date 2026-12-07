@@ -7,12 +7,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { LogoMark } from "./logo";
 
 const NAV = [
-  { to: "/workers", label: "Workers" },
-  { to: "/jobs", label: "Jobs" },
-  { to: "/rentals", label: "Property" },
-  { to: "/accommodation", label: "Stay" },
-  { to: "/marketplace", label: "Buy & Sell" },
-  { to: "/home-services", label: "Services" },
+  { to: "/workers", label: "nav.workers" },
+  { to: "/jobs", label: "nav.jobs" },
+  { to: "/rentals", label: "nav.property" },
+  { to: "/accommodation", label: "nav.stay" },
+  { to: "/marketplace", label: "nav.marketplace" },
+  { to: "/home-services", label: "nav.services" },
 ] as const;
 
 function LanguageSelect({ mobile = false }: { mobile?: boolean }) {
@@ -64,7 +64,7 @@ export function SiteHeader() {
           <LogoMark /><span className="truncate text-[15px] font-extrabold tracking-tight text-forest-deep sm:text-base">HomeStaff<span className="text-forest"> Zimbabwe</span></span>
         </Link>
         <nav className="hidden items-center gap-5 xl:flex" aria-label="Main navigation">
-          {NAV.map((item) => <Link key={item.to} to={item.to} className="whitespace-nowrap text-sm font-semibold text-muted-foreground transition-colors hover:text-navy" activeProps={{ className: "text-navy" }}>{item.label}</Link>)}
+          {NAV.map((item) => <Link key={item.to} to={item.to} className="whitespace-nowrap text-sm font-semibold text-muted-foreground transition-colors hover:text-navy" activeProps={{ className: "text-navy" }}>{t(item.label)}</Link>)}
         </nav>
         <div className="hidden items-center gap-2 xl:flex">
           <LanguageSelect />
