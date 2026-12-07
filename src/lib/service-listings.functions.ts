@@ -281,7 +281,9 @@ export const createServiceListingRequest = createServerFn({ method: "POST" })
       throw new Error("This request type does not match the listing.");
     }
     if (listing.data.owner_id === context.userId) throw new Error("You cannot send an enquiry to your own listing.");
-    const result = await context.supabase.from("service_listing_requests").insert({
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await limit(supabaseAdmin, `service-request:${context.userId}`, 15);
+    const result = await supabaseAdmin.from("service_listing_requests").insert({
       listing_id: data.listingId,
       requester_id: context.userId,
       owner_id: listing.data.owner_id,
@@ -318,7 +320,8 @@ export const respondToServiceListingRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => respondServiceRequestSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const result = await context.supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin
       .from("service_listing_requests")
       .update({ status: data.status, owner_response: data.response || null })
       .eq("id", data.requestId)
@@ -335,7 +338,8 @@ export const cancelServiceListingRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ requestId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const result = await context.supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin
       .from("service_listing_requests")
       .update({ status: "cancelled" })
       .eq("id", data.requestId)
