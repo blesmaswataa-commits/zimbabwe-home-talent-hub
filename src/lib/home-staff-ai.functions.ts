@@ -45,8 +45,17 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
     const publicJobsDb = rateLimitClient as unknown as {
       rpc: (name: string) => Promise<{ data: unknown; error: { message: string } | null }>;
     };
-    const publicJobsResult = await publicJobsDb.rpc("homestaff_public_job_posts");
+    const [publicJobsResult, publicListingsResult] = await Promise.all([
+      publicJobsDb.rpc("homestaff_public_job_posts"),
+      rateLimitClient
+        .from("service_listings")
+        .select("id,listing_type,title,city,suburb,price_label,description,details")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(12),
+    ]);
     let vacancyContext = "Live vacancy lookup is currently unavailable. Do not invent current vacancies.";
+    let serviceListingContext = "Live HomeStaff service listing lookup is currently unavailable. Do not invent current listings.";
     if (!publicJobsResult.error) {
       const payload = publicJobsResult.data as unknown;
       const rows = Array.isArray(payload)
@@ -74,7 +83,22 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
         ? "Current public vacancies returned by the approved-listings RPC (maximum 12; these are public listing fields only): " + JSON.stringify(vacancies)
         : "The public vacancy lookup returned no live vacancies. Do not claim that any vacancy is currently available.";
     }
-    return runHomeStaffAI({ ...data, context: [data.context, vacancyContext].filter(Boolean).join("\\n") }, PUBLIC_SYSTEM);
+    if (!publicListingsResult.error) {
+      const listings = (publicListingsResult.data ?? []).map((listing) => ({
+        id: listing.id,
+        listing_type: listing.listing_type,
+        title: listing.title,
+        city: listing.city,
+        suburb: listing.suburb,
+        price_label: listing.price_label,
+        description: listing.description,
+        details: listing.details,
+      }));
+      serviceListingContext = listings.length
+        ? "Current approved public property, accommodation, marketplace and home-service listings (maximum 12; no owner contact details are included): " + JSON.stringify(listings)
+        : "There are currently no approved public service listings. Do not claim that any are available.";
+    }
+    return runHomeStaffAI({ ...data, context: [data.context, vacancyContext, serviceListingContext].filter(Boolean).join("\\n") }, PUBLIC_SYSTEM);
   });
 
 export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
