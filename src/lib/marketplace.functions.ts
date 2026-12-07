@@ -24,7 +24,7 @@ import {
 export const getMarketplace = createServerFn({ method: "GET" }).handler(async () => {
   const client = publicClient(process.env["SUPABASE_URL"], process.env["SUPABASE_PUBLISHABLE_KEY"]);
   const [workers, settings] = await Promise.all([
-    client.from("workers").select("id,name,category,city,suburb,experience,salary,arrangement,availability,intro,photo_path,status,listing,boost_expires_at,created_at").order("created_at", { ascending: false }),
+    client.from("workers").select("id,name,age,category,city,suburb,experience,salary,arrangement,availability,intro,photo_path,status,listing,boost_expires_at,created_at").order("created_at", { ascending: false }),
     client.from("business_settings").select("*").eq("id", 1).single(),
   ]);
   check(workers.error);
