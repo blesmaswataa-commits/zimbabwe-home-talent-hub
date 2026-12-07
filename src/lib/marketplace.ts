@@ -5,7 +5,7 @@ import type { Database } from '@/integrations/supabase/types';
 export const BOOST_PLANS = { featured: { days: 7, price: 1 }, premium: { days: 30, price: 3 } } as const;
 export const phoneSchema = z.string().trim().regex(/^\+?[0-9 ()-]{9,20}$/, 'Enter a valid phone number, including country code.').transform(v => { const n = v.replace(/\D/g, ''); return n.startsWith('0') ? `263${n.slice(1)}` : n; });
 export const registrationSchema = z.object({
- name: z.string().trim().min(2).max(100), phone: phoneSchema,
+ name: z.string().trim().min(2).max(100), age: z.preprocess(v => v === '' || v === undefined ? null : Number(v), z.number().int().min(18).max(100).nullable()), phone: phoneSchema,
  category: z.enum(CATEGORIES.map(c => c.id)), city: z.string().trim().min(2).max(80), suburb: z.string().trim().min(2).max(80),
  experience: z.coerce.number().int().min(0).max(70), salary: z.coerce.number().min(0).max(10000),
  arrangement: z.enum(['live_in','live_out','either']), availability: z.enum(['immediate','two_weeks','one_month']),
