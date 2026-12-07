@@ -32,7 +32,7 @@ create table if not exists public.worker_moderation_events (
   worker_id uuid not null,
   previous_status text not null,
   new_status text not null,
-  admin_id uuid not null references auth.users(id) on delete restrict,
+  admin_id uuid not null,
   note text not null default '',
   created_at timestamptz not null default now()
 );
