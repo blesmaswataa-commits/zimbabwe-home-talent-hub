@@ -62,12 +62,26 @@ export const getPublicJobPosts = createServerFn({ method: "GET" })
       : payload && typeof payload === "object" && Array.isArray((payload as { vacancies?: unknown }).vacancies)
         ? (payload as { vacancies: unknown[] }).vacancies
         : [];
-    return rows as Array<{
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const ids = rows.map((row) => (row as { id?: string }).id).filter((id): id is string => Boolean(id));
+    const promotions = ids.length
+      ? await supabaseAdmin.from("monetization_promotions")
+          .select("target_id,ends_at")
+          .eq("service_area", "recruitment")
+          .eq("target_type", "vacancy")
+          .eq("status", "active")
+          .gt("ends_at", new Date().toISOString())
+          .in("target_id", ids)
+      : { data: [], error: null };
+    if (promotions.error) throw new Error("Unable to load vacancy promotion status.");
+    const promotedIds = new Set((promotions.data ?? []).map((promotion) => promotion.target_id));
+    return (rows as Array<{
       id: string; title: string; category: string; city: string; suburb: string;
       salary_min: number | null; salary_max: number | null; salary_currency: string;
       arrangement: string; employment_type: string; description: string; requirements: string;
       application_deadline: string | null; created_at: string; views: number; likes: number; applications: number;
-    }>;
+    }>).map((row) => ({ ...row, isPromoted: promotedIds.has(row.id) }))
+      .sort((a, b) => Number(b.isPromoted) - Number(a.isPromoted) || b.created_at.localeCompare(a.created_at));
   });
 
 export const recordPublicJobView = createServerFn({ method: "POST" })
