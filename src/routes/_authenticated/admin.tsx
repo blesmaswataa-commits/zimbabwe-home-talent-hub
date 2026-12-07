@@ -428,6 +428,16 @@ function Operations() {
                       </p>
                     </div>
                   )}
+                  <ReviewChecklist title="Worker profile checks" checks={[
+                    { label: "Full name provided", passed: Boolean(w.name?.trim()) },
+                    { label: "Contact number provided", passed: Boolean(w.phone?.trim()) },
+                    { label: "Location provided", passed: Boolean(w.city?.trim()) },
+                    { label: "Worker category selected", passed: Boolean(w.category) },
+                    { label: "Experience and expected salary stated", passed: Number(w.experience) >= 0 && Number.isFinite(Number(w.salary)) },
+                    { label: "Profile introduction provided", passed: Boolean(w.intro?.trim()), note: "Check that it describes relevant skills and experience." },
+                    { label: "Profile photo uploaded", passed: Boolean(w.photoUrl), note: "Confirm it is appropriate and represents the applicant." },
+                    { label: "CV attached", passed: Boolean(w.cvUrl), note: "Review if supplied; do not treat absence alone as proof of fraud." },
+                  ]} />
                   <Field label={t("admin.reviewNote")}>
                     <textarea
                       value={note}
@@ -499,7 +509,26 @@ function Operations() {
                   <p className="mt-4 whitespace-pre-line text-sm leading-6 text-muted-foreground">{job.description}</p>
                   {job.requirements && <p className="mt-3 whitespace-pre-line text-sm"><strong>Requirements:</strong> {job.requirements}</p>}
                   {job.application_deadline && <p className="mt-2 text-xs text-muted-foreground">Deadline: {job.application_deadline}</p>}
-                  <Field label="Administrator note">
+                  <ReviewChecklist title="Vacancy checks" checks={[
+                    { label: "Job title and category provided", passed: Boolean(job.title?.trim() && job.category?.trim()) },
+                    { label: "Work location provided", passed: Boolean(job.city?.trim()) },
+                    { label: "Description provided", passed: Boolean(job.description?.trim()), note: "Check that duties and work conditions are clear." },
+                    { label: "Requirements stated", passed: Boolean(job.requirements?.trim()), note: "If not supplied, decide whether the description is still sufficiently clear." },
+                    { label: "Salary or payment terms disclosed", passed: job.salary_min != null || job.salary_max != null, note: "Missing salary is a transparency warning, not automatic grounds for rejection." },
+                    { label: "Application deadline valid", passed: !job.application_deadline || new Date(job.application_deadline).getTime() >= Date.now(), note: "Check that the deadline is not in the past." },
+                    { label: "Employer identity/contact verified", passed: false, note: "Manual check required; this dashboard record does not itself prove the employer is genuine." },
+                    { label: "No suspicious fees or discriminatory wording", passed: false, note: "Manually inspect the advert before publishing." },
+                  ]} />
+                  <ReviewChecklist title="Listing checks" checks={[
+                  { label: "Title and listing category provided", passed: Boolean(listing.title?.trim() && listing.listing_type?.trim()) },
+                  { label: "Location provided", passed: Boolean(listing.city?.trim()) },
+                  { label: "Description provided", passed: Boolean(listing.description?.trim()) },
+                  { label: "Contact number provided", passed: Boolean(listing.contact_phone?.trim()) },
+                  { label: "Photos supplied", passed: listing.photoUrls.length > 0, note: "Check that photos match the advertised item or service." },
+                  { label: "Price and category details reviewed", passed: Boolean(listing.price_label || listing.details), note: "Confirm details are consistent and not misleading." },
+                  { label: "No scam, prohibited or misleading content", passed: false, note: "Manual safety review required." },
+                ]} />
+                <Field label="Administrator note">
                     <textarea id={`job-note-${job.id}`} defaultValue={job.admin_note} maxLength={1500} rows={2} className={inputClass} />
                   </Field>
                   <div className="mt-4 flex flex-wrap gap-2">
@@ -836,6 +865,29 @@ function Operations() {
         )}
       </section>
     </>
+  );
+}
+function ReviewChecklist({ title, checks }: { title: string; checks: Array<{ label: string; passed: boolean; note?: string }> }) {
+  const warnings = checks.filter((check) => !check.passed).length;
+  return (
+    <details className="rounded-xl border border-border bg-muted/20 p-4">
+      <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 font-semibold text-navy">
+        <span>{title}</span>
+        <span className="text-xs font-semibold text-muted-foreground">{checks.length - warnings}/{checks.length} checks complete · {warnings} need attention</span>
+      </summary>
+      <ul className="mt-3 space-y-2">
+        {checks.map((check) => (
+          <li key={check.label} className="flex items-start gap-2 text-sm">
+            <span aria-hidden="true" className={check.passed ? "font-bold text-emerald-700" : "font-bold text-amber-700"}>{check.passed ? "✓" : "!"}</span>
+            <span className="min-w-0">
+              <span className="font-medium">{check.label}</span>
+              {check.note && <span className="block text-xs text-muted-foreground">{check.note}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-xs text-muted-foreground">This checklist is decision support only. It does not verify identity or automatically approve/reject a submission. Admin must complete manual checks and make the final decision.</p>
+    </details>
   );
 }
 function Empty({ text }: { text: string }) {
