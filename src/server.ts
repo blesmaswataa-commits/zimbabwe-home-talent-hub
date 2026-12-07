@@ -211,14 +211,14 @@ async function handleUptimeIoWebhook(request: Request, env: DoctorEnv): Promise<
   if (eventType === "webhook.test" || eventType === "test") {
     return Response.json({ ok: true, message: "HomeStaff Site Doctor webhook is connected." });
   }
-  const eventId = typeof payload.id === "string" ? payload.id : typeof payload.notification_id === "string" ? payload.notification_id : "";
-  if (!eventId || eventId.length > 200) return new Response("Missing event ID", { status: 400 });
+  const eventIdValue = payload.id ?? payload.notification_id ?? payload.event_id ?? payload.delivery_id ?? payload.incident_id;\n  const eventId = eventIdValue === undefined || eventIdValue === null ? "" : String(eventIdValue);
+  if (!eventId) return new Response("Missing event ID", { status: 400 });\n  if (eventId.length > 200) return new Response("Invalid event ID", { status: 400 });
 
   const monitor = payload.monitor && typeof payload.monitor === "object" ? payload.monitor as Record<string, unknown> : {};
   const data = payload.data && typeof payload.data === "object" ? payload.data as Record<string, unknown> : {};
   const monitorName = String(monitor.name ?? data.name ?? payload.monitor_name ?? payload.name ?? "UptimeIO monitor").slice(0, 160);
-  const target = String(monitor.url ?? monitor.target ?? data.url ?? data.target ?? payload.url ?? "").slice(0, 300);
-  const summary = String(payload.message ?? payload.summary ?? data.message ?? data.summary ?? eventType ?? "External monitor notification").slice(0, 280);
+  const target = String(monitor.url ?? monitor.target ?? data.url ?? data.target ?? payload.monitor_url ?? payload.url ?? "").slice(0, 300);
+  const summary = String(payload.message ?? payload.summary ?? payload.reason ?? data.message ?? data.summary ?? data.reason ?? eventType ?? "External monitor notification").slice(0, 280);
   const isDown = /down|incident|failed|failure/i.test(eventType);
   const isRecovery = /recover|up|resolved/i.test(eventType);
   const severity = isDown ? "high" : isRecovery ? "info" : "review";
