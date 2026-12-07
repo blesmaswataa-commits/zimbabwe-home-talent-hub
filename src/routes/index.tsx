@@ -241,6 +241,10 @@ function Trust() {
       <div className="grid gap-4 md:grid-cols-3">
         {items.map((item) => <div key={item.title} className="rounded-2xl border border-border bg-card p-5"><span className="grid size-10 place-items-center rounded-xl bg-gold-soft text-navy"><item.icon className="size-5" /></span><h3 className="mt-4 font-extrabold text-navy">{item.title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{item.text}</p></div>)}
       </div>
+      <div className="mt-6 rounded-2xl border border-amber-300/70 bg-amber-50 p-5 text-amber-950">
+        <h3 className="font-extrabold">A few checks can protect you</h3>
+        <p className="mt-2 text-sm leading-6">Never pay someone simply to secure a job. For property, view it and independently check ownership before paying a deposit. For services and marketplace purchases, confirm the provider, price, scope and written agreement first.</p>
+      </div>
     </section>
   );
 }
