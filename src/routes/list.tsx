@@ -56,7 +56,14 @@ function ListingIntake() {
   const [bedrooms, setBedrooms] = useState("");
   const [bathrooms, setBathrooms] = useState("");
   const [condition, setCondition] = useState("used");
-  const [serviceArea, setServiceArea] = useState("");\n  const [servicePin, setServicePin] = useState<{latitude:number;longitude:number}|null>(null);\n  const [servicePinStatus, setServicePinStatus] = useState("");\n  function captureServicePin() {\n    setServicePinStatus("Requesting location permission...");\n    if (!navigator.geolocation) { setServicePinStatus("Location is not supported by this browser."); return; }\n    navigator.geolocation.getCurrentPosition((position) => { setServicePin({ latitude: Number(position.coords.latitude.toFixed(5)), longitude: Number(position.coords.longitude.toFixed(5)) }); setServicePinStatus("Approximate service-area pin captured. Your exact residential address is not displayed."); }, () => setServicePinStatus("Location was not shared. You can still list your service areas by town or suburb."), { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });\n  }
+  const [serviceArea, setServiceArea] = useState("");
+  const [servicePin, setServicePin] = useState<{latitude:number;longitude:number}|null>(null);
+  const [servicePinStatus, setServicePinStatus] = useState("");
+  function captureServicePin() {
+    setServicePinStatus("Requesting location permission...");
+    if (!navigator.geolocation) { setServicePinStatus("Location is not supported by this browser."); return; }
+    navigator.geolocation.getCurrentPosition((position) => { setServicePin({ latitude: Number(position.coords.latitude.toFixed(5)), longitude: Number(position.coords.longitude.toFixed(5)) }); setServicePinStatus("Approximate service-area pin captured. Your exact residential address is not displayed."); }, () => setServicePinStatus("Location was not shared. You can still list your service areas by town or suburb."), { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+  }
 
   function selectPhotos(files: FileList | null) {
     const selected = Array.from(files ?? []);
@@ -108,7 +115,8 @@ function ListingIntake() {
       details.condition = condition;
     } else {
       details.service_type = categoryDetail;
-      details.areas_served = serviceArea;\n      if (servicePin) { details.service_latitude = servicePin.latitude; details.service_longitude = servicePin.longitude; }
+      details.areas_served = serviceArea;
+      if (servicePin) { details.service_latitude = servicePin.latitude; details.service_longitude = servicePin.longitude; }
     }
     const formData = new FormData();
     formData.set("listing_type", kind === "home-service" ? "home_service" : kind);
@@ -155,7 +163,9 @@ function ListingIntake() {
     setBedrooms("");
     setBathrooms("");
     setCondition("used");
-    setServiceArea("");\n    setServicePin(null);\n    setServicePinStatus("");
+    setServiceArea("");
+    setServicePin(null);
+    setServicePinStatus("");
     setPreview(false);
     setSubmittedId(null);
     setSubmitError(null);
