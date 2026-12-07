@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, Send, ShieldCheck } from "lucide-react";
 import { createServiceListingRequest } from "@/lib/service-listings.functions";
 import { meta } from "@/components/site/page";
@@ -32,6 +33,9 @@ function RequestPage() {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const [sent,setSent]=useState(false);
+  const [authReady,setAuthReady]=useState(false);
+  const [signedIn,setSignedIn]=useState(false);
+  useEffect(()=>{let active=true;void supabase.auth.getUser().then(({data})=>{if(active){setSignedIn(!!data.user);setAuthReady(true);}}).catch(()=>{if(active)setAuthReady(true);});const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{if(active){setSignedIn(!!session?.user);setAuthReady(true);}});return()=>{active=false;subscription.unsubscribe();};},[]);
   async function send(e:React.FormEvent<HTMLFormElement>) {
     e.preventDefault(); setBusy(true); setError("");
     try {
@@ -53,7 +57,7 @@ function RequestPage() {
       <p className="mt-5 text-xs font-extrabold uppercase tracking-widest text-primary">HomeStaff requests</p>
       <h1 className="mt-2 text-2xl font-extrabold text-navy">{labels[requestType]}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{title}{location ? " · "+location : ""}</p>
-      {sent ? <div className="mt-7 rounded-2xl bg-emerald-50 p-5 text-emerald-900"><h2 className="font-extrabold">Request sent successfully</h2><p className="mt-2 text-sm">The listing owner can now respond. Track progress in your HomeStaff account.</p><Link to="/requests" className="mt-4 inline-flex font-bold underline">View my requests</Link></div> :
+      {!authReady ? <p className="mt-7 text-sm text-muted-foreground">Checking your account…</p> : !signedIn ? <section className="mt-7 rounded-2xl border border-border bg-surface-muted p-5"><h2 className="font-extrabold text-navy">Sign in to send this request</h2><p className="mt-2 text-sm text-muted-foreground">Your request will be linked to your HomeStaff account so you can track replies.</p><button type="button" onClick={()=>void navigate({to:"/auth",search:{next:"requests"}})} className="mt-4 inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 font-bold text-white">Sign in or create account</button></section> : sent ? <div className="mt-7 rounded-2xl bg-emerald-50 p-5 text-emerald-900"><h2 className="font-extrabold">Request sent successfully</h2><p className="mt-2 text-sm">The listing owner can now respond. Track progress in your HomeStaff account.</p><Link to="/requests" className="mt-4 inline-flex font-bold underline">View my requests</Link></div> :
       <form onSubmit={send} className="mt-7 space-y-5">
         <label className="block"><span className="mb-2 block text-sm font-bold text-navy">Message to the owner</span><textarea required minLength={10} maxLength={3000} rows={5} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Introduce yourself and explain what you need..." className="w-full rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-primary"/></label>
         {requestType==="accommodation_booking" && <label className="block"><span className="mb-2 block text-sm font-bold text-navy">Number of guests</span><input type="number" min="1" max="50" required value={partySize} onChange={e=>setPartySize(e.target.value)} className="h-12 w-full rounded-xl border border-border bg-background px-3"/></label>}
