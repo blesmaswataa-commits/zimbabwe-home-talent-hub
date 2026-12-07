@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Activity, ArrowRight, BriefcaseBusiness, Building2, ClipboardList, CreditCard, IdCard, MessageSquare, UserRound } from "lucide-react";
+import { Activity, ArrowRight, BriefcaseBusiness, Building2, ClipboardList, CreditCard, IdCard, MessageSquare, UserRound, Settings } from "lucide-react";
 import { getMyJobPosts, getMyJobApplications } from "@/lib/job-posts.functions";
 import { getMyServiceListings, getMyServiceListingRequests } from "@/lib/service-listings.functions";
 import { getMyMonetizationOrders } from "@/lib/monetization.functions";
@@ -82,7 +82,7 @@ function MyHomeStaffPage() {
   items.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const shortcuts = [
-    { title: "My public profile", description: "Edit your details, profile photo and business logo", href: "/profile", icon: IdCard },
+    { title: "Profile settings", description: "Update your personal details, account types, profile photo and business logo", href: "/profile", icon: Settings },
     { title: "My vacancies", description: "Manage jobs you have posted and their approval status", href: "/my-vacancies", icon: BriefcaseBusiness },
     { title: "My listings", description: "Property, accommodation, marketplace and home services", href: "/my-listings", icon: Building2 },
     { title: "Applications", description: "Track jobs you applied for and applicants you received", href: "/applications", icon: ClipboardList },
@@ -98,11 +98,11 @@ function MyHomeStaffPage() {
           <h1 className="mt-2 text-3xl font-extrabold text-navy">My HomeStaff</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">One place to find your profile, manage everything you have posted and follow your activity over time.</p>
         </div>
-        <Link to="/account" className="inline-flex h-10 items-center gap-2 rounded-xl border border-border px-4 text-sm font-bold text-navy">Account dashboard <ArrowRight className="size-4" /></Link>
+        <div className="flex flex-wrap gap-2"><Link to="/profile" className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground"><Settings className="size-4" /> Profile settings</Link><Link to="/account" className="inline-flex h-11 items-center gap-2 rounded-xl border border-border px-4 text-sm font-bold text-navy">Account dashboard <ArrowRight className="size-4" /></Link></div>
       </div>
 
       <section className="mt-7">
-        <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-extrabold text-navy">Quick access</h2><Link to="/profile" className="text-sm font-bold text-primary">Find my profile</Link></div>
+        <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-extrabold text-navy">Quick access</h2><Link to="/profile" className="text-sm font-bold text-primary">Open profile settings</Link></div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {shortcuts.map(({ title, description, href, icon: Icon }) => (
             <Link key={href} to={href} className="group rounded-2xl border border-border bg-card p-5 transition hover:border-primary/50 hover:shadow-sm">
