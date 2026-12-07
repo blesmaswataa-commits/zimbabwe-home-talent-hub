@@ -38,7 +38,7 @@ function MyListingsPage() {
           <h1 className="mt-2 text-3xl font-extrabold text-navy">My HomeStaff listings</h1>
           <p className="mt-2 text-sm text-muted-foreground">Track review decisions for properties, accommodation, household items and home services.</p>
         </div>
-        <Link to="/list" className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white">Create a listing <ArrowRight className="size-4" /></Link>
+        <div className="flex flex-wrap gap-2"><Link to="/requests" className="inline-flex h-11 items-center rounded-xl border border-border bg-card px-4 text-sm font-bold text-navy">My requests</Link><Link to="/list" className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white">Create a listing <ArrowRight className="size-4" /></Link></div>
       </div>
       {isLoading ? <p className="py-12 text-center text-sm text-muted-foreground">Loading your listings...</p> :
        error ? <p role="alert" className="py-12 text-center text-sm text-destructive">Your listings could not be loaded. Please refresh and try again.</p> :
