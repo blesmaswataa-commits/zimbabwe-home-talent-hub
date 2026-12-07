@@ -1,4 +1,32 @@
 -- Explicit owner-controlled publication for HomeStaff account profiles.
+-- Correct the request insert ownership check. The request must route to
+-- the owner of the selected listing, not an arbitrary user-supplied owner_id.
+drop policy if exists "Customers create requests for approved listings"
+  on public.service_listing_requests;
+create policy "Customers create requests for approved listings"
+  on public.service_listing_requests
+  for insert
+  to authenticated
+  with check (
+    requester_id = (select auth.uid())
+    and status = 'pending'
+    and owner_response is null
+    and exists (
+      select 1
+        from public.service_listings l
+       where l.id = service_listing_requests.listing_id
+         and l.owner_id = service_listing_requests.owner_id
+         and l.status = 'approved'
+         and l.owner_id <> (select auth.uid())
+         and (
+           (service_listing_requests.request_type = 'property_viewing' and l.listing_type = 'property')
+           or (service_listing_requests.request_type = 'accommodation_booking' and l.listing_type = 'accommodation')
+           or (service_listing_requests.request_type = 'service_quote' and l.listing_type = 'home_service')
+           or (service_listing_requests.request_type = 'seller_enquiry' and l.listing_type = 'marketplace')
+         )
+    )
+  );
+
 -- Existing profiles remain private until their owners opt in.
 alter table public.homestaff_profiles
   add column if not exists is_public boolean not null default false;
