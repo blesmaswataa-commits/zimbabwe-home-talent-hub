@@ -84,6 +84,61 @@ export type Database = {
         }
         Relationships: []
       }
+      business_subscriptions: {
+        Row: {
+          created_at: string
+          ends_at: string | null
+          id: string
+          order_id: string
+          plan_code: string
+          product_id: string
+          starts_at: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          order_id: string
+          plan_code: string
+          product_id: string
+          starts_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          order_id?: string
+          plan_code?: string
+          product_id?: string
+          starts_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_subscriptions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "monetization_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_subscriptions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "monetization_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       homestaff_profiles: {
         Row: {
           account_types: string[]
@@ -612,6 +667,187 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      monetization_orders: {
+        Row: {
+          admin_note: string | null
+          amount: number
+          created_at: string
+          currency: string
+          customer_note: string | null
+          id: string
+          paid_at: string | null
+          payment_method: string
+          payment_reference: string | null
+          payment_status: string
+          product_code: string
+          product_id: string
+          product_name: string
+          provider_transaction_id: string | null
+          service_area: string
+          target_id: string | null
+          target_type: string | null
+          updated_at: string
+          user_id: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_note?: string | null
+          amount: number
+          created_at?: string
+          currency?: string
+          customer_note?: string | null
+          id?: string
+          paid_at?: string | null
+          payment_method: string
+          payment_reference?: string | null
+          payment_status?: string
+          product_code: string
+          product_id: string
+          product_name: string
+          provider_transaction_id?: string | null
+          service_area: string
+          target_id?: string | null
+          target_type?: string | null
+          updated_at?: string
+          user_id: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          admin_note?: string | null
+          amount?: number
+          created_at?: string
+          currency?: string
+          customer_note?: string | null
+          id?: string
+          paid_at?: string | null
+          payment_method?: string
+          payment_reference?: string | null
+          payment_status?: string
+          product_code?: string
+          product_id?: string
+          product_name?: string
+          provider_transaction_id?: string | null
+          service_area?: string
+          target_id?: string | null
+          target_type?: string | null
+          updated_at?: string
+          user_id?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monetization_orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "monetization_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      monetization_products: {
+        Row: {
+          created_at: string
+          currency: string
+          description: string
+          display_order: number
+          duration_days: number | null
+          id: string
+          is_active: boolean
+          listing_limit: number | null
+          name: string
+          price: number
+          product_code: string
+          product_kind: string
+          service_area: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          currency?: string
+          description?: string
+          display_order?: number
+          duration_days?: number | null
+          id?: string
+          is_active?: boolean
+          listing_limit?: number | null
+          name: string
+          price: number
+          product_code: string
+          product_kind: string
+          service_area: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          description?: string
+          display_order?: number
+          duration_days?: number | null
+          id?: string
+          is_active?: boolean
+          listing_limit?: number | null
+          name?: string
+          price?: number
+          product_code?: string
+          product_kind?: string
+          service_area?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      monetization_promotions: {
+        Row: {
+          created_at: string
+          ends_at: string
+          id: string
+          order_id: string
+          service_area: string
+          starts_at: string
+          status: string
+          target_id: string
+          target_type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ends_at: string
+          id?: string
+          order_id: string
+          service_area: string
+          starts_at: string
+          status?: string
+          target_id: string
+          target_type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string
+          id?: string
+          order_id?: string
+          service_area?: string
+          starts_at?: string
+          status?: string
+          target_id?: string
+          target_type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "monetization_promotions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "monetization_orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       service_listing_private: {
         Row: {
