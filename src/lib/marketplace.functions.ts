@@ -478,7 +478,7 @@ export const startConversation = createServerFn({ method: "POST" })
       subject = `Enquiry: ${result.data.title}`;
     }
     if (!recipientId || recipientId === context.userId) throw new Error("You cannot start a conversation with your own account.");
-    let existingQuery = client.from("message_threads").select("id").eq("context_type", contextType).or(`and(created_by.eq.${context.userId},recipient_id.eq.${recipientId}),and(created_by.eq.${recipientId},recipient_id.eq.${context.userId})`).order("last_message_at", { ascending: false }).limit(1);
+    let existingQuery = client.from("message_threads").select("id").eq("context_type", contextType).eq("context_id", data.targetId).or(`and(created_by.eq.${context.userId},recipient_id.eq.${recipientId}),and(created_by.eq.${recipientId},recipient_id.eq.${context.userId})`).order("last_message_at", { ascending: false }).limit(1);
     const existing = await existingQuery.maybeSingle();
     if (existing.error) throw new Error("Could not check existing conversations.");
     if (existing.data?.id) return { threadId: existing.data.id };
