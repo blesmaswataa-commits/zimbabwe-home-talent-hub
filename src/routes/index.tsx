@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck, BedDouble, Building2, ClipboardCheck, House, MessageCircle, Search, ShieldCheck, ShoppingBag, Sparkles, UserPlus, Users, Wrench } from "lucide-react";
+import { ArrowRight, BadgeCheck, BedDouble, ClipboardCheck, House, MessageCircle, Search, ShieldCheck, ShoppingBag, Sparkles, Users, Wrench } from "lucide-react";
 import { ImageSlot } from "@/components/site/image-slot";
 import { CATEGORY_PHOTOS, HERO_PHOTO } from "@/lib/site-images";
 import { useSuspenseQuery } from "@tanstack/react-query";
