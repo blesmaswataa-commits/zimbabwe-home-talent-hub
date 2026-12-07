@@ -57,7 +57,7 @@ export function SiteHeader() {
   const accountLabel = currentUser?.isAdmin ? "Admin dashboard" : "My account";
 
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-gold/60 bg-background/95 backdrop-blur-md">
+    <header className="sticky top-0 z-[70] border-b-2 border-gold/60 bg-background/95 backdrop-blur-md">
       <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex min-w-0 items-center gap-2.5" onClick={() => setOpen(false)} aria-label="HomeStaff Zimbabwe home">
           <LogoMark /><span className="truncate text-[15px] font-extrabold tracking-tight text-forest-deep sm:text-base">HomeStaff<span className="text-forest"> Zimbabwe</span></span>
@@ -74,7 +74,7 @@ export function SiteHeader() {
           <Link to="/auth" search={{ next: "interviews" }} className="text-sm font-semibold text-muted-foreground hover:text-navy">{t("nav.interviews")}</Link>
           <LanguageSelect />
           {currentUser ? <>
-            <Link to="/profile" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-bold text-navy hover:bg-muted"><Settings className="size-4" />My profile</Link><Link to={dashboardPath} className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary-soft px-3 text-sm font-bold text-navy"><LayoutDashboard className="size-4" />{accountLabel}</Link><Link to="/history" className="inline-flex h-10 items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-navy"><Activity className="size-4" />My activity</Link>
+            <Link to={dashboardPath} className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary-soft px-3 text-sm font-bold text-navy"><LayoutDashboard className="size-4" />{accountLabel}</Link><Link to="/profile" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border px-3 text-sm font-bold text-navy hover:bg-muted"><Settings className="size-4" />Profile settings</Link><Link to="/history" className="inline-flex h-10 items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-navy"><Activity className="size-4" />My activity & projects</Link>
             <span className="max-w-36 truncate text-xs text-muted-foreground" title={currentUser.email}>{currentUser.email}</span>
             <Button variant="outline" size="sm" onClick={() => void signOut()}><LogOut className="size-4" /> Sign out</Button>
           </> : <>
@@ -86,8 +86,17 @@ export function SiteHeader() {
           {open ? <X className="size-5" /> : <Menu className="size-5" />}
         </Button>
       </div>
-      {open && <nav className="max-h-[calc(100dvh-4.5rem)] touch-pan-y overflow-y-auto overscroll-contain border-t border-border bg-background px-4 pb-5 pt-3 [webkit-overflow-scrolling:touch] lg:hidden" aria-label="Mobile navigation">
-        {currentUser && <Link to="/profile" onClick={() => setOpen(false)} className="mb-3 flex h-12 items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/5 font-bold text-navy"><Settings className="size-4" />My profile</Link>}
+      {open && <nav className="max-h-[calc(100dvh-4.5rem)] touch-pan-y overflow-y-auto overscroll-contain border-t border-border bg-background px-4 pb-24 pt-3 [webkit-overflow-scrolling:touch] lg:hidden" aria-label="Mobile navigation">
+        {currentUser && <section className="mb-4 rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-background to-gold/10 p-3 shadow-sm" aria-label="Your account">
+          <p className="mb-2 px-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-muted-foreground">Your account</p>
+          <div className="grid gap-2">
+            <Link to={dashboardPath} onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-xl bg-primary px-3.5 py-3 font-bold text-primary-foreground shadow-sm transition hover:opacity-90"><LayoutDashboard className="size-5 shrink-0" /><span>{accountLabel}</span><span className="ml-auto text-xs opacity-80">Open</span></Link>
+            <Link to="/profile" onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-background px-3.5 py-3 font-semibold text-navy transition hover:border-primary/40 hover:bg-muted"><Settings className="size-5 shrink-0 text-primary" /><span>Profile settings</span><span className="ml-auto text-xs text-muted-foreground">Edit</span></Link>
+            <Link to="/history" onClick={() => setOpen(false)} className="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-background px-3.5 py-3 font-semibold text-navy transition hover:border-primary/40 hover:bg-muted"><Activity className="size-5 shrink-0 text-primary" /><span>My activity & projects</span><span className="ml-auto text-xs text-muted-foreground">View</span></Link>
+          </div>
+          <p className="mt-3 truncate border-t border-border/70 px-1 pt-3 text-xs text-muted-foreground" title={currentUser.email}>{currentUser.email}</p>
+          <Button variant="outline" className="mt-3 h-11 w-full justify-center rounded-xl border-border bg-background font-semibold" onClick={() => void signOut()}><LogOut className="size-4" /> Sign out</Button>
+        </section>}
         <div className="mb-3"><LanguageSelect mobile /></div>
         {NAV.map((item) => <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t(item.label)}</Link>)}
         <Link to="/list" onClick={() => setOpen(false)} className="mt-3 flex h-12 items-center justify-center rounded-xl bg-gold font-extrabold text-forest-deep">Create a listing</Link>
@@ -96,11 +105,7 @@ export function SiteHeader() {
         <Link to="/auth" search={{ next: "saved-jobs" }} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">Saved jobs</Link>
         <Link to="/auth" search={{ next: "my-vacancies" }} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">My vacancies</Link>
         <Link to="/auth" search={{ next: "interviews" }} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t("nav.interviews")}</Link>
-        {currentUser ? <>
-          <Link to={dashboardPath} onClick={() => setOpen(false)} className="mt-4 flex h-12 items-center justify-center gap-2 rounded-xl bg-primary-soft font-bold text-navy"><LayoutDashboard className="size-4" />{accountLabel}</Link><Link to="/history" onClick={() => setOpen(false)} className="mt-2 flex h-12 items-center justify-center gap-2 rounded-xl border border-border font-bold text-navy"><Activity className="size-4" />My activity & projects</Link>
-          <p className="mt-2 truncate text-center text-xs text-muted-foreground">{currentUser.email}</p>
-          <Button variant="outline" className="mt-3 h-12 w-full" onClick={() => void signOut()}><LogOut className="size-4" /> Sign out</Button>
-        </> : <>
+        {!currentUser && <>
           <Link to="/auth" onClick={() => setOpen(false)} className="mt-4 flex h-12 items-center justify-center rounded-xl border border-border font-bold text-navy">{t("nav.login")}</Link>
           <Link to="/register" onClick={() => setOpen(false)} className="mt-3 flex h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground">{t("nav.register")}</Link>
         </>}
