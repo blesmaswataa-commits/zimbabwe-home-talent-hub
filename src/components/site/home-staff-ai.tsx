@@ -26,7 +26,7 @@ export function HomeStaffAI({
       role: "assistant",
       content: mode === "admin"
         ? "Hello. I can help analyse the dashboard and recommend moderation next steps. I cannot approve or reject anything for you."
-        : "Hello! I’m HomeStaff AI. I can help with worker registration, vacancies, applications, accounts and payments. What would you like to know?",
+        : "Hello! I’m HomeStaff AI. I can help you find household workers and jobs, explore property and accommodation, buy or sell items, discover home-service professionals, and use HomeStaff tools. What would you like to know?",
     },
   ]);
   const [busy, setBusy] = useState(false);
