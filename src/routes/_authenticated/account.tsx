@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { BriefcaseBusiness, ClipboardList, ShieldCheck, UserRound, LogOut, ArrowRight } from "lucide-react";
+import { BriefcaseBusiness, ClipboardList, ShieldCheck, UserRound, LogOut, ArrowRight, IdCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { meta } from "@/components/site/page";
 import { myAccountOverviewQuery } from "@/lib/marketplace.queries";
@@ -40,6 +40,7 @@ function AccountPage() {
       <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Your HomeStaff account</p>
       <h1 className="mt-2 text-3xl font-extrabold text-navy">Welcome back{data.worker?.name ? `, ${data.worker.name}` : ""}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{user.email}</p>
+      <div className="mt-6"><Button asChild variant="outline"><Link to="/profile"><IdCard className="size-4" /> Manage my profile and business logo <ArrowRight className="size-4" /></Link></Button></div>
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         <article className="rounded-2xl border border-border bg-card p-6">
           <UserRound className="size-7 text-primary" />
