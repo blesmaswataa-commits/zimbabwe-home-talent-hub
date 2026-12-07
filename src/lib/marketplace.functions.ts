@@ -440,6 +440,76 @@ export const exportAdminCsv = createServerFn({ method: "POST" })
     };
   });
 
+const workerClaimSchema = z.object({
+  workerId: z.string().uuid(),
+  contactPhone: z.string().trim().min(7).max(30),
+  verificationNote: z.string().trim().min(15).max(1500),
+});
+export const requestWorkerProfileClaim = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => workerClaimSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
+    await limit(client, `worker-claim:${context.userId}`, 3);
+    const worker = await client.from("workers").select("id,status,auth_user_id").eq("id", data.workerId).maybeSingle();
+    if (worker.error || !worker.data || worker.data.status !== "approved" || worker.data.auth_user_id) {
+      throw new Error("This profile is not currently available to claim.");
+    }
+    const alreadyLinked = await client.from("workers").select("id").eq("auth_user_id", context.userId).limit(1);
+    if (alreadyLinked.error) throw new Error("Could not verify your existing worker account.");
+    if (alreadyLinked.data?.length) throw new Error("Your account is already linked to a worker profile. Contact HomeStaff support if this is incorrect.");
+    const existing = await client.from("worker_profile_claim_requests").select("id").eq("worker_id", data.workerId).eq("claimant_id", context.userId).eq("status", "pending").maybeSingle();
+    if (existing.error) throw new Error("Could not check your previous claim.");
+    if (existing.data) throw new Error("You already have a pending request for this profile.");
+    const result = await client.from("worker_profile_claim_requests").insert({
+      worker_id: data.workerId,
+      claimant_id: context.userId,
+      contact_phone: data.contactPhone,
+      verification_note: data.verificationNote,
+    }).select("id").single();
+    if (result.error) {
+      if (result.error.code === "23505") throw new Error("A claim request is already pending for this profile or account.");
+      throw new Error("Your claim request could not be submitted. Please try again.");
+    }
+    return { ok: true, requestId: result.data.id };
+  });
+
+export const getWorkerProfileClaims = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (role.error || !role.data) throw new Error("Admin access required.");
+    const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
+    const result = await client.from("worker_profile_claim_requests")
+      .select("id,worker_id,claimant_id,contact_phone,verification_note,status,admin_note,created_at,workers(name,phone,city,suburb)")
+      .eq("status", "pending").order("created_at", { ascending: true });
+    if (result.error) throw new Error("Could not load worker profile claim requests.");
+    return (result.data ?? []).map((row: any) => ({
+      id: row.id, worker_id: row.worker_id, claimant_id: row.claimant_id,
+      contact_phone: row.contact_phone, verification_note: row.verification_note,
+      status: row.status, admin_note: row.admin_note, created_at: row.created_at,
+      worker: Array.isArray(row.workers) ? row.workers[0] ?? null : row.workers,
+    }));
+  });
+
+const reviewWorkerClaimSchema = z.object({
+  claimId: z.string().uuid(),
+  decision: z.enum(["approved", "rejected"]),
+  adminNote: z.string().trim().max(1500).default(""),
+});
+export const reviewWorkerProfileClaim = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => reviewWorkerClaimSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (role.error || !role.data) throw new Error("Admin access required.");
+    const result = await context.supabase.rpc("homestaff_review_worker_profile_claim", {
+      _claim_id: data.claimId, _decision: data.decision, _admin_note: data.adminNote,
+    });
+    if (result.error) throw new Error(result.error.message);
+    return { ok: true };
+  });
+
 const conversationStartSchema = z.object({
   targetType: z.enum(["profile","worker","vacancy","listing"]),
   targetId: z.string().uuid(),
