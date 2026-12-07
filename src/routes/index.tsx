@@ -15,7 +15,7 @@ import { CATEGORIES, CATEGORY_GROUPS } from "@/lib/workers";
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => Promise.all([context.queryClient.ensureQueryData(marketplaceQuery), context.queryClient.ensureQueryData(publicJobPostsQuery)]),
-  head: () => meta("Find Trusted Domestic Workers in Zimbabwe — HomeStaff Zimbabwe", "Find trusted maids, nannies, cooks, caregivers and housekeepers across Zimbabwe, or create a free profile to find your next employer."),
+  head: () => meta("HomeStaff Zimbabwe — Your Home, Your Work, Your Marketplace", "Find household workers and jobs, discover home-service professionals, explore property and accommodation, and buy or sell across Zimbabwe."),
   pendingComponent: HomeLoading,
   component: Index,
 });
@@ -83,20 +83,35 @@ function Index() {
             <p className="mt-5 max-w-xl text-base leading-7 text-navy-foreground/80 md:text-lg">
               {t("hero.description")}
             </p>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-2">
-                <Link to="/workers" className="inline-flex h-13 min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-7 text-sm font-extrabold tracking-wide text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
-                  <Search className="size-4" aria-hidden="true" /> {t("hero.findWorkers")}
-                </Link>
-                <Link to="/auth" search={{ next: "account" }} className="text-center text-xs font-semibold text-navy-foreground underline decoration-navy-foreground/50 underline-offset-4 hover:text-gold-soft">Already have an employer or worker account? Sign in</Link>
-              </div>
-              <div className="flex flex-col gap-2">
-                <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-navy-foreground/40 bg-navy-foreground/10 px-7 text-sm font-extrabold tracking-wide text-navy-foreground transition hover:-translate-y-0.5 hover:bg-navy-foreground/20">
-                  <UserPlus className="size-4" aria-hidden="true" /> {t("hero.findJobs")}
-                </Link>
-                <Link to="/auth" search={{ next: "account" }} className="text-center text-xs font-semibold text-navy-foreground underline decoration-navy-foreground/50 underline-offset-4 hover:text-gold-soft">Already registered? Sign in to your worker account</Link>
-              </div>
+            <div className="mt-8 grid max-w-xl gap-3 sm:grid-cols-2">
+              <Link to="/explore" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-extrabold tracking-wide text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
+                <Search className="size-4" aria-hidden="true" /> Explore HomeStaff
+              </Link>
+              <Link to="/workers" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-navy-foreground/40 bg-navy-foreground/10 px-6 py-3 text-sm font-extrabold tracking-wide text-navy-foreground transition hover:-translate-y-0.5 hover:bg-navy-foreground/20">
+                <Users className="size-4" aria-hidden="true" /> {t("hero.findWorkers")}
+              </Link>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-border bg-card py-10 md:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading eyebrow="Explore HomeStaff" title="One platform. Six ways to get things done." description="Find the people, services, places and products you need across Zimbabwe." />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              { title: "Workers", description: "Find household staff", href: "/workers", icon: Users },
+              { title: "Jobs", description: "Discover opportunities", href: "/jobs", icon: Search },
+              { title: "Property", description: "Buy, rent or sell", href: "/rentals", icon: House },
+              { title: "Accommodation", description: "Hotels and lodges", href: "/accommodation", icon: BedDouble },
+              { title: "Buy & Sell", description: "Shop and advertise", href: "/marketplace", icon: ShoppingBag },
+              { title: "Home Services", description: "Find local professionals", href: "/home-services", icon: Wrench },
+            ].map((item) => <Link key={item.title} to={item.href} className="group flex min-h-36 flex-col rounded-2xl border border-border bg-surface-muted p-4 transition hover:-translate-y-1 hover:border-primary/40 hover:bg-primary-soft hover:shadow-card">
+              <span className="grid size-11 place-items-center rounded-xl bg-card text-primary"><item.icon className="size-5" /></span>
+              <span className="mt-3 text-sm font-extrabold text-navy">{item.title}</span>
+              <span className="mt-1 text-xs leading-5 text-muted-foreground">{item.description}</span>
+              <ArrowRight className="ml-auto mt-auto size-4 text-primary transition group-hover:translate-x-1" />
+            </Link>)}
           </div>
         </div>
       </section>
@@ -114,27 +129,6 @@ function Index() {
           <div className="rounded-2xl border border-border/80 bg-card p-3 shadow-card md:p-4">
             <div className="mb-3 px-1"><h2 className="text-sm font-extrabold text-navy">{t("search.title")}</h2><p className="mt-0.5 text-xs text-muted-foreground">{t("search.description")}</p></div>
             <SearchBar />
-          </div>
-        </div>
-      </section>
-
-      <section className="border-y border-border bg-card py-10 md:py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div><p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">More from HomeStaff</p><h2 className="mt-2 text-2xl font-extrabold text-navy md:text-3xl">More than finding home staff</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Explore buying, selling and renting property, hotels, household products and home services in one place.</p></div>
-            <Link to="/explore" className="inline-flex h-11 items-center gap-2 self-start rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground sm:self-auto">Explore all services <ArrowRight className="size-4" /></Link>
-          </div>
-          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {[
-              { title: "Buy, sell & rent property", icon: House, href: "/rentals" },
-              { title: "Book a hotel", icon: BedDouble, href: "/accommodation" },
-              { title: "Buy & sell", icon: ShoppingBag, href: "/marketplace" },
-              { title: "Home services", icon: Wrench, href: "/home-services" },
-            ].map((item) => <Link key={item.title} to={item.href} className="group flex min-h-24 items-center gap-3 rounded-2xl border border-border bg-surface-muted p-4 transition hover:border-primary/40 hover:bg-primary-soft"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-card text-primary"><item.icon className="size-5" /></span><span className="text-sm font-extrabold text-navy">{item.title}</span><ArrowRight className="ml-auto size-4 shrink-0 text-primary transition group-hover:translate-x-0.5" /></Link>)}
-          </div>
-          <div className="mt-5 flex flex-col gap-3 rounded-2xl bg-navy p-5 text-white sm:flex-row sm:items-center sm:justify-between">
-            <div><p className="font-extrabold">Have a property, hotel, household item or home service to advertise?</p><p className="mt-1 text-sm text-white/75">Create your listing directly on HomeStaff. Listings are reviewed before publication.</p></div>
-            <Link to="/list" className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gold px-5 text-sm font-extrabold text-forest-deep">Create a listing <ArrowRight className="size-4" /></Link>
           </div>
         </div>
       </section>
@@ -166,12 +160,12 @@ function Index() {
         </div>
       </section>
 
-      <section className="border-y border-border bg-surface-muted py-12 md:py-16">
+      {featured.length > 0 && <section className="border-y border-border bg-surface-muted py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading eyebrow={t("featured.eyebrow")} title={t("featured.title")} description={t("featured.description")} action={<Link to="/workers" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">{t("featured.viewAll")} <ArrowRight className="size-4" /></Link>} />
-          {featured.length > 0 ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{featured.map((worker) => <WorkerCard key={worker.id} worker={worker} />)}</div> : <EmptyState icon={Sparkles} title="Featured profiles are coming soon"><p>Paid boosts activate only after payment is confirmed. Browse all approved workers to find your next household helper.</p><Link to="/workers" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">Browse approved workers <ArrowRight className="size-4" /></Link></EmptyState>}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{featured.map((worker) => <WorkerCard key={worker.id} worker={worker} />)}</div>
         </div>
-      </section>
+      </section>}
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
         <SectionHeading eyebrow={t("jobs.eyebrow")} title={t("jobs.title")} description={t("jobs.description")} action={<Link to="/jobs" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">Find a job <ArrowRight className="size-4" /></Link>} />
@@ -185,7 +179,7 @@ function Index() {
                 <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">{job.description}</p>
                 <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-navy">
                   <span className="rounded-lg bg-surface-muted px-2.5 py-1.5 capitalize">{job.employment_type.replaceAll("_", " ")}</span>
-                  <span className="rounded-lg bg-primary-soft px-2.5 py-1.5">{job.salary_min == null && job.salary_max == null ? "Salary negotiable" : `${job.salary_currency} ${job.salary_min ?? "—"}–${job.salary_max ?? "—"}`}</span>
+                  <span className="rounded-lg bg-primary-soft px-2.5 py-1.5">{job.salary_min == null && job.salary_max == null ? "Salary negotiable" : job.salary_min != null && job.salary_max != null ? `${job.salary_currency} ${job.salary_min}–${job.salary_max}` : job.salary_min != null ? `${job.salary_currency} ${job.salary_min}+` : `Up to ${job.salary_currency} ${job.salary_max}`}</span>
                 </div>
                 <div className="mt-5 border-t border-border pt-4">
                   <Link to="/jobs/$jobId" params={{ jobId: job.id }} className="inline-flex items-center gap-1 text-sm font-bold text-primary">View vacancy <ArrowRight className="size-4" /></Link>
@@ -207,6 +201,21 @@ function Index() {
         </div>
       </section>
 
+      <section className="border-y border-border bg-surface-muted py-12 md:py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionHeading eyebrow="Practical tools" title="Make better home and service decisions" description="Free tools to prepare quotations, compare offers and check important details before committing." />
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[
+              { title: "Build a quotation", text: "Prepare a clear itemised quote for a customer.", href: "/quote-builder", icon: ClipboardCheck },
+              { title: "Compare quotations", text: "Review up to five offers side by side.", href: "/quote-compare", icon: Search },
+              { title: "Deal Adviser", text: "Check costs, terms, deposits and questions to ask.", href: "/deal-adviser", icon: ShieldCheck },
+            ].map((tool) => <Link key={tool.href} to={tool.href} className="rounded-2xl border border-border bg-card p-5 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card">
+              <tool.icon className="size-6 text-primary" /><h3 className="mt-3 font-extrabold text-navy">{tool.title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{tool.text}</p><span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary">Open tool <ArrowRight className="size-4" /></span>
+            </Link>)}
+          </div>
+        </div>
+      </section>
+
       <HowItWorks />
       <Trust />
 
@@ -222,13 +231,13 @@ function Index() {
 
 function Trust() {
   const items = [
-    { icon: BadgeCheck, title: "Reviewed before publication", text: "Every worker registration is checked by our team before it appears on the public marketplace." },
-    { icon: ShieldCheck, title: "Privacy where it matters", text: "CVs and reference notes stay private. Only the public profile details are shared after approval." },
-    { icon: ClipboardCheck, title: "Hire with care", text: "Check identity and references, meet safely and agree on duties, salary and working terms before hiring." },
+    { icon: BadgeCheck, title: "Listing reviewed", text: "We check listing content and photos against our publication rules. This does not automatically verify a person’s identity or qualifications." },
+    { icon: ShieldCheck, title: "Identity checked", text: "An identity-check label is shown only when HomeStaff staff have actually checked the relevant identity evidence." },
+    { icon: ClipboardCheck, title: "Qualifications verified", text: "Professional credentials or references are marked verified only after the relevant evidence has been checked. Always make your own checks before hiring or paying." },
   ];
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
-      <SectionHeading eyebrow="Trust & safety" title="A marketplace built on better information" description="HomeStaff helps you start the conversation. You stay in control of every hiring and employment decision." />
+      <SectionHeading eyebrow="Trust & safety" title="Know what each trust label means" description="A listing review is not the same as an identity check or professional qualification verification. Check references, meet safely and agree on duties, prices and terms before committing." />
       <div className="grid gap-4 md:grid-cols-3">
         {items.map((item) => <div key={item.title} className="rounded-2xl border border-border bg-card p-5"><span className="grid size-10 place-items-center rounded-xl bg-gold-soft text-navy"><item.icon className="size-5" /></span><h3 className="mt-4 font-extrabold text-navy">{item.title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{item.text}</p></div>)}
       </div>
