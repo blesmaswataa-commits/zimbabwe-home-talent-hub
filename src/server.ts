@@ -1,6 +1,4 @@
 import "./lib/error-capture";
-import { env as cloudflareRuntimeEnv } from "cloudflare:workers";
-
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 
@@ -301,9 +299,8 @@ async function handleUptimeIoWebhook(request: Request, env: DoctorEnv): Promise<
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded twice.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    // Nitro's generated entry may call the custom server entry without forwarding
-    // the Cloudflare bindings argument. Read the same runtime bindings directly.
-    const runtimeEnv = (env && typeof env === "object" ? env : cloudflareRuntimeEnv) as DoctorEnv;
+    // Cloudflare passes runtime bindings as the second argument to Worker fetch.
+    const runtimeEnv = (env && typeof env === "object" ? env : {}) as DoctorEnv;
     const url = new URL(request.url);
     if (url.pathname === "/api/uptimeio/webhook") {
       return handleUptimeIoWebhook(request, runtimeEnv);
@@ -321,7 +318,7 @@ export default {
     }
   },
   scheduled(controller: ScheduledController, env: DoctorEnv, ctx: ScheduledContext) {
-    const runtimeEnv = (env && typeof env === "object" ? env : cloudflareRuntimeEnv) as DoctorEnv;
+    const runtimeEnv = (env && typeof env === "object" ? env : {}) as DoctorEnv;
     ctx.waitUntil(runScheduledSiteDoctor(controller, runtimeEnv));
   },
 };
