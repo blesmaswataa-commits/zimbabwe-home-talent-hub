@@ -314,3 +314,18 @@ export const cancelServiceListingRequest = createServerFn({ method: "POST" })
     if (!result.data) throw new Error("This request is no longer pending or you did not create it.");
     return result.data;
   });
+
+
+export const getAdminServiceListingRequests = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (role.error || !role.data) throw new Error("Admin access required.");
+    const result = await context.supabase
+      .from("service_listing_requests")
+      .select("id,listing_id,requester_id,owner_id,request_type,message,requested_for,party_size,details,status,owner_response,created_at,updated_at,service_listings(title,listing_type,city,suburb)")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    check(result.error);
+    return result.data ?? [];
+  });
