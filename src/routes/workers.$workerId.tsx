@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { initials } from "@/components/site/worker-card";
 import { InterviewForm } from "@/components/site/interview-form";
 import { MessageForm } from "@/components/site/message-form";
+import { WorkerProfileClaim } from "@/components/site/worker-profile-claim";
 import { AVAILABILITY_LABEL, ARRANGEMENT_LABEL, categoryLabel } from "@/lib/workers";
 import { marketplaceQuery } from "@/lib/marketplace.queries";
 import { whatsappLink } from "@/lib/marketplace";
@@ -87,6 +88,7 @@ function Profile() {
       <div className="mt-7 flex flex-col gap-3 sm:flex-row">{signedIn ? <Button className="h-12 rounded-xl" disabled={chatLoading} onClick={() => void openChat()}><MessageCircle />{chatLoading ? "Opening chat…" : "Message privately"}</Button> : <Button asChild variant="outline" className="h-12 rounded-xl"><Link to="/auth" search={{next:"account"}}><MessageCircle />Sign in to message</Link></Button>}{signedIn ? (contactPhone ? <Button asChild className="h-12 rounded-xl"><a href={whatsappLink(contactPhone, `Hello ${worker.name}, I found your profile on HomeStaff Zimbabwe and would like to discuss household work.`)} target="_blank" rel="noopener noreferrer"><MessageCircle />{t("profile.contact")}</a></Button> : <Button variant="outline" className="h-12 rounded-xl" disabled={contactLoading} onClick={() => void revealContact()}><MessageCircle />{contactLoading ? t("profile.loadingContact") : t("profile.reveal")}</Button>) : <Button asChild variant="outline" className="h-12 rounded-xl"><Link to="/auth">{t("profile.signInContact")}</Link></Button>}{signedIn ? <Button variant="outline" className="h-12 rounded-xl" aria-expanded={panel === "interview"} onClick={() => setPanel(panel === "interview" ? null : "interview")}><CalendarCheck />{t("profile.requestInterview")}</Button> : <Button asChild variant="outline" className="h-12 rounded-xl"><Link to="/auth" search={{next:"interviews"}}>{t("profile.signInInterview")}</Link></Button>}</div>
       {chatError && <p role="alert" className="mt-2 text-sm text-destructive">{chatError}</p>}{contactError && <p role="alert" className="mt-2 text-sm text-destructive">{contactError}</p>}
       <div className="mt-5 rounded-xl border border-gold/30 bg-gold-soft p-4 text-xs leading-5 text-navy"><strong>{t("profile.safety")}</strong> {t("profile.safetyText")}</div>
+      {signedIn && <WorkerProfileClaim workerId={worker.id} workerName={worker.name} />}
       <Button variant="ghost" className="mt-5 text-muted-foreground" aria-expanded={panel === "report"} onClick={() => setPanel(panel === "report" ? null : "report")}><Flag />{t("profile.report")}</Button>
       {panel && <section className="mt-5 max-w-xl rounded-2xl border border-border bg-surface-muted p-5"><h2 className="mb-5 text-xl font-extrabold text-navy">{panel === "interview" ? "Request an interview" : t("profile.reportConcern")}</h2>{panel === "interview" ? <InterviewForm workerId={worker.id} /> : <MessageForm workerId={worker.id} />}</section>}
     </div>
