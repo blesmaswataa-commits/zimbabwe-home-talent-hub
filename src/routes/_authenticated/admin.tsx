@@ -284,7 +284,7 @@ function Operations() {
             }}
           >
             <tabItem.icon />
-            {tabItem.id === "jobs" || tabItem.id === "service-listings" ? tabItem.label : t("admin." + tabItem.id)}
+            {tabItem.id === "jobs" || tabItem.id === "service-listings" || tabItem.id === "service-requests" ? tabItem.label : t("admin." + tabItem.id)}
             {tabItem.id === "jobs" && pendingJobCount > 0 && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-extrabold text-amber-900">{pendingJobCount}</span>}
             {tabItem.id === "service-listings" && pendingServiceCount > 0 && <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-extrabold text-amber-900">{pendingServiceCount}</span>}
             {tabItem.id === "reports" &&
