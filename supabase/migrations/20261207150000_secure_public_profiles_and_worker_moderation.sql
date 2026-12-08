@@ -129,7 +129,7 @@ begin
     raise exception 'Admin access required.' using errcode = '42501';
   end if;
 
-  if _new_status not in ('approved', 'rejected', 'removed') then
+  if _new_status is null or _new_status not in ('approved', 'rejected', 'removed') then
     raise exception 'Invalid worker moderation status.' using errcode = '22023';
   end if;
 
