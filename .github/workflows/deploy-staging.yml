@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: homestaff-staging-deploy
+  cancel-in-progress: true
+
 jobs:
   deploy-staging:
     runs-on: ubuntu-latest
@@ -55,6 +59,11 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_cFj0i9XTr7AdtalcuvIlqQ_Y7MwCRGw
           SUPABASE_URL: https://ulcggdlxtrykvldoaong.supabase.co
           SUPABASE_PUBLISHABLE_KEY: sb_publishable_cFj0i9XTr7AdtalcuvIlqQ_Y7MwCRGw
+
+      - name: Verify generated Worker targets staging Supabase only
+        if: ${{ github.event_name == 'push' || inputs.confirm_staging_deploy == true }}
+        run: |
+          node -e 'const fs=require("node:fs"); const p=".output/server/wrangler.json"; const s=fs.readFileSync(p,"utf8"); if(s.includes("zmtikcuxuhvtvtcowjla")) throw new Error("Production Supabase reference detected in staging Worker config"); if(!s.includes("ulcggdlxtrykvldoaong")) throw new Error("Staging Supabase reference missing from Worker config"); console.log("Staging Supabase binding verified; production reference absent.");'
 
       - name: Deploy the generated Nitro Worker configuration
         if: ${{ github.event_name == 'push' || inputs.confirm_staging_deploy == true }}
