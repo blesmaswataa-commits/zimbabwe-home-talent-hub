@@ -259,6 +259,29 @@ export const confirmHomeStaffAIAction = createServerFn({ method: "POST" })
     const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (role.error || !role.data) throw new Error("Admin access required.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const priorAudit = await supabaseAdmin.from("homestaff_ai_operations_log")
+      .select("id,action_taken")
+      .eq("run_id", data.runId)
+      .eq("entity_type", data.kind)
+      .eq("entity_id", data.id)
+      .eq("operation_type", "ai_confirmed_action")
+      .maybeSingle();
+    if (priorAudit.error) throw new Error("Could not verify the AI action audit state.");
+    if (priorAudit.data) throw new Error("This AI confirmation has already been processed. Refresh the dashboard.");
+
+    const auditStart = await supabaseAdmin.from("homestaff_ai_operations_log")
+      .insert({
+        run_id: data.runId, actor_id: context.userId, operation_type: "ai_confirmed_action",
+        entity_type: data.kind, entity_id: data.id, severity: "review",
+        recommendation: "Administrator confirmed; action execution started.",
+        reasons: ["Administrator explicitly confirmed the AI-prepared action."],
+        action_taken: "none",
+      })
+      .select("id")
+      .single();
+    if (auditStart.error || !auditStart.data) {
+      throw new Error("The AI action could not start because its audit record could not be created.");
+    }
 
     if (data.kind === "worker") {
       if (data.status === "resolved") throw new Error("Invalid worker action.");
@@ -299,16 +322,12 @@ export const confirmHomeStaffAIAction = createServerFn({ method: "POST" })
       if (!result.data) throw new Error("This case is no longer open. Refresh the inbox before trying again.");
     }
 
-    const audit = await supabaseAdmin.from("homestaff_ai_operations_log").insert({
-      run_id: data.runId, actor_id: context.userId, operation_type: "ai_confirmed_action",
-      entity_type: data.kind, entity_id: data.id, severity: "review",
-      recommendation: data.status,
-      reasons: ["Administrator explicitly confirmed the AI-prepared action."],
-      action_taken: "admin_confirmed",
-    });
-    if (audit.error) {
-      console.error("HomeStaff AI action audit insert failed", audit.error.message);
-      throw new Error("The action was applied, but its audit record could not be saved. Contact the system administrator.");
+    const auditComplete = await supabaseAdmin.from("homestaff_ai_operations_log")
+      .update({ recommendation: data.status, action_taken: "admin_confirmed" })
+      .eq("id", auditStart.data.id);
+    if (auditComplete.error) {
+      console.error("HomeStaff AI action audit completion failed", auditComplete.error.message);
+      throw new Error("The action was applied, but its audit record needs reconciliation by the system administrator.");
     }
     return { ok: true as const, status: data.status };
   });
