@@ -101,28 +101,22 @@ function Index() {
           <SectionHeading eyebrow="Explore HomeStaff" title="One platform. Six ways to get things done." description="Find the people, services, places and products you need across Zimbabwe." />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {[
-              { title: "Workers", description: "Find household staff", href: "/workers", icon: Users },
-              { title: "Jobs", description: "Discover opportunities", href: "/jobs", icon: Search },
-              { title: "Property", description: "Buy, rent or sell", href: "/rentals", icon: House },
-              { title: "Accommodation", description: "Hotels and lodges", href: "/accommodation", icon: BedDouble },
-              { title: "Buy & Sell", description: "Shop and advertise", href: "/marketplace", icon: ShoppingBag },
-              { title: "Home Services", description: "Find local professionals", href: "/home-services", icon: Wrench },
-            ].map((item) => <Link key={item.title} to={item.href} className="group flex min-h-36 flex-col rounded-2xl border border-border bg-surface-muted p-4 transition hover:-translate-y-1 hover:border-primary/40 hover:bg-primary-soft hover:shadow-card">
-              <span className="grid size-11 place-items-center rounded-xl bg-card text-primary"><item.icon className="size-5" /></span>
-              <span className="mt-3 text-sm font-extrabold text-navy">{item.title}</span>
-              <span className="mt-1 text-xs leading-5 text-muted-foreground">{item.description}</span>
-              <ArrowRight className="ml-auto mt-auto size-4 text-primary transition group-hover:translate-x-1" />
+              { title: "Workers", description: "Find household staff", href: "/workers", icon: Users, tone: "from-emerald-600 to-teal-800", glow: "bg-emerald-300/20" },
+              { title: "Jobs", description: "Discover opportunities", href: "/jobs", icon: Search, tone: "from-blue-600 to-indigo-800", glow: "bg-blue-300/20" },
+              { title: "Property", description: "Buy, rent or sell", href: "/rentals", icon: House, tone: "from-amber-500 to-orange-700", glow: "bg-amber-200/25" },
+              { title: "Accommodation", description: "Hotels and lodges", href: "/accommodation", icon: BedDouble, tone: "from-violet-600 to-purple-900", glow: "bg-violet-300/20" },
+              { title: "Buy & Sell", description: "Shop and advertise", href: "/marketplace", icon: ShoppingBag, tone: "from-rose-600 to-pink-800", glow: "bg-rose-300/20" },
+              { title: "Home Services", description: "Find local professionals", href: "/home-services", icon: Wrench, tone: "from-cyan-600 to-sky-900", glow: "bg-cyan-300/20" },
+            ].map((item) => <Link key={item.title} to={item.href} className={`group relative isolate flex min-h-44 flex-col overflow-hidden rounded-2xl bg-gradient-to-br ${item.tone} p-4 text-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-h-48 sm:p-5`}>
+              <span aria-hidden="true" className={`pointer-events-none absolute -right-7 -top-7 -z-10 size-28 rounded-full blur-2xl ${item.glow}`} />
+              <span aria-hidden="true" className="pointer-events-none absolute -bottom-8 -right-5 -z-10 rotate-[-14deg] opacity-[0.12]"><item.icon className="size-36" strokeWidth={1.1} /></span>
+              <span className="grid size-12 place-items-center rounded-2xl border border-white/25 bg-white/15 shadow-inner backdrop-blur-sm transition group-hover:scale-105"><item.icon className="size-6" strokeWidth={2.2} /></span>
+              <span className="mt-4 text-sm font-extrabold tracking-wide sm:text-base">{item.title}</span>
+              <span className="mt-1 text-xs leading-5 text-white/85">{item.description}</span>
+              <span className="mt-auto flex items-center justify-end pt-3"><span className="grid size-8 place-items-center rounded-full border border-white/25 bg-white/10 transition group-hover:translate-x-1 group-hover:bg-white/20"><ArrowRight className="size-4" /></span></span>
             </Link>)}
           </div>
         </div>
-      </section>
-
-      <section className="border-b border-border bg-card">
-        <ul className="mx-auto grid max-w-7xl gap-3 px-4 py-5 sm:grid-cols-3 sm:px-6 lg:px-8">
-          <li className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><BadgeCheck className="size-5" aria-hidden="true" /></span><span className="text-sm font-bold text-navy">{t("trust.reviewed")}</span></li>
-          <li className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><ClipboardCheck className="size-5" aria-hidden="true" /></span><span className="text-sm font-bold text-navy">{t("trust.approved")}</span></li>
-          <li><a href="https://wa.me/263777831863" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-xl transition hover:text-primary"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-soft text-navy"><MessageCircle className="size-5" aria-hidden="true" /></span><span className="text-sm font-bold text-navy">{t("trust.whatsapp")}</span></a></li>
-        </ul>
       </section>
 
       <section className="bg-surface-muted">
