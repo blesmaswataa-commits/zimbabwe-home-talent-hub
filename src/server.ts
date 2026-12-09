@@ -188,9 +188,9 @@ function constantTimeTextEqual(left: string, right: string): boolean {
   return difference === 0;
 }
 
-async function handleUptimeIoWebhook(request: Request, env: DoctorEnv): Promise<Response> {
+async function handleUptimeIoWebhook(request: Request, env?: DoctorEnv): Promise<Response> {
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
-  const expectedToken = env.UPTIMEIO_WEBHOOK_TOKEN;
+  const expectedToken = env?.UPTIMEIO_WEBHOOK_TOKEN;
   const authorization = request.headers.get("Authorization") ?? "";
   if (!expectedToken || !constantTimeTextEqual(authorization, `Bearer ${expectedToken}`)) {
     return new Response("Unauthorized", { status: 401 });
@@ -230,8 +230,8 @@ async function handleUptimeIoWebhook(request: Request, env: DoctorEnv): Promise<
       : "UptimeIO sent an event that needs administrator review.";
   const reasons = [`Event: ${eventType || "unspecified"}`, `Monitor: ${monitorName}`, ...(target ? [`Target: ${target}`] : []), summary].slice(0, 6);
 
-  const base = env.SUPABASE_URL?.replace(/\/$/, "");
-  const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
+  const base = env?.SUPABASE_URL?.replace(/\/$/, "");
+  const serviceKey = env?.SUPABASE_SERVICE_ROLE_KEY;
   if (!base || !serviceKey) return new Response("Monitoring storage unavailable", { status: 503 });
   const headers = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
   const runId = await deterministicEventUuid(eventId);
