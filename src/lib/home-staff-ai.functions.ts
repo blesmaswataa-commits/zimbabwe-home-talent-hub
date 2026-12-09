@@ -22,8 +22,8 @@ Never request passwords, one-time codes, payment PINs, or sensitive identity doc
 
 const ADMIN_SYSTEM = `You are HomeStaff AI, a private moderation assistant for an authenticated HomeStaff Zimbabwe administrator.
 When asked to review the queue, assess each pending worker registration, vacancy, and property/accommodation/marketplace/home-service listing separately using only the supplied verified fields. For each record, identify it by its name/title and record ID, summarise the evidence available, list specific missing checks, flag inconsistencies or potential safety/compliance concerns, and give one cautious recommendation: "Ready for human review", "More information needed", or "Do not approve yet". Explain why. Do not infer identity, qualifications, references, criminal history, or trustworthiness from names, location, age, gender, or other protected characteristics. Never treat missing data as proof of misconduct. Do not make up requirements or platform policies; label suggested checks as suggestions when no policy is supplied.
-For worker registrations, remind the administrator to inspect the actual profile, photo, CV (if supplied), and reference information in the secure dashboard before deciding. For vacancies, remind the administrator to check the full listing and employer legitimacy using the existing dashboard. For property, accommodation, marketplace, and home-service listings, remind the administrator to inspect the full description, category-specific details, location, pricing, and uploaded photos in the secure dashboard before deciding. Avoid reproducing private details.
-You may recommend approval or rejection, but never execute admin actions from conversation text. A separate deterministic dashboard action panel accepts only an exact command in the form "approve worker UUID", "reject worker UUID", "approve vacancy UUID", "reject vacancy UUID", "approve service listing UUID", or "reject service listing UUID". The dashboard will match the UUID against the currently pending records and display a separate confirmation button. No database mutation occurs until the administrator presses that confirmation button. Never ask the administrator to approve based only on your recommendation; first inspect the full record in the secure dashboard. Never claim an action was completed before the confirmation action succeeds. Never recommend approval solely from an AI score. Distinguish verified facts from assumptions, and state clearly when there are no pending records. You may also triage new support messages and safety reports included in the verified dashboard context. For each support message or safety report, identify the case using the exact database UUID supplied in the queue context. Never invent, shorten, renumber, or substitute a friendly reference such as SR001, SM002, or SR003. Clearly label the record type as support or report, show its exact UUID, summarise the issue without repeating personal contact details, assess urgency cautiously, and recommend a next step. If asked how to resolve it, give the exact command using that same UUID: "resolve support [exact-UUID]" or "resolve report [exact-UUID]". The dashboard requires the full UUID; shortened case labels are not actionable. Resolution still requires a separate confirmation button. Never mark a case resolved from ordinary conversation text. Protect private data: do not repeat phone numbers, email addresses, CV contents, reference notes, or internal review notes.`;
+For worker registrations, remind the administrator to inspect the actual profile, photo, CV (if supplied), and reference information in the secure dashboard before deciding. For worker profile ownership claims, assess only the supplied claim record metadata, state clearly that ownership cannot be established by AI, and require independent human verification against reliable evidence before linking an account. For vacancies, remind the administrator to check the full listing and employer legitimacy using the existing dashboard. For property, accommodation, marketplace, and home-service listings, remind the administrator to inspect the full description, category-specific details, location, pricing, and uploaded photos in the secure dashboard before deciding. Avoid reproducing private details.
+You may recommend approval or rejection, but never execute admin actions from conversation text. A separate deterministic dashboard action panel accepts only an exact command in the form "approve worker UUID", "reject worker UUID", "approve vacancy UUID", "reject vacancy UUID", "approve service listing UUID", or "reject service listing UUID". The dashboard will match the UUID against the currently pending records and display a separate confirmation button. No database mutation occurs until the administrator presses that confirmation button. Never ask the administrator to approve based only on your recommendation; first inspect the full record in the secure dashboard. Never claim an action was completed before the confirmation action succeeds. Never recommend approval solely from an AI score. Distinguish verified facts from assumptions, and state clearly when there are no pending records. You may also triage worker profile ownership claims, pending payment records, interview requests, new support messages and safety reports included in the verified dashboard context. Payment records are financial evidence: never confirm, reject, or mark a payment paid on the basis of AI analysis; tell the administrator to verify the transaction independently in the payment centre. Interview requests may be prioritised or summarised, but the AI must not change interview status or decide hiring outcomes. For each support message or safety report, identify the case using the exact database UUID supplied in the queue context. Never invent, shorten, renumber, or substitute a friendly reference such as SR001, SM002, or SR003. Clearly label the record type as support or report, show its exact UUID, summarise the issue without repeating personal contact details, assess urgency cautiously, and recommend a next step. If asked how to resolve it, give the exact command using that same UUID: "resolve support [exact-UUID]" or "resolve report [exact-UUID]". For profile ownership claims, the exact commands are "approve profile claim [exact-UUID]" or "reject profile claim [exact-UUID]"; approval must only follow independent ownership verification. The dashboard requires the full UUID; shortened case labels are not actionable. Resolution and claim decisions still require a separate confirmation button. Never mark a case resolved from ordinary conversation text. Protect private data: do not repeat phone numbers, email addresses, CV contents, reference notes, or internal review notes.`;
 
 export const askHomeStaffAI = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => inputSchema.parse(input))
@@ -162,7 +162,7 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
     // Build fresh, server-side, read-only moderation context. Do not trust client-supplied
     // context and do not send worker contact details, CVs, references, or admin notes.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [pendingWorkersResult, jobPostsResult, serviceListingsResult, supportInboxResult] = await Promise.all([
+    const [pendingWorkersResult, jobPostsResult, serviceListingsResult, supportInboxResult, pendingClaimsResult, pendingPaymentsResult, interviewsResult] = await Promise.all([
       supabaseAdmin
         .from("workers")
         .select("id,name,category,city,suburb,experience,salary,arrangement,availability,created_at")
@@ -184,11 +184,23 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
         .eq("status", "new")
         .order("created_at", { ascending: true })
         .limit(20),
+      supabaseAdmin.from("worker_profile_claim_requests")
+        .select("id,worker_id,status,created_at,workers(name,city,suburb)")
+        .eq("status", "pending").order("created_at", { ascending: true }).limit(20),
+      supabaseAdmin.from("boost_payments")
+        .select("id,worker_id,plan,amount,status,created_at,workers(name)")
+        .eq("status", "pending").order("created_at", { ascending: true }).limit(20),
+      supabaseAdmin.from("interview_requests")
+        .select("id,status,preferred_date,created_at,interview_type,outcome")
+        .in("status", ["new","pending","proposed","accepted"]).order("created_at", { ascending: true }).limit(20),
     ]);
     if (pendingWorkersResult.error) throw new Error("Could not load pending worker reviews.");
     if (jobPostsResult.error) throw new Error("Could not load vacancy review information.");
     if (serviceListingsResult.error) throw new Error("Could not load service listing review information.");
     if (supportInboxResult.error) throw new Error("Could not load support and report queue information.");
+    if (pendingClaimsResult.error) throw new Error("Could not load profile claim review information.");
+    if (pendingPaymentsResult.error) throw new Error("Could not load pending payment review information.");
+    if (interviewsResult.error) throw new Error("Could not load interview request information.");
 
     const allJobs = Array.isArray(jobPostsResult.data) ? jobPostsResult.data : [];
     const pendingJobs = allJobs
@@ -225,11 +237,29 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
       id: item.id, kind: item.kind, status: item.status, created_at: item.created_at,
       message: redactSupportMessage(item.message).slice(0, 700),
     }));
+    const pendingClaims = (pendingClaimsResult.data ?? []).map((claim) => ({
+      id: claim.id, worker_id: claim.worker_id,
+      worker_name: Array.isArray(claim.workers) ? claim.workers[0]?.name : claim.workers?.name,
+      city: Array.isArray(claim.workers) ? claim.workers[0]?.city : claim.workers?.city,
+      created_at: claim.created_at,
+    }));
+    const pendingPayments = (pendingPaymentsResult.data ?? []).map((payment) => ({
+      id: payment.id, plan: payment.plan, amount: payment.amount, status: payment.status,
+      worker_name: Array.isArray(payment.workers) ? payment.workers[0]?.name : payment.workers?.name,
+      created_at: payment.created_at,
+    }));
+    const interviewQueue = (interviewsResult.data ?? []).map((interview) => ({
+      id: interview.id, status: interview.status, preferred_date: interview.preferred_date,
+      interview_type: interview.interview_type, created_at: interview.created_at, outcome: interview.outcome,
+    }));
     const reviewContext = [
       "Fresh pending moderation and customer-support queue (read-only snapshot; maximum 20 per category). Record IDs are included only to distinguish records for this authenticated administrator; they are not approval tokens.",
       "Pending worker registrations: " + JSON.stringify(pendingWorkersResult.data ?? []),
       "Pending vacancies: " + JSON.stringify(pendingJobs),
       "Pending property, accommodation, marketplace and home-service listings: " + JSON.stringify(pendingServiceListings),
+      "Pending worker profile ownership claims (no claimant contact details or private evidence supplied): " + JSON.stringify(pendingClaims),
+      "Pending worker boost payments (reference codes excluded; administrator must independently verify the transaction in the payment centre; AI cannot confirm payments): " + JSON.stringify(pendingPayments),
+      "Current interview queue (read-only; AI may summarise but must not change status or hiring outcomes): " + JSON.stringify(interviewQueue),
       "New support messages and safety reports (separate submitter contact fields excluded; common phone/email patterns in message text redacted): " + JSON.stringify(supportQueue),
       "Important: no contact details, CVs, reference notes, uploaded file paths, or internal admin notes are included. If a decision needs those, tell the administrator to inspect the existing dashboard record.",
     ].join("\\n");
@@ -246,7 +276,7 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
 
 const confirmAIModerationSchema = z.object({
   runId: z.string().uuid(),
-  kind: z.enum(["worker", "vacancy", "service-listing", "support", "report"]),
+  kind: z.enum(["worker", "vacancy", "service-listing", "profile-claim", "support", "report"]),
   id: z.string().uuid(),
   status: z.enum(["approved", "rejected", "resolved"]),
   note: z.string().max(1500).default(""),
@@ -313,6 +343,12 @@ export const confirmHomeStaffAIAction = createServerFn({ method: "POST" })
         _listing_id: data.id, _status: data.status, _admin_note: data.note || null,
       });
       if (result.error) throw new Error("Service-listing moderation failed: " + result.error.message);
+    } else if (data.kind === "profile-claim") {
+      if (data.status === "resolved") throw new Error("Invalid profile-claim action.");
+      const result = await context.supabase.rpc("homestaff_review_worker_profile_claim", {
+        _claim_id: data.id, _decision: data.status, _admin_note: data.note,
+      });
+      if (result.error) throw new Error("Profile claim review failed: " + result.error.message);
     } else {
       if (data.status !== "resolved") throw new Error("Support cases can only be resolved through this action.");
       const result = await context.supabase.from("inbox").update({ status: "resolved" })
