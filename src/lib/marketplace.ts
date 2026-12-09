@@ -7,7 +7,7 @@ export const phoneSchema = z.string().trim().regex(/^\+?[0-9 ()-]{9,20}$/, 'Ente
 export const registrationSchema = z.object({
  name: z.string().trim().min(2).max(100), age: z.preprocess(v => v === '' || v === undefined ? null : Number(v), z.number().int().min(18).max(100).nullable()), phone: phoneSchema,
  category: z.enum(CATEGORIES.map(c => c.id)), city: z.string().trim().min(2).max(80), suburb: z.string().trim().min(2).max(80),
- experience: z.coerce.number().int().min(0).max(70), salary: z.coerce.number().min(0).max(10000),
+ experience: z.coerce.number().int().min(0).max(70), salary: z.coerce.number().positive().max(10000),
  arrangement: z.enum(['live_in','live_out','either']), availability: z.enum(['immediate','two_weeks','one_month']),
  intro: z.string().trim().min(20).max(1500), reference_notes: z.string().trim().max(1500).default(''), consent: z.literal('on'), website: z.string().max(0).default(''),
 });
