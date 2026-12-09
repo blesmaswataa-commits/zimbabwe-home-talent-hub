@@ -76,7 +76,7 @@ function Auth() {
     if (!recovery) void supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
       const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
-      const target = jobId ? "/vacancy" : welcome === "employer" ? "/account" : next === "register" ? "/register" : next === "list" ? "/list" : next === "billing" ? "/billing" : next === "post-job" ? "/post-job" : next === "shortlist" ? "/shortlist" : next === "applications" ? "/applications" : next === "saved-jobs" ? "/saved-jobs" : next === "my-vacancies" ? "/my-vacancies" : next === "interviews" ? "/interviews" : role.data ? "/admin" : "/account";
+      const target = jobId ? "/vacancy" : welcome === "employer" ? "/account" : next === "register" ? "/register" : next === "profile" ? "/profile" : next === "list" ? "/list" : next === "billing" ? "/billing" : next === "post-job" ? "/post-job" : next === "shortlist" ? "/shortlist" : next === "applications" ? "/applications" : next === "saved-jobs" ? "/saved-jobs" : next === "my-vacancies" ? "/my-vacancies" : next === "interviews" ? "/interviews" : role.data ? "/admin" : "/account";
       if (jobId) await navigate({ to: "/vacancy", search: { jobId, ...(intent ? { intent } : {}) }, replace: true });
       else if (welcome === "employer") await navigate({ to: "/account", search: { welcome: "employer" }, replace: true });
       else await navigate({ to: target, replace: true });
