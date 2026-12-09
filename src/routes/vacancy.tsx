@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Bookmark, BriefcaseBusiness, CalendarDays, Eye, Heart, MapPin, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/site/empty-state";
@@ -13,18 +13,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { startConversation } from "@/lib/marketplace.functions";
 
 export const Route = createFileRoute("/vacancy")({
-  validateSearch: (search: Record<string, unknown>) => ({ jobId: typeof search.jobId === "string" ? search.jobId : "" }),
+  validateSearch: (search: Record<string, unknown>) => ({ jobId: typeof search.jobId === "string" ? search.jobId : "", intent: search.intent === "message" ? "message" as const : undefined }),
   loader: ({ context }) => context.queryClient.ensureQueryData(publicJobPostsQuery),
   head: () => meta("Vacancy details — HomeStaff Zimbabwe", "Review an approved household vacancy on HomeStaff Zimbabwe."),
   component: JobDetailPage,
 });
 
 function JobDetailPage() {
-  const { jobId } = Route.useSearch();
+  const { jobId, intent } = Route.useSearch();
   const navigate = useNavigate();
   const createConversation = useServerFn(startConversation);
   const [signedIn, setSignedIn] = useState(false);
-  const [chatBusy, setChatBusy] = useState(false);
+  const [chatBusy, setChatBusy] = useState(false);\n  const autoMessageStarted = useRef(false);
   const { data: jobs } = useSuspenseQuery(publicJobPostsQuery);
   const job = jobs.find((item) => item.id === jobId);
   const recordView = useServerFn(recordPublicJobView);
@@ -42,7 +42,7 @@ function JobDetailPage() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [interactionBusy, setInteractionBusy] = useState(false);
   const visibleJobId = job?.id;
-  useEffect(() => { void supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user)); }, []);
+  useEffect(() => { void supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user)); }, []);\n  useEffect(() => {\n    if (!signedIn || intent !== "message" || !job || autoMessageStarted.current) return;\n    autoMessageStarted.current = true;\n    setChatBusy(true);\n    void createConversation({ data: { targetType: "vacancy", targetId: job.id } })\n      .then(() => navigate({ to: "/inbox" }))\n      .catch((e) => setSaveError(e instanceof Error ? e.message : "Could not open chat. Please use Message employer to try again."))\n      .finally(() => setChatBusy(false));\n  }, [signedIn, intent, job, createConversation, navigate]);
   useEffect(() => {
     if (!visibleJobId) return;
     void recordView({ data: { id: visibleJobId } }).catch(() => undefined);
@@ -95,7 +95,7 @@ function JobDetailPage() {
             catch { setSaveError("Sign in to like or save this vacancy."); }
             finally { setInteractionBusy(false); }
           }}><Bookmark className={saved ? "fill-current" : ""} /> {saved ? "Saved" : "Save job"}</Button>
-          {signedIn ? <Button type="button" variant="outline" disabled={chatBusy} onClick={async () => { setChatBusy(true); try { await createConversation({ data: { targetType: "vacancy", targetId: job.id } }); await navigate({ to: "/inbox" }); } catch (e) { setSaveError(e instanceof Error ? e.message : "Could not open chat."); } finally { setChatBusy(false); } }}><MessageCircle /> {chatBusy ? "Opening chat…" : "Message employer"}</Button> : <Button asChild variant="outline"><Link to="/auth" search={{ jobId: job.id }}><MessageCircle /> Sign in to message</Link></Button>}
+          {signedIn ? <Button type="button" variant="outline" disabled={chatBusy} onClick={async () => { setChatBusy(true); try { await createConversation({ data: { targetType: "vacancy", targetId: job.id } }); await navigate({ to: "/inbox" }); } catch (e) { setSaveError(e instanceof Error ? e.message : "Could not open chat."); } finally { setChatBusy(false); } }}><MessageCircle /> {chatBusy ? "Opening chat…" : "Message employer"}</Button> : <Button asChild variant="outline"><Link to="/auth" search={{ jobId: job.id, intent: "message" }}><MessageCircle /> Sign in to message</Link></Button>}
           {saveError && <p role="alert" className="text-xs text-destructive">{saveError} <Link to="/auth" search={{ jobId: job.id }} className="font-bold underline">Sign in</Link>.</p>}
         </div>
         <div className="mt-7 rounded-xl bg-primary-soft p-4">
