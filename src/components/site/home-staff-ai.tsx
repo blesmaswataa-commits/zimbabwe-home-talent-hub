@@ -108,7 +108,20 @@ export function HomeStaffAI({
 
   return (
     <div className={mode === "admin" ? (open ? "fixed inset-0 z-[70] bg-background" : "w-full") : open ? "fixed inset-0 z-50 bg-background" : "fixed bottom-5 right-4 z-50"}>
-      {mode === "admin" && !open && (\n        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">\n          <div className="flex flex-wrap items-center justify-between gap-3">\n            <div>\n              <p className="font-bold text-navy">HomeStaff AI · Admin assistant</p>\n              <p className="mt-1 text-sm text-muted-foreground">Open a dedicated chat workspace to review queues and prepare admin actions.</p>\n            </div>\n            <Button type="button" onClick={() => setOpen(true)}>\n              <MessageCircle className="mr-2 size-4" /> Open HomeStaff AI\n            </Button>\n          </div>\n        </div>\n      )}\n      {mode === "public" && !open && (
+      {mode === "admin" && !open && (
+        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="font-bold text-navy">HomeStaff AI · Admin assistant</p>
+              <p className="mt-1 text-sm text-muted-foreground">Open a dedicated chat workspace to review queues and prepare admin actions.</p>
+            </div>
+            <Button type="button" onClick={() => setOpen(true)}>
+              <MessageCircle className="mr-2 size-4" /> Open HomeStaff AI
+            </Button>
+          </div>
+        </div>
+      )}
+      {mode === "public" && !open && (
         <Button
           onClick={() => setOpen(true)}
           className="h-14 rounded-full px-5 shadow-xl"
