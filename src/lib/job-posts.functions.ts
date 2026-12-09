@@ -90,6 +90,9 @@ export const recordPublicJobView = createServerFn({ method: "POST" })
     const agent = getRequestHeader("user-agent") || "browser";
     const viewerKey = await hash(`${ip}:${agent}`);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Bound anonymous view recording to 300 attempts per IP per hour.
+    // The view RPC itself is service-role-only; browsers cannot call it directly.
+    await limit(supabaseAdmin, "job-view", 300);
     const db = supabaseAdmin as unknown as RpcClient;
     const result = await db.rpc("homestaff_record_job_view", { _job_id: data.id, _viewer_key: viewerKey });
     if (result.error) throw new Error("Unable to record this view.");
