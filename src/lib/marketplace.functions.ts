@@ -256,13 +256,13 @@ export const getAdminData = createServerFn({ method: "POST" })
       (workers.data ?? []).map(async (w) => {
         const p = privateRows.data?.find((p) => p.worker_id === w.id);
         return {
-          ...toWorker(w, await signedFile(client, w.photo_path)),
+          ...toWorker(w, await signedFile(supabaseAdmin, w.photo_path)),
           status: w.status,
           created_at: w.created_at,
           boost_expires_at: w.boost_expires_at,
           reference_notes: p?.reference_notes ?? "",
           review_note: p?.review_note ?? "",
-          cvUrl: await signedFile(client, p?.cv_path ?? null),
+          cvUrl: await signedFile(supabaseAdmin, p?.cv_path ?? null),
         };
       }),
     );
