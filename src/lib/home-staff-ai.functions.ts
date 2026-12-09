@@ -267,11 +267,12 @@ export const confirmHomeStaffAIAction = createServerFn({ method: "POST" })
         .select("id").maybeSingle();
       if (updated.error) throw new Error("Worker moderation failed: " + updated.error.message);
       if (!updated.data) throw new Error("This worker is no longer pending. Refresh the queue before trying again.");
-      const noteUpdate = await supabaseAdmin.from("worker_private")
-        .update({ review_note: data.note }).eq("worker_id", data.id);
-      if (noteUpdate.error) throw new Error("Worker status changed, but the review note could not be saved.");
     } else if (data.kind === "vacancy") {
       if (data.status === "resolved") throw new Error("Invalid vacancy action.");
+      const pendingJob = await supabaseAdmin.from("job_posts")
+        .select("id,status").eq("id", data.id).maybeSingle();
+      if (pendingJob.error) throw new Error("Could not verify the vacancy status.");
+      if (pendingJob.data?.status !== "pending") throw new Error("This vacancy is no longer pending. Refresh the queue before trying again.");
       const jobDb = supabaseAdmin as unknown as {
         rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
       };
@@ -281,6 +282,10 @@ export const confirmHomeStaffAIAction = createServerFn({ method: "POST" })
       if (result.error) throw new Error("Vacancy moderation failed: " + result.error.message);
     } else if (data.kind === "service-listing") {
       if (data.status === "resolved") throw new Error("Invalid service-listing action.");
+      const pendingListing = await context.supabase.from("service_listings")
+        .select("id,status").eq("id", data.id).maybeSingle();
+      if (pendingListing.error) throw new Error("Could not verify the service-listing status.");
+      if (pendingListing.data?.status !== "pending") throw new Error("This service listing is no longer pending. Refresh the queue before trying again.");
       const result = await context.supabase.rpc("homestaff_moderate_service_listing", {
         _listing_id: data.id, _status: data.status, _admin_note: data.note || null,
       });
@@ -327,8 +332,8 @@ async function writeHomeStaffAudit(input: {
 
 function redactSupportMessage(message: string) {
   return message
-    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, "[email hidden]")
-    .replace(/(?:\\+?263|0)\\s?7[0-9](?:[\\s-]?\\d){7}/g, "[phone hidden]");
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email hidden]")
+    .replace(/(?:\+?263|0)\s?7[0-9](?:[\s-]?\d){7}/g, "[phone hidden]");
 }
 
 async function runHomeStaffAI(
