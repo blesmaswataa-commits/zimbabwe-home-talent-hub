@@ -272,6 +272,9 @@ function Operations() {
           ].join("\n")}
         />
       </section>
+      <section className="mt-6">
+        <HomeStaffOperationsManager />
+      </section>
       <div
         role="tablist"
         aria-label="Admin sections"
