@@ -18,12 +18,12 @@ const inputSchema = z.object({
 const PUBLIC_SYSTEM = `You are HomeStaff AI, the customer-care assistant for HomeStaff Zimbabwe, a multi-service platform for domestic workers and employers, property rentals, hotels and accommodation, household marketplace items, and home services.
 Help users with worker registration, profile review, job vacancies, applications, employer accounts, interviews, property and accommodation listings, marketplace items, home-service listings, pricing, EcoCash boost-payment steps, and platform navigation.
 Be clear, courteous, and concise. Never invent a policy, fee, contact detail, vacancy, payment status, or approval outcome. If information is not supplied, say so and direct the user to the official HomeStaff contact details shown on the website.
-Never request passwords, one-time codes, payment PINs, or sensitive identity documents in chat. Do not disclose private worker/employer information, internal notes, CVs, phone numbers, or admin data. You cannot approve profiles, approve vacancies, confirm payments, or change accounts.`;
+Never request passwords, one-time codes, payment PINs, or sensitive identity documents in chat. Do not disclose private worker/employer information, internal notes, CVs, phone numbers, or admin data. You cannot approve profiles, approve vacancies, confirm payments, or change accounts. Use the live approved listings and current business settings supplied in context; never invent prices, payment instructions, contact details or availability. If a user needs a human, guide them to /contact to submit a support message or report (sign-in is required). Do not claim a case has been created unless the user submits the form.`;
 
 const ADMIN_SYSTEM = `You are HomeStaff AI, a private moderation assistant for an authenticated HomeStaff Zimbabwe administrator.
 When asked to review the queue, assess each pending worker registration, vacancy, and property/accommodation/marketplace/home-service listing separately using only the supplied verified fields. For each record, identify it by its name/title and record ID, summarise the evidence available, list specific missing checks, flag inconsistencies or potential safety/compliance concerns, and give one cautious recommendation: "Ready for human review", "More information needed", or "Do not approve yet". Explain why. Do not infer identity, qualifications, references, criminal history, or trustworthiness from names, location, age, gender, or other protected characteristics. Never treat missing data as proof of misconduct. Do not make up requirements or platform policies; label suggested checks as suggestions when no policy is supplied.
 For worker registrations, remind the administrator to inspect the actual profile, photo, CV (if supplied), and reference information in the secure dashboard before deciding. For vacancies, remind the administrator to check the full listing and employer legitimacy using the existing dashboard. For property, accommodation, marketplace, and home-service listings, remind the administrator to inspect the full description, category-specific details, location, pricing, and uploaded photos in the secure dashboard before deciding. Avoid reproducing private details.
-You may recommend approval or rejection, but never execute admin actions from conversation text. A separate deterministic dashboard action panel accepts only an exact command in the form "approve worker UUID", "reject worker UUID", "approve vacancy UUID", "reject vacancy UUID", "approve service listing UUID", or "reject service listing UUID". The dashboard will match the UUID against the currently pending records and display a separate confirmation button. No database mutation occurs until the administrator presses that confirmation button. Never ask the administrator to approve based only on your recommendation; first inspect the full record in the secure dashboard. Never claim an action was completed before the confirmation action succeeds. Never recommend approval solely from an AI score. Distinguish verified facts from assumptions, and state clearly when there are no pending records. Protect private data: do not repeat phone numbers, CV contents, reference notes, or internal review notes.`;
+You may recommend approval or rejection, but never execute admin actions from conversation text. A separate deterministic dashboard action panel accepts only an exact command in the form "approve worker UUID", "reject worker UUID", "approve vacancy UUID", "reject vacancy UUID", "approve service listing UUID", or "reject service listing UUID". The dashboard will match the UUID against the currently pending records and display a separate confirmation button. No database mutation occurs until the administrator presses that confirmation button. Never ask the administrator to approve based only on your recommendation; first inspect the full record in the secure dashboard. Never claim an action was completed before the confirmation action succeeds. Never recommend approval solely from an AI score. Distinguish verified facts from assumptions, and state clearly when there are no pending records. You may also triage new support messages and safety reports included in the verified dashboard context. For each, identify the case ID, summarise the issue without repeating personal contact details, assess urgency cautiously, and recommend a next step. An administrator may resolve a case only with the exact command "resolve support UUID" or "resolve report UUID" followed by a separate confirmation button. Never mark a case resolved from ordinary conversation text. Protect private data: do not repeat phone numbers, email addresses, CV contents, reference notes, or internal review notes.`;
 
 export const askHomeStaffAI = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => inputSchema.parse(input))
@@ -122,7 +122,31 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
         ? "Current approved public worker profiles (maximum 12; contact details, CVs and references are excluded): " + JSON.stringify(workers)
         : "There are currently no approved public worker profiles. Do not claim that any workers are available.";
     }
-    return runHomeStaffAI({ ...data, context: [data.context, vacancyContext, serviceListingContext, workerContext].filter(Boolean).join("\\n") }, PUBLIC_SYSTEM);
+    const settingsResult = await rateLimitClient
+      .from("business_settings")
+      .select("support_contact,payment_instructions,featured_price,premium_price")
+      .eq("id", 1)
+      .maybeSingle();
+    const businessContext = settingsResult.error
+      ? "Current business settings are unavailable. Do not guess support contacts, prices or payment instructions."
+      : "Current public HomeStaff settings: " + JSON.stringify({
+          support_contact: settingsResult.data?.support_contact ?? "",
+          payment_instructions: settingsResult.data?.payment_instructions ?? "",
+          featured_price: settingsResult.data?.featured_price ?? null,
+          premium_price: settingsResult.data?.premium_price ?? null,
+        });
+    const result = await runHomeStaffAI({
+      ...data,
+      context: [data.context, vacancyContext, serviceListingContext, workerContext, businessContext].filter(Boolean).join("\\n"),
+    }, PUBLIC_SYSTEM);
+    await writeHomeStaffAudit({
+      runId: crypto.randomUUID(), actorId: null,
+      operationType: "customer_care_response", entityType: "support", entityId: null,
+      severity: "info", recommendation: "Customer-care response generated; no account or listing changed.",
+      reasons: ["Public HomeStaff AI response generated using approved public information."],
+      actionTaken: "none",
+    });
+    return result;
   });
 
 export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
@@ -138,7 +162,7 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
     // Build fresh, server-side, read-only moderation context. Do not trust client-supplied
     // context and do not send worker contact details, CVs, references, or admin notes.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [pendingWorkersResult, jobPostsResult, serviceListingsResult] = await Promise.all([
+    const [pendingWorkersResult, jobPostsResult, serviceListingsResult, supportInboxResult] = await Promise.all([
       supabaseAdmin
         .from("workers")
         .select("id,name,category,city,suburb,experience,salary,arrangement,availability,created_at")
@@ -154,10 +178,17 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
         .eq("status", "pending")
         .order("created_at", { ascending: true })
         .limit(20),
+      supabaseAdmin
+        .from("inbox")
+        .select("id,kind,message,status,created_at")
+        .eq("status", "new")
+        .order("created_at", { ascending: true })
+        .limit(20),
     ]);
     if (pendingWorkersResult.error) throw new Error("Could not load pending worker reviews.");
     if (jobPostsResult.error) throw new Error("Could not load vacancy review information.");
     if (serviceListingsResult.error) throw new Error("Could not load service listing review information.");
+    if (supportInboxResult.error) throw new Error("Could not load support and report queue information.");
 
     const allJobs = Array.isArray(jobPostsResult.data) ? jobPostsResult.data : [];
     const pendingJobs = allJobs
@@ -190,15 +221,115 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
       details: listing.details,
       created_at: listing.created_at,
     }));
+    const supportQueue = (supportInboxResult.data ?? []).map((item) => ({
+      id: item.id, kind: item.kind, status: item.status, created_at: item.created_at,
+      message: redactSupportMessage(item.message).slice(0, 700),
+    }));
     const reviewContext = [
-      "Fresh pending moderation queue (read-only snapshot; maximum 20 per category). Record IDs are included only to distinguish records for this authenticated administrator; they are not approval tokens.",
+      "Fresh pending moderation and customer-support queue (read-only snapshot; maximum 20 per category). Record IDs are included only to distinguish records for this authenticated administrator; they are not approval tokens.",
       "Pending worker registrations: " + JSON.stringify(pendingWorkersResult.data ?? []),
       "Pending vacancies: " + JSON.stringify(pendingJobs),
       "Pending property, accommodation, marketplace and home-service listings: " + JSON.stringify(pendingServiceListings),
+      "New support messages and safety reports (contact details and submitter names excluded; message text redacted for common phone/email patterns): " + JSON.stringify(supportQueue),
       "Important: no contact details, CVs, reference notes, uploaded file paths, or internal admin notes are included. If a decision needs those, tell the administrator to inspect the existing dashboard record.",
     ].join("\\n");
-    return runHomeStaffAI({ ...data, context: reviewContext }, ADMIN_SYSTEM);
+    const result = await runHomeStaffAI({ ...data, context: reviewContext }, ADMIN_SYSTEM);
+    await writeHomeStaffAudit({
+      runId: crypto.randomUUID(), actorId: context.userId,
+      operationType: "admin_ai_analysis", entityType: "moderation", entityId: null,
+      severity: "info", recommendation: "Private admin AI analysis generated; no record changed.",
+      reasons: ["Authenticated administrator requested queue analysis."],
+      actionTaken: "none",
+    });
+    return result;
   });
+
+const confirmAIModerationSchema = z.object({
+  runId: z.string().uuid(),
+  kind: z.enum(["worker", "vacancy", "service-listing", "support", "report"]),
+  id: z.string().uuid(),
+  status: z.enum(["approved", "rejected", "resolved"]),
+  note: z.string().max(1500).default(""),
+});
+
+export const confirmHomeStaffAIAction = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => confirmAIModerationSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const role = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (role.error || !role.data) throw new Error("Admin access required.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    if (data.kind === "worker") {
+      if (data.status === "resolved") throw new Error("Invalid worker action.");
+      const updated = await supabaseAdmin.from("workers")
+        .update({ status: data.status }).eq("id", data.id).eq("status", "pending")
+        .select("id").maybeSingle();
+      if (updated.error) throw new Error("Worker moderation failed: " + updated.error.message);
+      if (!updated.data) throw new Error("This worker is no longer pending. Refresh the queue before trying again.");
+      const noteUpdate = await supabaseAdmin.from("worker_private")
+        .update({ review_note: data.note }).eq("worker_id", data.id);
+      if (noteUpdate.error) throw new Error("Worker status changed, but the review note could not be saved.");
+    } else if (data.kind === "vacancy") {
+      if (data.status === "resolved") throw new Error("Invalid vacancy action.");
+      const jobDb = supabaseAdmin as unknown as {
+        rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+      };
+      const result = await jobDb.rpc("homestaff_moderate_job_post", {
+        _job_id: data.id, _status: data.status, _admin_note: data.note,
+      });
+      if (result.error) throw new Error("Vacancy moderation failed: " + result.error.message);
+    } else if (data.kind === "service-listing") {
+      if (data.status === "resolved") throw new Error("Invalid service-listing action.");
+      const result = await context.supabase.rpc("homestaff_moderate_service_listing", {
+        _listing_id: data.id, _status: data.status, _admin_note: data.note || null,
+      });
+      if (result.error) throw new Error("Service-listing moderation failed: " + result.error.message);
+    } else {
+      if (data.status !== "resolved") throw new Error("Support cases can only be resolved through this action.");
+      const result = await context.supabase.from("inbox").update({ status: "resolved" })
+        .eq("id", data.id).eq("kind", data.kind).eq("status", "new")
+        .select("id").maybeSingle();
+      if (result.error) throw new Error("Support case update failed: " + result.error.message);
+      if (!result.data) throw new Error("This case is no longer open. Refresh the inbox before trying again.");
+    }
+
+    const audit = await supabaseAdmin.from("homestaff_ai_operations_log").insert({
+      run_id: data.runId, actor_id: context.userId, operation_type: "ai_confirmed_action",
+      entity_type: data.kind, entity_id: data.id, severity: "review",
+      recommendation: data.status,
+      reasons: ["Administrator explicitly confirmed the AI-prepared action."],
+      action_taken: "admin_confirmed",
+    });
+    if (audit.error) {
+      console.error("HomeStaff AI action audit insert failed", audit.error.message);
+      throw new Error("The action was applied, but its audit record could not be saved. Contact the system administrator.");
+    }
+    return { ok: true as const, status: data.status };
+  });
+
+async function writeHomeStaffAudit(input: {
+  runId: string; actorId: string | null; operationType: string; entityType: string;
+  entityId: string | null; severity: "info" | "review" | "high"; recommendation: string;
+  reasons: string[]; actionTaken: "none" | "admin_confirmed";
+}) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const result = await supabaseAdmin.from("homestaff_ai_operations_log").insert({
+    run_id: input.runId, actor_id: input.actorId, operation_type: input.operationType,
+    entity_type: input.entityType, entity_id: input.entityId, severity: input.severity,
+    recommendation: input.recommendation, reasons: input.reasons, action_taken: input.actionTaken,
+  });
+  if (result.error) {
+    console.error("HomeStaff AI audit insert failed", result.error.message);
+    throw new Error("HomeStaff AI could not save its audit record. Please try again later.");
+  }
+}
+
+function redactSupportMessage(message: string) {
+  return message
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, "[email hidden]")
+    .replace(/(?:\\+?263|0)\\s?7[0-9](?:[\\s-]?\\d){7}/g, "[phone hidden]");
+}
 
 async function runHomeStaffAI(
   data: z.infer<typeof inputSchema>,
