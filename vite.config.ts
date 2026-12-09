@@ -2,10 +2,10 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 // These are the public project URL and publishable (client-safe) key for the
-// existing HomeStaff Supabase project. Keep staging deployments independent
+// isolated staging test Supabase project. Keep staging deployments independent
 // of stale GitHub Actions secrets that may contain REST endpoint URLs.
-const supabaseUrl = "https://zmtikcuxuhvtvtcowjla.supabase.co";
-const supabasePublishableKey = "sb_publishable_JzRhAwHc9N2PAeWXOlRCbQ_QWMAzAg3";
+const supabaseUrl = "https://ulcggdlxtrykvldoaong.supabase.co";
+const supabasePublishableKey = "sb_publishable_cFj0i9XTr7AdtalcuvIlqQ_Y7MwCRGw";
 
 export default defineConfig({
   tanstackStart: {
