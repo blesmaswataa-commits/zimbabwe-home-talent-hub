@@ -28,7 +28,7 @@ export function HomeStaffAI({
     {
       role: "assistant",
       content: mode === "admin"
-        ? "Hello. I can help analyse the dashboard and recommend moderation next steps. I cannot approve or reject anything for you."
+        ? "Hello. I can review pending workers, vacancies and service listings, explain risks, and prepare a moderation action. After inspecting a record, type an exact command such as “approve worker [UUID]” or “reject vacancy [UUID]”. I will show a separate confirmation button; nothing changes until you press it."
         : "Hello! I’m HomeStaff AI. I can help you find household workers and jobs, explore property and accommodation, buy or sell items, discover home-service professionals, and use HomeStaff tools. What would you like to know?",
     },
   ]);
