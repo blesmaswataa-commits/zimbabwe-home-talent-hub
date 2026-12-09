@@ -45,7 +45,7 @@ export function HomeStaffAI({
     event.preventDefault();
     const question = draft.trim();
     if (!question || busy) return;
-    const command = mode === "admin" ? question.match(/^\\s*(approve|reject)\\s+(worker|vacancy|service listing)\\s+([0-9a-f-]{36})\\s*$/i) : null;
+    const command = mode === "admin" ? question.match(/^\s*(approve|reject)\s+(worker|vacancy|service listing)\s+([0-9a-f-]{36})\s*$/i) : null;
     if (command) {
       const verb = command[1].toLowerCase();
       const type = command[2].toLowerCase();
@@ -134,7 +134,18 @@ export function HomeStaffAI({
             {busy && <p className="text-xs text-muted-foreground">HomeStaff AI is thinking…</p>}
             {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           </div>
-          {mode === "admin" && proposal && (\n            <div className="mx-3 mb-3 rounded-xl border border-amber-500/50 bg-amber-50 p-3 text-foreground dark:bg-amber-950/30">\n              <p className="text-sm font-semibold">Confirm moderation action</p>\n              <p className="mt-1 text-sm">{proposal.status === "approved" ? "Approve" : "Reject"} {proposal.kind === "service-listing" ? "service listing" : proposal.kind}: {proposal.label}</p>\n              <p className="mt-1 text-xs text-muted-foreground">Record ID: {proposal.id}. This changes the live database after you confirm.</p>\n              <div className="mt-3 flex flex-wrap gap-2">\n                <Button type="button" disabled={actionBusy} onClick={() => void confirmProposal()}>{actionBusy ? "Applying…" : `Confirm ${proposal.status}`}</Button>\n                <Button type="button" variant="outline" disabled={actionBusy} onClick={() => setProposal(null)}>Cancel</Button>\n              </div>\n            </div>\n          )}\n          <form onSubmit={submit} className="flex items-center gap-2 border-t border-border p-3">
+          {mode === "admin" && proposal && (
+            <div className="mx-3 mb-3 rounded-xl border border-amber-500/50 bg-amber-50 p-3 text-foreground dark:bg-amber-950/30">
+              <p className="text-sm font-semibold">Confirm moderation action</p>
+              <p className="mt-1 text-sm">{proposal.status === "approved" ? "Approve" : "Reject"} {proposal.kind === "service-listing" ? "service listing" : proposal.kind}: {proposal.label}</p>
+              <p className="mt-1 text-xs text-muted-foreground">Record ID: {proposal.id}. This changes the live database after you confirm.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button type="button" disabled={actionBusy} onClick={() => void confirmProposal()}>{actionBusy ? "Applying…" : `Confirm ${proposal.status}`}</Button>
+                <Button type="button" variant="outline" disabled={actionBusy} onClick={() => setProposal(null)}>Cancel</Button>
+              </div>
+            </div>
+          )}
+          <form onSubmit={submit} className="flex items-center gap-2 border-t border-border p-3">
             <input
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
