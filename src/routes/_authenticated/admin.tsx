@@ -785,65 +785,38 @@ function Operations({ initialAIopen = false }: { initialAIopen?: boolean }) {
           </section>
         )}
         {(tab === "reports" || tab === "inbox") && (
-          <>
-            <h2 className="text-xl font-bold text-navy">
-              {tab === "reports" ? "Safety reports" : "Support messages"}
-            </h2>
-            {data.inbox.filter((i) => i.kind === (tab === "reports" ? "report" : "support"))
-              .length === 0 && <Empty text="No messages in this view." />}
-            {data.inbox
-              .filter((i) => i.kind === (tab === "reports" ? "report" : "support"))
-              .map((i) => (
-                <div id={`inbox-item-${i.id}`} key={i.id} className="border-b border-border py-5">
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                      <h3 className="font-bold text-navy">{i.name}</h3>
-                      <p className="mt-1 break-all text-sm">{i.contact}</p>
-                      {i.worker_id && (
-                        <p className="mt-2 text-sm font-semibold">
-                          Profile: {workerName(i.worker_id)}
-                        </p>
-                      )}
-                      <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">
-                        {i.message}
-                      </p>
-                      <p className="mt-2 text-xs capitalize text-primary">{i.status}</p>
+          <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-lg">
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-forest-deep to-forest px-5 py-5 text-white sm:px-7">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[.16em] text-white/70">HomeStaff conversations</p>
+                <h2 className="mt-1 text-2xl font-extrabold">{tab === "reports" ? "Safety reports" : "Support inbox"}</h2>
+                <p className="mt-1 text-sm text-white/80">Every message deserves a helpful, respectful response.</p>
+              </div>
+              <span className="rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold">{data.inbox.filter((i) => i.kind === (tab === "reports" ? "report" : "support")).length} messages</span>
+            </div>
+            <div className="space-y-4 bg-[#edf4ee] p-3 sm:p-6">
+              {data.inbox.filter((i) => i.kind === (tab === "reports" ? "report" : "support")).length === 0 && <div className="rounded-2xl bg-white p-10 text-center shadow-sm"><Inbox className="mx-auto size-10 text-primary/60" /><Empty text="Your inbox is clear. New messages will appear here." /></div>}
+              {data.inbox.filter((i) => i.kind === (tab === "reports" ? "report" : "support")).map((i) => (
+                <article id={`inbox-item-${i.id}`} key={i.id} className="rounded-2xl border border-white/80 bg-white p-4 shadow-sm sm:p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex min-w-0 flex-1 items-start gap-3">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 font-extrabold text-primary">{i.name.trim().split(/\\s+/).map((part) => part[0]).slice(0,2).join("").toUpperCase()}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2"><h3 className="font-extrabold text-navy">{i.name}</h3><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${i.status === "new" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}`}>{i.status}</span></div>
+                        <p className="mt-1 break-all text-xs text-muted-foreground">{i.contact}</p>
+                        {i.worker_id && <p className="mt-2 text-xs font-semibold text-primary">Profile: {workerName(i.worker_id)}</p>}
+                        <div className="mt-3 inline-block max-w-full rounded-2xl rounded-tl-sm bg-[#edf4ee] px-4 py-3 text-sm leading-6 text-navy"><p className="whitespace-pre-line break-words">{i.message}</p></div>
+                      </div>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                      {i.status === "new" && (
-                        <Button
-                          variant="outline"
-                          disabled={busy}
-                          onClick={() => run({ action: "inbox", id: i.id, status: "resolved" })}
-                        >
-                          Mark resolved
-                        </Button>
-                      )}
-                      {i.worker_id && (
-                        <Button
-                          variant="destructive"
-                          disabled={busy}
-                          onClick={() => {
-                            if (
-                              i.worker_id &&
-                              window.confirm("Remove this reported listing from public view?")
-                            )
-                              void run({
-                                action: "moderate",
-                                id: i.worker_id,
-                                status: "removed",
-                                note: "Listing removed following a safety review. Please contact our team.",
-                              });
-                          }}
-                        >
-                          Remove listing
-                        </Button>
-                      )}
+                    <div className="flex flex-wrap gap-2 pl-14 sm:pl-0">
+                      {i.status === "new" && <Button variant="outline" disabled={busy} onClick={() => run({ action: "inbox", id: i.id, status: "resolved" })}>Mark resolved</Button>}
+                      {i.worker_id && <Button variant="destructive" disabled={busy} onClick={() => { if (i.worker_id && window.confirm("Remove this reported listing from public view?")) void run({ action: "moderate", id: i.worker_id, status: "removed", note: "Listing removed following a safety review. Please contact our team." }); }}>Remove listing</Button>}
                     </div>
                   </div>
-                </div>
+                </article>
               ))}
-          </>
+            </div>
+          </section>
         )}
         {tab === "revenue" && <AdminRevenueCentre />}
         {tab === "settings" && (
