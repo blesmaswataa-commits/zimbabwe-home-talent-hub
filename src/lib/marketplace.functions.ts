@@ -34,7 +34,7 @@ export const getMarketplace = createServerFn({ method: "GET" }).handler(async ()
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const profiles = await Promise.all(
     (workers.data ?? [])
-      .filter((w) => w.status === "approved")
+      .filter((w) => w.status === "approved" && registrationSchema.shape.intro.safeParse(w.intro).success)
       .map(async (w) => toWorker({ ...w, age: null, phone: "", auth_user_id: null } as import("./marketplace").WorkerRow, await signedFile(supabaseAdmin, w.photo_path))),
   );
   const workerIds = profiles.map((worker) => worker.id);
@@ -308,6 +308,15 @@ export const adminAction = createServerFn({ method: "POST" })
     const role = await client.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (role.error || !role.data) throw new Error("Admin access required.");
     if (data.action === "moderate") {
+      if (data.status === "approved") {
+        const candidate = await client.from("workers").select("intro").eq("id", data.id).maybeSingle();
+        check(candidate.error);
+        if (!candidate.data) throw new Error("Worker profile not found.");
+        const profileQuality = registrationSchema.shape.intro.safeParse(candidate.data.intro);
+        if (!profileQuality.success) {
+          throw new Error("This profile cannot be approved yet: " + (profileQuality.error.issues[0]?.message ?? "Please improve the introduction."));
+        }
+      }
       // The database function verifies the caller's admin role and atomically
       // updates status, review note and the immutable moderation event.
       check((await client.rpc("admin_moderate_worker", {
