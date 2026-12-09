@@ -204,7 +204,7 @@ function Index() {
                   <span className="rounded-lg bg-primary-soft px-2.5 py-1.5">{job.salary_min == null && job.salary_max == null ? "Salary negotiable" : job.salary_min != null && job.salary_max != null ? `${job.salary_currency} ${job.salary_min}–${job.salary_max}` : job.salary_min != null ? `${job.salary_currency} ${job.salary_min}+` : `Up to ${job.salary_currency} ${job.salary_max}`}</span>
                 </div>
                 <div className="mt-5 border-t border-border pt-4">
-                  <Link to="/jobs/$jobId" params={{ jobId: job.id }} className="inline-flex items-center gap-1 text-sm font-bold text-primary">View vacancy <ArrowRight className="size-4" /></Link>
+                  <Link to="/vacancy" search={{ jobId: job.id }} className="inline-flex items-center gap-1 text-sm font-bold text-primary">View vacancy <ArrowRight className="size-4" /></Link>
                 </div>
               </article>
             ))}
