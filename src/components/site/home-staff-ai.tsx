@@ -3,10 +3,13 @@ import { useServerFn } from "@tanstack/react-start";
 import { Bot, MessageCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { askHomeStaffAI, askHomeStaffAdminAI } from "@/lib/home-staff-ai.functions";
+import { adminAction } from "@/lib/marketplace.functions";
+import { moderateServiceListing } from "@/lib/service-listings.functions";
 
 type Message = { role: "user" | "assistant"; content: string };
 type ReviewItem = { id: string; kind: "worker" | "vacancy" | "service-listing"; label: string; detail: string };
 type ReviewTarget = (kind: ReviewItem["kind"], id: string) => void;
+type ActionProposal = { kind: ReviewItem["kind"]; id: string; status: "approved" | "rejected"; label: string };
 
 export function HomeStaffAI({
   mode = "public",
@@ -33,11 +36,32 @@ export function HomeStaffAI({
   const [error, setError] = useState("");
   const askPublic = useServerFn(askHomeStaffAI);
   const askAdmin = useServerFn(askHomeStaffAdminAI);
+  const runAdminAction = useServerFn(adminAction);
+  const runServiceModeration = useServerFn(moderateServiceListing);
+  const [proposal, setProposal] = useState<ActionProposal | null>(null);
+  const [actionBusy, setActionBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const question = draft.trim();
     if (!question || busy) return;
+    const command = mode === "admin" ? question.match(/^\\s*(approve|reject)\\s+(worker|vacancy|service listing)\\s+([0-9a-f-]{36})\\s*$/i) : null;
+    if (command) {
+      const verb = command[1].toLowerCase();
+      const type = command[2].toLowerCase();
+      const id = command[3];
+      const kind = type === "worker" ? "worker" : type === "vacancy" ? "vacancy" : "service-listing";
+      const item = reviewItems.find((entry) => entry.kind === kind && entry.id === id);
+      if (!item) {
+        setMessages((current) => [...current, { role: "user", content: question }, { role: "assistant", content: "I could not match that ID to a currently pending item in the dashboard queue. Refresh the dashboard and use the exact ID shown in the record." }]);
+        setDraft("");
+        return;
+      }
+      setMessages((current) => [...current, { role: "user", content: question }, { role: "assistant", content: "I have prepared the requested moderation action. Nothing has changed yet. Review the record and press the confirmation button below to execute it." }]);
+      setProposal({ kind, id, status: verb === "approve" ? "approved" : "rejected", label: item.label });
+      setDraft("");
+      return;
+    }
     const next = [...messages, { role: "user" as const, content: question }];
     setMessages(next);
     setDraft("");
@@ -110,12 +134,12 @@ export function HomeStaffAI({
             {busy && <p className="text-xs text-muted-foreground">HomeStaff AI is thinking…</p>}
             {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
           </div>
-          <form onSubmit={submit} className="flex items-center gap-2 border-t border-border p-3">
+          {mode === "admin" && proposal && (\n            <div className="mx-3 mb-3 rounded-xl border border-amber-500/50 bg-amber-50 p-3 text-foreground dark:bg-amber-950/30">\n              <p className="text-sm font-semibold">Confirm moderation action</p>\n              <p className="mt-1 text-sm">{proposal.status === "approved" ? "Approve" : "Reject"} {proposal.kind === "service-listing" ? "service listing" : proposal.kind}: {proposal.label}</p>\n              <p className="mt-1 text-xs text-muted-foreground">Record ID: {proposal.id}. This changes the live database after you confirm.</p>\n              <div className="mt-3 flex flex-wrap gap-2">\n                <Button type="button" disabled={actionBusy} onClick={() => void confirmProposal()}>{actionBusy ? "Applying…" : `Confirm ${proposal.status}`}</Button>\n                <Button type="button" variant="outline" disabled={actionBusy} onClick={() => setProposal(null)}>Cancel</Button>\n              </div>\n            </div>\n          )}\n          <form onSubmit={submit} className="flex items-center gap-2 border-t border-border p-3">
             <input
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               maxLength={1200}
-              placeholder="Ask a question…"
+              placeholder={mode === "admin" ? "Ask about the queue, or type: approve worker [record ID]" : "Ask a question…"}
               aria-label="Message HomeStaff AI"
               className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm outline-none focus:border-primary"
             />
@@ -124,7 +148,7 @@ export function HomeStaffAI({
             </Button>
           </form>
           <p className="px-3 pb-3 text-[11px] text-muted-foreground">
-            AI can make mistakes. Never share passwords, PINs or one-time codes.
+            {mode === "admin" ? "Actions require your separate confirmation. AI recommendations are not proof; inspect the record before deciding." : "AI can make mistakes. Never share passwords, PINs or one-time codes."}
           </p>
         </section>
       )}
