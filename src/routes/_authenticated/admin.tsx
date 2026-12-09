@@ -35,6 +35,7 @@ import { useLanguage } from "@/lib/language";
 import { HomeStaffAI } from "@/components/site/home-staff-ai";
 import { HomeStaffSiteDoctor } from "@/components/site/home-staff-site-doctor";
 import { getAdminServiceListings, moderateServiceListing } from "@/lib/service-listings.functions";
+import { getWorkerProfileClaims } from "@/lib/marketplace.functions";
 import { AdminServiceRequests } from "@/components/site/admin-service-requests";
 import { AdminRevenueCentre } from "@/components/site/admin-revenue-centre";
 import { AdminWorkerClaims } from "@/components/site/admin-worker-claims";
@@ -125,6 +126,8 @@ function Operations({ initialAIopen = false }: { initialAIopen?: boolean }) {
   const qc = useQueryClient();
   const loadServiceListings = useServerFn(getAdminServiceListings);
   const moderateListing = useServerFn(moderateServiceListing);
+  const loadWorkerClaims = useServerFn(getWorkerProfileClaims);
+  const { data: workerClaims = [] } = useQuery({ queryKey: ["admin-worker-claims"], queryFn: () => loadWorkerClaims() });
   const { data: serviceListings = [], isLoading: serviceListingsLoading } = useQuery({
     queryKey: ["admin-service-listings"],
     queryFn: () => loadServiceListings(),
@@ -248,6 +251,7 @@ function Operations({ initialAIopen = false }: { initialAIopen?: boolean }) {
             ...data.workers.filter((worker) => worker.status === "pending").map((worker) => ({ id: worker.id, kind: "worker" as const, label: worker.name, detail: worker.city })),
             ...jobPosts.filter((job) => job.status === "pending").map((job) => ({ id: job.id, kind: "vacancy" as const, label: job.title, detail: job.city })),
             ...serviceListings.filter((listing) => listing.status === "pending").map((listing) => ({ id: listing.id, kind: "service-listing" as const, label: listing.title, detail: listing.city })),
+            ...workerClaims.map((claim) => ({ id: claim.id, kind: "profile-claim" as const, label: claim.worker?.name ?? "Worker profile claim", detail: claim.worker?.city ?? "Ownership verification" })),
             ...data.inbox.filter((item) => item.status === "new" && item.kind === "support").map((item) => ({ id: item.id, kind: "support" as const, label: "New support case", detail: item.created_at })),
             ...data.inbox.filter((item) => item.status === "new" && item.kind === "report").map((item) => ({ id: item.id, kind: "report" as const, label: "New safety report", detail: item.created_at })),
           ]}
@@ -262,6 +266,9 @@ function Operations({ initialAIopen = false }: { initialAIopen?: boolean }) {
               setTab("jobs");
               setSelected(null);
               requestAnimationFrame(() => document.getElementById(`vacancy-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+            } else if (kind === "profile-claim") {
+              setTab("worker-claims");
+              setSelected(null);
             } else if (kind === "service-listing") {
               setTab("service-listings");
               setSelected(null);
@@ -278,6 +285,7 @@ function Operations({ initialAIopen = false }: { initialAIopen?: boolean }) {
             "Payment records: " + data.payments.length + "; pending: " + data.payments.filter((payment) => payment.status === "pending").length + "; confirmed: " + data.payments.filter((payment) => payment.status === "confirmed").length + ".",
             "Interview requests: " + data.interviews.length + ". Support inbox messages: " + data.inbox.length + ".",
             "Property, accommodation, marketplace and home-service listings: " + serviceListings.length + " total; " + pendingServiceCount + " awaiting admin review.",
+            "Worker profile ownership claims: " + workerClaims.length + " pending independent verification; AI must never treat a claimant statement as proof of ownership.",
           ].join("\n")}
         />
       </section>
