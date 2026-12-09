@@ -230,7 +230,7 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
       "Pending worker registrations: " + JSON.stringify(pendingWorkersResult.data ?? []),
       "Pending vacancies: " + JSON.stringify(pendingJobs),
       "Pending property, accommodation, marketplace and home-service listings: " + JSON.stringify(pendingServiceListings),
-      "New support messages and safety reports (contact details and submitter names excluded; message text redacted for common phone/email patterns): " + JSON.stringify(supportQueue),
+      "New support messages and safety reports (separate submitter contact fields excluded; common phone/email patterns in message text redacted): " + JSON.stringify(supportQueue),
       "Important: no contact details, CVs, reference notes, uploaded file paths, or internal admin notes are included. If a decision needs those, tell the administrator to inspect the existing dashboard record.",
     ].join("\\n");
     const result = await runHomeStaffAI({ ...data, context: reviewContext }, ADMIN_SYSTEM);
