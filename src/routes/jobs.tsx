@@ -54,12 +54,12 @@ function JobsPage() {
                 <p className="mt-4 line-clamp-3 text-sm leading-6 text-muted-foreground">{job.description}</p>
                 <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-navy">
                   <span className="rounded-lg bg-surface-muted px-2.5 py-1.5 capitalize">{job.arrangement.replaceAll("_", " ")}</span>
-                  <span className="rounded-lg bg-surface-muted px-2.5 py-1.5">{job.salary_min == null && job.salary_max == null ? "Salary negotiable" : `${job.salary_currency} ${job.salary_min ?? "—"}–${job.salary_max ?? "—"}`}</span>
+                  <span className="rounded-lg bg-surface-muted px-2.5 py-1.5">{job.salary_min == null && job.salary_max == null ? "Salary negotiable" : job.salary_min != null && job.salary_max != null ? `${job.salary_currency} ${job.salary_min}–${job.salary_max}` : job.salary_min != null ? `${job.salary_currency} ${job.salary_min}+` : `Up to ${job.salary_currency} ${job.salary_max}`}</span>
                   <span className="rounded-lg bg-surface-muted px-2.5 py-1.5">Deadline: {job.application_deadline ?? "Not specified"}</span>
                 </div>
                 <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
-                  <div className="flex gap-3 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1"><Eye className="size-3.5" />{job.views}</span><span className="inline-flex items-center gap-1"><Heart className="size-3.5" />{job.likes}</span><span className="inline-flex items-center gap-1"><BriefcaseBusiness className="size-3.5" />{job.applications}</span></div>
-                  <a href={`/vacancy?jobId=${encodeURIComponent(job.id)}`} className="inline-flex items-center gap-1 text-sm font-bold text-primary">View job <ArrowRight className="size-4" /></a>
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1"><Eye className="size-3.5" />Views: {job.views}</span><span className="inline-flex items-center gap-1"><Heart className="size-3.5" />Likes: {job.likes}</span><span className="inline-flex items-center gap-1"><BriefcaseBusiness className="size-3.5" />Applications: {job.applications}</span></div>
+                  <Link to="/vacancy" search={{ jobId: job.id }} className="inline-flex items-center gap-1 text-sm font-bold text-primary">View job <ArrowRight className="size-4" /></Link>
                 </div>
               </article>
             ))}
