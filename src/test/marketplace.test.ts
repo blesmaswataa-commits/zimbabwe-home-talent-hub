@@ -20,4 +20,20 @@ describe('Operating rules',()=>{
   expect(isEmployerAccount(['individual','seller'])).toBe(false);
   expect(isEmployerAccount(null)).toBe(false);
  });
+ it('requires a complete public worker profile while allowing zero experience',()=>{
+  const base={name:'Test Worker',phone:'0772123456',category:'maid',city:'Harare',suburb:'Avondale',experience:'0',salary:'150',arrangement:'either',availability:'immediate',intro:'I am reliable, hardworking and experienced in household cleaning and general home duties.',consent:'on',website:''};
+  expect(registrationSchema.safeParse(base).success).toBe(true);
+  expect(registrationSchema.safeParse({...base,category:''}).success).toBe(false);
+  expect(registrationSchema.safeParse({...base,experience:''}).success).toBe(false);
+  expect(registrationSchema.safeParse({...base,salary:'0'}).success).toBe(false);
+  expect(registrationSchema.safeParse({...base,arrangement:''}).success).toBe(false);
+  expect(registrationSchema.safeParse({...base,availability:''}).success).toBe(false);
+  expect(registrationSchema.safeParse({...base,intro:'I can work.'}).success).toBe(false);
+  expect(registrationSchema.safeParse({...base,phone:''}).success).toBe(false);
+ });
+ it('does not accept age as a registration field',()=>{
+  const base={name:'Test Worker',phone:'0772123456',category:'maid',city:'Harare',suburb:'Avondale',experience:'0',salary:'150',arrangement:'either',availability:'immediate',intro:'I am reliable, hardworking and experienced in household cleaning and general home duties.',consent:'on'};
+  expect(registrationSchema.parse({...base,age:'32'})).not.toHaveProperty('age');
+ });
+
 });
