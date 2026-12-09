@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Bot, MessageCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,10 @@ export function HomeStaffAI({
   initialOpen?: boolean;
 }) {
   const [open, setOpen] = useState(initialOpen);
+  // Keep the chat synchronized when navigation changes /admin?ai=1 on an already-mounted dashboard.
+  useEffect(() => {
+    if (initialOpen) setOpen(true);
+  }, [initialOpen]);
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<Message[]>([
     {
