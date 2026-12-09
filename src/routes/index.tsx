@@ -84,12 +84,13 @@ function Index() {
               {t("hero.description")}
             </p>
             <div className="mt-8 grid max-w-xl gap-3 sm:grid-cols-2">
-              <Link to="/explore" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-extrabold tracking-wide text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
-                <Search className="size-4" aria-hidden="true" /> Explore HomeStaff
+              <Link to="/jobs" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-extrabold tracking-wide text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
+                <Search className="size-4" aria-hidden="true" /> Find a Job
               </Link>
-              <Link to="/workers" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-navy-foreground/40 bg-navy-foreground/10 px-6 py-3 text-sm font-extrabold tracking-wide text-navy-foreground transition hover:-translate-y-0.5 hover:bg-navy-foreground/20">
-                <Users className="size-4" aria-hidden="true" /> {t("hero.findWorkers")}
+              <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-navy-foreground/40 bg-navy-foreground/10 px-6 py-3 text-sm font-extrabold tracking-wide text-navy-foreground transition hover:-translate-y-0.5 hover:bg-navy-foreground/20">
+                <Users className="size-4" aria-hidden="true" /> Create Free Worker Profile
               </Link>
+              <Link to="/explore" className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-navy-foreground/80 underline-offset-4 hover:underline sm:col-span-2">Explore all HomeStaff <ArrowRight className="size-4" /></Link>
             </div>
           </div>
         </div>
