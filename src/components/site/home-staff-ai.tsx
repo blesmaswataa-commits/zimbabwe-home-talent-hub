@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { askHomeStaffAI, askHomeStaffAdminAI, confirmHomeStaffAIAction } from "@/lib/home-staff-ai.functions";
 
 type Message = { role: "user" | "assistant"; content: string };
-type ReviewItem = { id: string; kind: "worker" | "vacancy" | "service-listing" | "support" | "report"; label: string; detail: string };
+type ReviewItem = { id: string; kind: "worker" | "vacancy" | "service-listing" | "profile-claim" | "support" | "report"; label: string; detail: string };
 type ReviewTarget = (kind: ReviewItem["kind"], id: string) => void;
 type ActionProposal = { runId: string; kind: ReviewItem["kind"]; id: string; status: "approved" | "rejected" | "resolved"; label: string };
 
@@ -70,7 +70,7 @@ export function HomeStaffAI({
     const question = draft.trim();
     if (!question || busy) return;
     const command = mode === "admin"
-      ? question.match(/^\s*(approve|reject)\s+(worker|vacancy|service listing)\s+([0-9a-f-]{36})\s*$/i)
+      ? question.match(/^\s*(approve|reject)\s+(worker|vacancy|service listing|profile claim)\s+([0-9a-f-]{36})\s*$/i)
         ?? question.match(/^\s*resolve\s+(support|report)\s+([0-9a-f-]{36})\s*$/i)
       : null;
     if (command) {
@@ -78,7 +78,7 @@ export function HomeStaffAI({
       const verb = isResolve ? "resolve" : command[1].toLowerCase();
       const type = (isResolve ? command[1] : command[2]).toLowerCase();
       const id = isResolve ? command[2] : command[3];
-      const kind = isResolve ? type : type === "worker" ? "worker" : type === "vacancy" ? "vacancy" : "service-listing";
+      const kind = isResolve ? type : type === "worker" ? "worker" : type === "vacancy" ? "vacancy" : type === "profile claim" ? "profile-claim" : "service-listing";
       const item = reviewItems.find((entry) => entry.kind === kind && entry.id === id);
       if (!item) {
         setMessages((current) => [...current, { role: "user", content: question }, { role: "assistant", content: "I could not match that ID to a currently pending item in the dashboard queue. Refresh the dashboard and use the exact ID shown in the record." }]);
@@ -160,7 +160,7 @@ export function HomeStaffAI({
               <div className="flex flex-wrap gap-2">
                 {reviewItems.map((item) => (
                   <Button key={`${item.kind}-${item.id}`} type="button" size="sm" variant="outline" onClick={() => onReview?.(item.kind, item.id)}>
-                    {item.kind === "worker" ? "Worker" : item.kind === "vacancy" ? "Vacancy" : item.kind === "service-listing" ? "Service listing" : item.kind === "support" ? "Support case" : "Safety report"}: {item.label} <span className="font-mono text-[10px] opacity-70">{item.id}</span>
+                    {item.kind === "worker" ? "Worker" : item.kind === "vacancy" ? "Vacancy" : item.kind === "service-listing" ? "Service listing" : item.kind === "profile-claim" ? "Profile claim" : item.kind === "support" ? "Support case" : "Safety report"}: {item.label} <span className="font-mono text-[10px] opacity-70">{item.id}</span>
                   </Button>
                 ))}
               </div>
@@ -178,7 +178,7 @@ export function HomeStaffAI({
           {mode === "admin" && proposal && (
             <div className="mx-3 mb-3 rounded-xl border border-amber-500/50 bg-amber-50 p-3 text-foreground dark:bg-amber-950/30">
               <p className="text-sm font-semibold">Confirm moderation action</p>
-              <p className="mt-1 text-sm">{proposal.status === "approved" ? "Approve" : proposal.status === "rejected" ? "Reject" : "Resolve"} {proposal.kind === "service-listing" ? "service listing" : proposal.kind}: {proposal.label}</p>
+              <p className="mt-1 text-sm">{proposal.status === "approved" ? "Approve" : proposal.status === "rejected" ? "Reject" : "Resolve"} {proposal.kind === "service-listing" ? "service listing" : proposal.kind === "profile-claim" ? "profile claim" : proposal.kind}: {proposal.label}</p>
               <p className="mt-1 text-xs text-muted-foreground">Record ID: {proposal.id}. This changes the live database after you confirm.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button type="button" disabled={actionBusy} onClick={() => void confirmProposal()}>{actionBusy ? "Applying…" : `Confirm ${proposal.status}`}</Button>
@@ -191,7 +191,7 @@ export function HomeStaffAI({
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               maxLength={1200}
-              placeholder={mode === "admin" ? "Ask about the queue, or: approve worker UUID / resolve report UUID" : "Ask a question…"}
+              placeholder={mode === "admin" ? "Ask about the queue, or: approve worker UUID / approve profile claim UUID / resolve report UUID" : "Ask a question…"}
               aria-label="Message HomeStaff AI"
               className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm outline-none focus:border-primary"
             />
