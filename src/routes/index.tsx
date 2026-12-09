@@ -83,14 +83,21 @@ function Index() {
             <p className="mt-5 max-w-xl text-base leading-7 text-navy-foreground/80 md:text-lg">
               {t("hero.description")}
             </p>
-            <div className="mt-8 grid max-w-xl gap-3 sm:grid-cols-2">
+            <div className="mt-7 max-w-2xl rounded-2xl border border-white/20 bg-background/95 p-3 text-navy shadow-xl backdrop-blur-sm sm:p-4">
+              <div className="mb-3 px-1">
+                <h2 className="text-sm font-extrabold text-navy">Find household workers</h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">Search approved worker profiles by role and location.</p>
+              </div>
+              <SearchBar />
+            </div>
+            <div className="mt-5 grid max-w-xl gap-3 sm:grid-cols-2">
               <Link to="/jobs" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-extrabold tracking-wide text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
                 <Search className="size-4" aria-hidden="true" /> Find a Job
               </Link>
               <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-navy-foreground/40 bg-navy-foreground/10 px-6 py-3 text-sm font-extrabold tracking-wide text-navy-foreground transition hover:-translate-y-0.5 hover:bg-navy-foreground/20">
                 <Users className="size-4" aria-hidden="true" /> Create Free Worker Profile
               </Link>
-              <Link to="/explore" className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-navy-foreground/80 underline-offset-4 hover:underline sm:col-span-2">Explore all HomeStaff <ArrowRight className="size-4" /></Link>
+              <Link to="/explore" className="mt-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-navy-foreground/35 bg-navy-foreground/10 px-4 text-sm font-bold text-navy-foreground transition hover:bg-navy-foreground/20 sm:col-span-2"><Search className="size-4" aria-hidden="true" /> Search HomeStaff across all categories <ArrowRight className="size-4" /></Link>
             </div>
           </div>
         </div>
@@ -115,15 +122,6 @@ function Index() {
               <span className="mt-1 text-xs leading-5 text-white/85">{item.description}</span>
               <span className="mt-auto flex items-center justify-end pt-3"><span className="grid size-8 place-items-center rounded-full border border-white/25 bg-white/10 transition group-hover:translate-x-1 group-hover:bg-white/20"><ArrowRight className="size-4" /></span></span>
             </Link>)}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-surface-muted">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-border/80 bg-card p-3 shadow-card md:p-4">
-            <div className="mb-3 px-1"><h2 className="text-sm font-extrabold text-navy">{t("search.title")}</h2><p className="mt-0.5 text-xs text-muted-foreground">{t("search.description")}</p></div>
-            <SearchBar />
           </div>
         </div>
       </section>
