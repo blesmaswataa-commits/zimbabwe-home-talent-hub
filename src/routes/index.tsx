@@ -94,7 +94,7 @@ function Index() {
               </Link>
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-white/75">
-              <span className="inline-flex items-center gap-2"><BadgeCheck className="size-4 text-gold" /> Browse reviewed listings</span>
+              <span className="inline-flex items-center gap-2"><BadgeCheck className="size-4 text-gold" /> Search by role and location</span>
               <span className="inline-flex items-center gap-2"><House className="size-4 text-gold" /> Across Zimbabwe</span>
             </div>
           </div>
