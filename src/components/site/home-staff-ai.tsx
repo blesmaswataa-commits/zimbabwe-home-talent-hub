@@ -46,7 +46,7 @@ export function HomeStaffAI({
     try {
       const args = {
         message: question,
-        history: next.slice(-8).map(({ role, content }) => ({ role, content })),
+        history: messages.slice(-8).map(({ role, content }) => ({ role, content })),
         ...(mode === "admin" ? { context } : {}),
       };
       const result = mode === "admin"
