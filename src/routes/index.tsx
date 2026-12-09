@@ -37,30 +37,66 @@ function Index() {
       <section className="relative isolate overflow-hidden bg-hero-gradient text-navy-foreground">
         {HERO_PHOTO && (
           <>
-            <ImageSlot photo={HERO_PHOTO} width={1600} height={900} priority className="absolute inset-0 -z-20 size-full" captionClassName="bottom-3 right-3" />
-            <div className="absolute inset-0 -z-10 bg-forest-deep/75" aria-hidden="true" />
+            <ImageSlot photo={HERO_PHOTO} width={1600} height={900} priority className="!absolute inset-0 -z-20 size-full" captionClassName="bottom-3 right-3" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-br from-forest-deep/95 via-forest-deep/85 to-forest-deep/65" aria-hidden="true" />
           </>
         )}
         <div className="absolute inset-x-0 top-0 h-1 bg-gold" aria-hidden="true" />
-        <div className="mx-auto max-w-7xl px-4 pb-14 pt-12 sm:px-6 md:pb-20 md:pt-20 lg:px-8">
-          <div className="max-w-3xl animate-fade-up">
-            <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-navy-foreground/10 px-3 py-1.5 text-xs font-bold text-gold">
-              <ShieldCheck className="size-3.5" aria-hidden="true" /> Every profile reviewed before it goes live
+        <div className="pointer-events-none absolute -right-28 top-12 -z-0 size-80 rounded-full border border-white/10" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-12 top-28 -z-0 size-48 rounded-full border border-white/10" aria-hidden="true" />
+        <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:px-8 lg:py-24">
+          <div className="max-w-2xl animate-fade-up">
+            <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/10 px-3.5 py-2 text-xs font-bold tracking-wide text-gold shadow-sm backdrop-blur-sm">
+              <ShieldCheck className="size-4" aria-hidden="true" /> Every profile is reviewed before publication
             </span>
-            <h1 className="mt-5 text-[2.15rem] font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-              Real Workers. <span className="text-gold">Reviewed Profiles.</span> Trusted Connections.
+            <h1 className="mt-6 text-[2.35rem] font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.65rem]">
+              Your home. <span className="text-gold">Your work.</span> Your marketplace.
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-navy-foreground/80 md:text-lg">
-              Find reliable domestic workers or discover genuine employment opportunities across Zimbabwe.
+            <p className="mt-5 max-w-xl text-base leading-7 text-white/85 sm:text-lg sm:leading-8">
+              Find household workers, discover local professionals, explore property and accommodation, and buy or sell across Zimbabwe.
             </p>
-            <div className="mt-8 grid gap-3 sm:flex">
-              <Link to="/workers" className="inline-flex h-13 min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-7 text-sm font-extrabold tracking-wide text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
-                <Search className="size-4" aria-hidden="true" /> FIND WORKERS
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link to="/workers" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-extrabold text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
+                <Search className="size-4" aria-hidden="true" /> Find household workers
               </Link>
-              <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-navy-foreground/40 bg-navy-foreground/10 px-7 text-sm font-extrabold tracking-wide text-navy-foreground transition hover:-translate-y-0.5 hover:bg-navy-foreground/20">
-                <UserPlus className="size-4" aria-hidden="true" /> FIND EMPLOYMENT
+              <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white/15">
+                <UserPlus className="size-4" aria-hidden="true" /> Create free worker profile
               </Link>
             </div>
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-white/75">
+              <span className="inline-flex items-center gap-2"><BadgeCheck className="size-4 text-gold" /> Search by role and location</span>
+              <span className="inline-flex items-center gap-2"><Users className="size-4 text-gold" /> Across Zimbabwe</span>
+            </div>
+          </div>
+          <div className="w-full lg:pl-2">
+            <div className="rounded-[1.75rem] border border-white/60 bg-white p-4 text-navy shadow-[0_24px_80px_-24px_rgba(0,0,0,0.55)] sm:p-6">
+              <div className="mb-5 flex items-start gap-3">
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary">
+                  <Users className="size-6" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">Start your search</p>
+                  <h2 className="mt-1 text-xl font-extrabold tracking-tight text-navy sm:text-2xl">Find household workers</h2>
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">Search approved worker profiles by role and location.</p>
+                </div>
+              </div>
+              <SearchBar />
+              <div className="mt-5 border-t border-border pt-4">
+                <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">Popular searches</p>
+                <div className="flex flex-wrap gap-2">
+                  {HOME_CATEGORIES.slice(0, 4).map((item) => (
+                    <Link key={item.key} to="/workers" search={{ category: item.category }} className="rounded-full border border-border bg-surface-muted px-3.5 py-2 text-xs font-bold text-navy transition hover:border-primary/40 hover:bg-primary-soft hover:text-primary">
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <Link to="/workers" className="mt-5 flex min-h-11 items-center justify-between gap-3 rounded-xl bg-surface-muted px-4 py-3 text-sm font-bold text-navy transition hover:bg-primary-soft">
+                <span>Explore all worker categories</span>
+                <ArrowRight className="size-4 shrink-0 text-primary" aria-hidden="true" />
+              </Link>
+            </div>
+            <p className="mt-4 text-center text-xs font-medium text-white/70">A simpler way to find trusted help and work in Zimbabwe.</p>
           </div>
         </div>
       </section>
