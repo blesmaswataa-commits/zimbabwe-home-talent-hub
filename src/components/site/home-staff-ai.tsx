@@ -2,14 +2,12 @@ import { useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Bot, MessageCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { askHomeStaffAI, askHomeStaffAdminAI } from "@/lib/home-staff-ai.functions";
-import { adminAction } from "@/lib/marketplace.functions";
-import { moderateServiceListing } from "@/lib/service-listings.functions";
+import { askHomeStaffAI, askHomeStaffAdminAI, confirmHomeStaffAIAction } from "@/lib/home-staff-ai.functions";
 
 type Message = { role: "user" | "assistant"; content: string };
-type ReviewItem = { id: string; kind: "worker" | "vacancy" | "service-listing"; label: string; detail: string };
+type ReviewItem = { id: string; kind: "worker" | "vacancy" | "service-listing" | "support" | "report"; label: string; detail: string };
 type ReviewTarget = (kind: ReviewItem["kind"], id: string) => void;
-type ActionProposal = { kind: ReviewItem["kind"]; id: string; status: "approved" | "rejected"; label: string };
+type ActionProposal = { runId: string; kind: ReviewItem["kind"]; id: string; status: "approved" | "rejected" | "resolved"; label: string };
 
 export function HomeStaffAI({
   mode = "public",
@@ -36,21 +34,45 @@ export function HomeStaffAI({
   const [error, setError] = useState("");
   const askPublic = useServerFn(askHomeStaffAI);
   const askAdmin = useServerFn(askHomeStaffAdminAI);
-  const runAdminAction = useServerFn(adminAction);
-  const runServiceModeration = useServerFn(moderateServiceListing);
+  const confirmAIAction = useServerFn(confirmHomeStaffAIAction);
   const [proposal, setProposal] = useState<ActionProposal | null>(null);
   const [actionBusy, setActionBusy] = useState(false);
+
+  async function confirmProposal() {
+    if (!proposal || actionBusy) return;
+    setActionBusy(true);
+    setError("");
+    try {
+      await confirmAIAction({ data: {
+        runId: proposal.runId, kind: proposal.kind, id: proposal.id,
+        status: proposal.status, note: "",
+      } });
+      setMessages((current) => [...current, {
+        role: "assistant",
+        content: `Confirmed. The ${proposal.kind.replace("-", " ")} action was completed and recorded in the AI audit log. Refresh the dashboard to see the updated status.`,
+      }]);
+      setProposal(null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "The confirmed action could not be completed.");
+    } finally {
+      setActionBusy(false);
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const question = draft.trim();
     if (!question || busy) return;
-    const command = mode === "admin" ? question.match(/^\s*(approve|reject)\s+(worker|vacancy|service listing)\s+([0-9a-f-]{36})\s*$/i) : null;
+    const command = mode === "admin"
+      ? question.match(/^\\s*(approve|reject)\\s+(worker|vacancy|service listing)\\s+([0-9a-f-]{36})\\s*$/i)
+        ?? question.match(/^\\s*resolve\\s+(support|report)\\s+([0-9a-f-]{36})\\s*$/i)
+      : null;
     if (command) {
-      const verb = command[1].toLowerCase();
-      const type = command[2].toLowerCase();
-      const id = command[3];
-      const kind = type === "worker" ? "worker" : type === "vacancy" ? "vacancy" : "service-listing";
+      const isResolve = command[0].trim().toLowerCase().startsWith("resolve ");
+      const verb = isResolve ? "resolve" : command[1].toLowerCase();
+      const type = (isResolve ? command[1] : command[2]).toLowerCase();
+      const id = isResolve ? command[2] : command[3];
+      const kind = isResolve ? type : type === "worker" ? "worker" : type === "vacancy" ? "vacancy" : "service-listing";
       const item = reviewItems.find((entry) => entry.kind === kind && entry.id === id);
       if (!item) {
         setMessages((current) => [...current, { role: "user", content: question }, { role: "assistant", content: "I could not match that ID to a currently pending item in the dashboard queue. Refresh the dashboard and use the exact ID shown in the record." }]);
@@ -58,7 +80,7 @@ export function HomeStaffAI({
         return;
       }
       setMessages((current) => [...current, { role: "user", content: question }, { role: "assistant", content: "I have prepared the requested moderation action. Nothing has changed yet. Review the record and press the confirmation button below to execute it." }]);
-      setProposal({ kind, id, status: verb === "approve" ? "approved" : "rejected", label: item.label });
+      setProposal({ runId: crypto.randomUUID(), kind, id, status: verb === "resolve" ? "resolved" : verb === "approve" ? "approved" : "rejected", label: item.label });
       setDraft("");
       return;
     }
@@ -137,7 +159,7 @@ export function HomeStaffAI({
           {mode === "admin" && proposal && (
             <div className="mx-3 mb-3 rounded-xl border border-amber-500/50 bg-amber-50 p-3 text-foreground dark:bg-amber-950/30">
               <p className="text-sm font-semibold">Confirm moderation action</p>
-              <p className="mt-1 text-sm">{proposal.status === "approved" ? "Approve" : "Reject"} {proposal.kind === "service-listing" ? "service listing" : proposal.kind}: {proposal.label}</p>
+              <p className="mt-1 text-sm">{proposal.status === "approved" ? "Approve" : proposal.status === "rejected" ? "Reject" : "Resolve"} {proposal.kind === "service-listing" ? "service listing" : proposal.kind}: {proposal.label}</p>
               <p className="mt-1 text-xs text-muted-foreground">Record ID: {proposal.id}. This changes the live database after you confirm.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button type="button" disabled={actionBusy} onClick={() => void confirmProposal()}>{actionBusy ? "Applying…" : `Confirm ${proposal.status}`}</Button>
@@ -150,7 +172,7 @@ export function HomeStaffAI({
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               maxLength={1200}
-              placeholder={mode === "admin" ? "Ask about the queue, or type: approve worker [record ID]" : "Ask a question…"}
+              placeholder={mode === "admin" ? "Ask about the queue, or: approve worker UUID / resolve report UUID" : "Ask a question…"}
               aria-label="Message HomeStaff AI"
               className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm outline-none focus:border-primary"
             />
