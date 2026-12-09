@@ -45,7 +45,7 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
     const publicJobsDb = rateLimitClient as unknown as {
       rpc: (name: string) => Promise<{ data: unknown; error: { message: string } | null }>;
     };
-    const [publicJobsResult, publicListingsResult] = await Promise.all([
+    const [publicJobsResult, publicListingsResult, publicWorkersResult] = await Promise.all([
       publicJobsDb.rpc("homestaff_public_job_posts"),
       rateLimitClient
         .from("service_listings")
@@ -53,9 +53,16 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
         .eq("status", "approved")
         .order("created_at", { ascending: false })
         .limit(12),
+      rateLimitClient
+        .from("workers")
+        .select("id,name,category,city,suburb,experience,salary,arrangement,availability,intro")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(12),
     ]);
     let vacancyContext = "Live vacancy lookup is currently unavailable. Do not invent current vacancies.";
     let serviceListingContext = "Live HomeStaff service listing lookup is currently unavailable. Do not invent current listings.";
+    let workerContext = "Live approved worker lookup is currently unavailable. Do not invent current worker profiles.";
     if (!publicJobsResult.error) {
       const payload = publicJobsResult.data as unknown;
       const rows = Array.isArray(payload)
@@ -98,7 +105,24 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
         ? "Current approved public property, accommodation, marketplace and home-service listings (maximum 12; no owner contact details are included): " + JSON.stringify(listings)
         : "There are currently no approved public service listings. Do not claim that any are available.";
     }
-    return runHomeStaffAI({ ...data, context: [data.context, vacancyContext, serviceListingContext].filter(Boolean).join("\\n") }, PUBLIC_SYSTEM);
+    if (!publicWorkersResult.error) {
+      const workers = (publicWorkersResult.data ?? []).map((worker) => ({
+        id: worker.id,
+        name: worker.name,
+        category: worker.category,
+        city: worker.city,
+        suburb: worker.suburb,
+        experience: worker.experience,
+        salary: worker.salary,
+        arrangement: worker.arrangement,
+        availability: worker.availability,
+        intro: worker.intro,
+      }));
+      workerContext = workers.length
+        ? "Current approved public worker profiles (maximum 12; contact details, CVs and references are excluded): " + JSON.stringify(workers)
+        : "There are currently no approved public worker profiles. Do not claim that any workers are available.";
+    }
+    return runHomeStaffAI({ ...data, context: [data.context, vacancyContext, serviceListingContext, workerContext].filter(Boolean).join("\\n") }, PUBLIC_SYSTEM);
   });
 
 export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
@@ -142,6 +166,7 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
       .map((item) => {
         const job = item as Record<string, unknown>;
         return {
+          id: job.id,
           title: job.title,
           category: job.category,
           city: job.city,
