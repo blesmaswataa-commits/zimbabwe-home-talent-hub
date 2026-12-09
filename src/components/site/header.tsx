@@ -90,7 +90,7 @@ export function SiteHeader() {
             </details>
           ) : <>
             <Link to="/auth" className="inline-flex h-10 items-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700">{t("nav.login")}</Link>
-            <Link to="/register" className="inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground transition hover:bg-primary/90">{t("nav.register")}</Link>
+            <Link to="/auth" search={{ next: "register" }} className="inline-flex h-10 items-center rounded-xl border border-primary px-3 text-sm font-bold text-primary transition hover:bg-primary-soft">I’m looking for work</Link><Link to="/auth" search={{ welcome: "employer" }} className="inline-flex h-10 items-center rounded-xl bg-primary px-3 text-sm font-bold text-primary-foreground transition hover:bg-primary/90">I’m hiring</Link>
           </>}
         </div>
         <Button variant="outline" size="icon" className="grid size-10 shrink-0 place-items-center rounded-xl border-border xl:hidden" onClick={() => setOpen((value) => !value)} aria-label={open ? "Close menu" : t("nav.menu")} aria-expanded={open}>
@@ -100,7 +100,7 @@ export function SiteHeader() {
       {open && <nav className="max-h-[calc(100dvh-4.5rem)] touch-pan-y overflow-y-auto overscroll-contain border-t border-border bg-background px-4 pb-24 pt-3 [webkit-overflow-scrolling:touch] xl:hidden" aria-label="Mobile navigation">
         {!currentUser && <div className="mb-4 grid grid-cols-2 gap-3">
           <Link to="/auth" onClick={() => setOpen(false)} className="flex h-12 items-center justify-center rounded-xl bg-emerald-600 font-bold text-white">{t("nav.login")}</Link>
-          <Link to="/register" onClick={() => setOpen(false)} className="flex h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground">{t("nav.register")}</Link>
+          <Link to="/auth" search={{ next: "register" }} onClick={() => setOpen(false)} className="flex h-12 items-center justify-center rounded-xl border border-primary px-2 text-center text-sm font-bold text-primary">I’m looking for work</Link><Link to="/auth" search={{ welcome: "employer" }} onClick={() => setOpen(false)} className="flex h-12 items-center justify-center rounded-xl bg-primary px-2 text-center text-sm font-bold text-primary-foreground">I’m hiring</Link>
         </div>}
         <div className="mb-3"><LanguageSelect mobile /></div>
         {NAV.map((item) => <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t(item.label)}</Link>)}
