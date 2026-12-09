@@ -20,7 +20,7 @@ export function HomeStaffAI({
   reviewItems?: ReviewItem[];
   onReview?: ReviewTarget;
 }) {
-  const [open, setOpen] = useState(mode === "admin");
+  const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -107,8 +107,8 @@ export function HomeStaffAI({
   }
 
   return (
-    <div className={mode === "admin" ? "w-full" : open ? "fixed inset-0 z-50 bg-background" : "fixed bottom-5 right-4 z-50"}>
-      {mode === "public" && !open && (
+    <div className={mode === "admin" ? (open ? "fixed inset-0 z-[70] bg-background" : "w-full") : open ? "fixed inset-0 z-50 bg-background" : "fixed bottom-5 right-4 z-50"}>
+      {mode === "admin" && !open && (\n        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">\n          <div className="flex flex-wrap items-center justify-between gap-3">\n            <div>\n              <p className="font-bold text-navy">HomeStaff AI · Admin assistant</p>\n              <p className="mt-1 text-sm text-muted-foreground">Open a dedicated chat workspace to review queues and prepare admin actions.</p>\n            </div>\n            <Button type="button" onClick={() => setOpen(true)}>\n              <MessageCircle className="mr-2 size-4" /> Open HomeStaff AI\n            </Button>\n          </div>\n        </div>\n      )}\n      {mode === "public" && !open && (
         <Button
           onClick={() => setOpen(true)}
           className="h-14 rounded-full px-5 shadow-xl"
@@ -117,9 +117,9 @@ export function HomeStaffAI({
           <MessageCircle className="mr-2 size-5" /> Ask HomeStaff AI
         </Button>
       )}
-      {(open || mode === "admin") && (
+      {open && (
         <section className={mode === "admin"
-          ? "overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
+          ? "flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-card"
           : "flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-card"}>
           <header className="flex items-center justify-between gap-3 bg-primary px-4 py-3 text-primary-foreground">
             <div className="flex items-center gap-2">
@@ -129,14 +129,14 @@ export function HomeStaffAI({
                 <p className="text-xs opacity-90">{mode === "admin" ? "Private admin copilot" : "Customer care"}</p>
               </div>
             </div>
-            {mode === "public" && (
+            {(mode === "public" || mode === "admin") && (
               <Button size="icon" variant="ghost" onClick={() => setOpen(false)} aria-label="Close chat" className="text-primary-foreground hover:bg-white/15">
                 <X className="size-5" />
               </Button>
             )}
           </header>
           {mode === "admin" && reviewItems.length > 0 && (
-            <div className="border-b border-border bg-muted/40 p-3">
+            <div className="max-h-[22dvh] overflow-y-auto border-b border-border bg-muted/40 p-3">
               <p className="mb-2 text-xs font-semibold text-muted-foreground">OPEN A PENDING RECORD</p>
               <div className="flex flex-wrap gap-2">
                 {reviewItems.map((item) => (
@@ -147,7 +147,7 @@ export function HomeStaffAI({
               </div>
             </div>
           )}
-          <div className={mode === "admin" ? "max-h-80 space-y-3 overflow-y-auto p-4" : "min-h-0 flex-1 space-y-3 overflow-y-auto p-4"}>
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
             {messages.map((message, index) => (
               <div key={index} className={`max-w-[90%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm leading-6 ${message.role === "user" ? "ml-auto bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>
                 {message.content}
