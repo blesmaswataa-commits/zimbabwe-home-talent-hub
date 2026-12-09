@@ -86,15 +86,15 @@ function Index() {
               {t("hero.description")}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link to="/jobs" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-extrabold text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
-                <Search className="size-4" aria-hidden="true" /> Find a Job
+              <Link to="/explore" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-extrabold text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
+                <Search className="size-4" aria-hidden="true" /> Explore marketplace
               </Link>
-              <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white/15">
-                <Users className="size-4" aria-hidden="true" /> Create Free Worker Profile
+              <Link to="/auth" search={{ next: "profile" }} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white/15">
+                <Users className="size-4" aria-hidden="true" /> Create HomeStaff account
               </Link>
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-white/75">
-              <span className="inline-flex items-center gap-2"><BadgeCheck className="size-4 text-gold" /> Search by role and location</span>
+              <span className="inline-flex items-center gap-2"><BadgeCheck className="size-4 text-gold" /> Search across every category</span>
               <span className="inline-flex items-center gap-2"><House className="size-4 text-gold" /> Across Zimbabwe</span>
             </div>
           </div>
@@ -102,30 +102,11 @@ function Index() {
           <div className="w-full lg:pl-2">
             <div className="rounded-[1.75rem] border border-white/60 bg-white p-4 text-navy shadow-[0_24px_80px_-24px_rgba(0,0,0,0.55)] sm:p-6">
               <div className="mb-5 flex items-start gap-3">
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary">
-                  <Users className="size-6" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">Start your search</p>
-                  <h2 className="mt-1 text-xl font-extrabold tracking-tight text-navy sm:text-2xl">Find household workers</h2>
-                  <p className="mt-1 text-sm leading-6 text-muted-foreground">Discover profiles by role and location.</p>
-                </div>
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary"><Search className="size-6" aria-hidden="true" /></span>
+                <div><p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">HomeStaff marketplace</p><h2 className="mt-1 text-xl font-extrabold tracking-tight text-navy sm:text-2xl">Find what you need</h2><p className="mt-1 text-sm leading-6 text-muted-foreground">Jobs, workers, property, stays, services and more across Zimbabwe.</p></div>
               </div>
               <SearchBar />
-              <div className="mt-5 border-t border-border pt-4">
-                <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">Popular searches</p>
-                <div className="flex flex-wrap gap-2">
-                  {HOME_CATEGORIES.slice(0, 4).map((item) => (
-                    <Link key={item.key} to="/workers" search={{ category: item.category }} className="rounded-full border border-border bg-surface-muted px-3.5 py-2 text-xs font-bold text-navy transition hover:border-primary/40 hover:bg-primary-soft hover:text-primary">
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-              <Link to="/explore" className="mt-5 flex min-h-11 items-center justify-between gap-3 rounded-xl bg-surface-muted px-4 py-3 text-sm font-bold text-navy transition hover:bg-primary-soft">
-                <span>Explore all HomeStaff categories</span>
-                <ArrowRight className="size-4 shrink-0 text-primary" aria-hidden="true" />
-              </Link>
+              
             </div>
             <p className="mt-4 text-center text-xs font-medium text-white/70">A simpler way to find help, work and services in Zimbabwe.</p>
           </div>
