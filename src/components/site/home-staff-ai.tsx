@@ -141,7 +141,7 @@ export function HomeStaffAI({
               <div className="flex flex-wrap gap-2">
                 {reviewItems.map((item) => (
                   <Button key={`${item.kind}-${item.id}`} type="button" size="sm" variant="outline" onClick={() => onReview?.(item.kind, item.id)}>
-                    {item.kind === "worker" ? "Worker" : item.kind === "vacancy" ? "Vacancy" : "Service listing"}: {item.label}
+                    {item.kind === "worker" ? "Worker" : item.kind === "vacancy" ? "Vacancy" : item.kind === "service-listing" ? "Service listing" : item.kind === "support" ? "Support case" : "Safety report"}: {item.label} <span className="font-mono text-[10px] opacity-70">{item.id}</span>
                   </Button>
                 ))}
               </div>
