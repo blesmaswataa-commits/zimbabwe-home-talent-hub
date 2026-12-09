@@ -40,7 +40,8 @@ function JobsPage() {
         </div>
         {filtered.length === 0 ? (
           <EmptyState icon={SearchX} title={jobs.length === 0 ? "No approved vacancies yet" : "No matching vacancies"}>
-            <p>{jobs.length === 0 ? "Employers' vacancies will appear here after HomeStaff reviews and approves them. Check back soon." : "Try another search or clear one of your filters."}</p>
+            <p>{jobs.length === 0 ? "New employer vacancies will appear here as soon as HomeStaff approves them. While you wait, create a free worker profile so employers can discover you." : "Try another search or clear one of your filters."}</p>
+            {jobs.length === 0 && <Link to="/register" className="mt-5 inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground">Create my free worker profile <ArrowRight className="ml-2 size-4" /></Link>}
           </EmptyState>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
