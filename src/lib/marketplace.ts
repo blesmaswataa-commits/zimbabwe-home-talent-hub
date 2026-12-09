@@ -5,11 +5,11 @@ import type { Database } from '@/integrations/supabase/types';
 export const BOOST_PLANS = { featured: { days: 7, price: 1 }, premium: { days: 30, price: 3 } } as const;
 export const phoneSchema = z.string().trim().regex(/^\+?[0-9 ()-]{9,20}$/, 'Enter a valid phone number, including country code.').transform(v => { const n = v.replace(/\D/g, ''); return n.startsWith('0') ? `263${n.slice(1)}` : n; });
 export const registrationSchema = z.object({
- name: z.string().trim().min(2).max(100), age: z.preprocess(v => v === '' || v === undefined ? null : Number(v), z.number().int().min(18).max(100).nullable()), phone: phoneSchema,
+ name: z.string().trim().min(2).max(100), phone: phoneSchema,
  category: z.enum(CATEGORIES.map(c => c.id)), city: z.string().trim().min(2).max(80), suburb: z.string().trim().min(2).max(80),
  experience: z.coerce.number().int().min(0).max(70), salary: z.coerce.number().positive().max(10000),
  arrangement: z.enum(['live_in','live_out','either']), availability: z.enum(['immediate','two_weeks','one_month']),
- intro: z.string().trim().min(20).max(1500), reference_notes: z.string().trim().max(1500).default(''), consent: z.literal('on'), website: z.string().max(0).default(''),
+ intro: z.string().trim().min(50, 'Tell employers a little more about your experience and the work you can do (at least 50 characters).').max(1500), reference_notes: z.string().trim().max(1500).default(''), consent: z.literal('on'), website: z.string().max(0).default(''),
 });
 export const messageSchema = z.object({ name: z.string().trim().min(2).max(100), contact: z.string().trim().min(5).max(150), message: z.string().trim().min(10).max(2000), kind: z.enum(['support','report']), worker_id: z.string().uuid().nullable(), website: z.string().max(0).default('') });
 export const interviewSchema = z.object({ worker_id: z.string().uuid(), employer_name: z.string().trim().min(2).max(100), contact: z.string().trim().min(5).max(150), preferred_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(v => { const date = new Date(`${v}T23:59:59Z`); return Number.isFinite(date.getTime()) && date.getTime() >= Date.now(); }, 'Choose today or a future date.'), message: z.string().trim().max(2000), website: z.string().max(0).default('') });
