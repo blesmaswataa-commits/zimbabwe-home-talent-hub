@@ -15,4 +15,12 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  // Ensure staging builds target the existing staging Worker, not an auto-generated name.
+  nitro: {
+    cloudflare: {
+      wrangler: {
+        name: "homestaff-staging",
+      },
+    },
+  },
 });
