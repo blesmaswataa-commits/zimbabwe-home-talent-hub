@@ -127,16 +127,18 @@ function ProfilePage() {
     finally { setSaving(false); }
   }
 
-  async function publicImage(path: string | null) {
+  async function privateImage(path: string | null) {
     if (!path) return "";
-    return supabase.storage.from("homestaff-profile-media").getPublicUrl(path).data.publicUrl;
+    const result = await supabase.storage.from("homestaff-profile-media").createSignedUrl(path, 3600);
+    if (result.error || !result.data) return "";
+    return result.data.signedUrl;
   }
 
   const [storedPhotoUrl, setStoredPhotoUrl] = useState("");
   const [storedLogoUrl, setStoredLogoUrl] = useState("");
   useEffect(() => {
     let active = true;
-    void Promise.all([publicImage(profile.profile_photo_path), publicImage(profile.business_logo_path)]).then(([p,l]) => {
+    void Promise.all([privateImage(profile.profile_photo_path), privateImage(profile.business_logo_path)]).then(([p,l]) => {
       if (active) { setStoredPhotoUrl(p); setStoredLogoUrl(l); }
     });
     return () => { active = false; };
