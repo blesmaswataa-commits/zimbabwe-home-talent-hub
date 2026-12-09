@@ -9,6 +9,15 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+const supabaseRuntimeVars = {
+  ...(process.env.VITE_SUPABASE_URL
+    ? { SUPABASE_URL: process.env.VITE_SUPABASE_URL }
+    : {}),
+  ...(process.env.VITE_SUPABASE_PUBLISHABLE_KEY
+    ? { SUPABASE_PUBLISHABLE_KEY: process.env.VITE_SUPABASE_PUBLISHABLE_KEY }
+    : {}),
+};
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
@@ -16,10 +25,12 @@ export default defineConfig({
     server: { entry: "server" },
   },
   // Ensure staging builds target the existing staging Worker, not an auto-generated name.
+  // Keep the runtime Supabase variables in generated Wrangler config so deploys cannot drop them.
   nitro: {
     cloudflare: {
       wrangler: {
         name: "homestaff-staging",
+        vars: supabaseRuntimeVars,
       },
     },
   },
