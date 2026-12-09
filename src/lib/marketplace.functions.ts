@@ -241,7 +241,9 @@ export const getAdminData = createServerFn({ method: "POST" })
         client.from("interview_events").select("*").order("created_at", { ascending: false }),
         client.from("worker_moderation_events").select("*").order("created_at", { ascending: false }).limit(100),
       ]);
-    [workers, privateRows, payments, interviews, inbox, settings, interviewEvents, moderationEvents].forEach((r) =>
+    // Moderation history is an optional legacy table on some existing deployments.
+    // A missing table must not prevent an administrator from opening the dashboard.
+    [workers, privateRows, payments, interviews, inbox, settings, interviewEvents].forEach((r) =>
       check(r.error),
     );
     const jobDb = supabaseAdmin as unknown as {
