@@ -8,9 +8,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; welcome?: "employer"; next?: "interviews" | "register" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" | "requests" } => ({
+  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; welcome?: "employer"; next?: "interviews" | "register" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" | "requests"; jobId?: string } => ({
     ...(s["recovery"] === true || s["recovery"] === "true" ? { recovery: true } : {}),
     ...(s["welcome"] === "employer" ? { welcome: "employer" } : {}),
+    ...(typeof s["jobId"] === "string" && /^[0-9a-f-]{36}$/i.test(s["jobId"]) ? { jobId: s["jobId"] } : {}),
     ...(s["next"] === "interviews" || s["next"] === "register" || s["next"] === "post-job" || s["next"] === "shortlist" || s["next"] === "applications" || s["next"] === "saved-jobs" || s["next"] === "my-vacancies" || s["next"] === "account" || s["next"] === "list" || s["next"] === "billing" || s["next"] === "requests" ? { next: s["next"] as "interviews" | "register" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" | "requests" } : {}),
   }),
   head: () => ({ meta: [...meta("Secure sign in — HomeStaff Zimbabwe", "Sign in to manage your HomeStaff account.").meta, { name: "robots", content: "noindex" }] }),
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/auth")({
 function Auth() {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const { recovery, next, welcome } = Route.useSearch();
+  const { recovery, next, welcome, jobId } = Route.useSearch();
   const [mode, setMode] = useState<"signin" | "signup" | "reset" | "recovery">(recovery ? "recovery" : "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,14 +38,15 @@ function Auth() {
     if (!data.user) return;
     const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
     if (role.error) throw role.error;
-    const target = preferred === "register" ? "/register" : preferred === "post-job" ? "/post-job" : preferred === "account" ? "/account" : next === "register" ? "/register" : next === "list" ? "/list" : next === "billing" ? "/billing" : next === "requests" ? "/requests" : next === "post-job" ? "/post-job"
+    const target = jobId ? "/vacancy" : preferred === "register" ? "/register" : preferred === "post-job" ? "/post-job" : preferred === "account" ? "/account" : next === "register" ? "/register" : next === "list" ? "/list" : next === "billing" ? "/billing" : next === "requests" ? "/requests" : next === "post-job" ? "/post-job"
       : next === "shortlist" ? "/shortlist"
       : next === "applications" ? "/applications"
       : next === "saved-jobs" ? "/saved-jobs"
       : next === "my-vacancies" ? "/my-vacancies"
       : next === "interviews" ? "/interviews"
       : role.data ? "/admin" : "/account";
-    if (target === "/account" && (preferred === "account" || welcome === "employer")) await navigate({ to: "/account", search: { welcome: "employer" }, replace: true });
+    if (jobId) await navigate({ to: "/vacancy", search: { jobId }, replace: true });
+    else if (target === "/account" && (preferred === "account" || welcome === "employer")) await navigate({ to: "/account", search: { welcome: "employer" }, replace: true });
     else await navigate({ to: target, replace: true });
   }
 
@@ -52,11 +54,12 @@ function Auth() {
     if (!recovery) void supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
       const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
-      const target = welcome === "employer" ? "/account" : next === "register" ? "/register" : next === "list" ? "/list" : next === "billing" ? "/billing" : next === "post-job" ? "/post-job" : next === "shortlist" ? "/shortlist" : next === "applications" ? "/applications" : next === "saved-jobs" ? "/saved-jobs" : next === "my-vacancies" ? "/my-vacancies" : next === "interviews" ? "/interviews" : role.data ? "/admin" : "/account";
-      if (welcome === "employer") await navigate({ to: "/account", search: { welcome: "employer" }, replace: true });
+      const target = jobId ? "/vacancy" : welcome === "employer" ? "/account" : next === "register" ? "/register" : next === "list" ? "/list" : next === "billing" ? "/billing" : next === "post-job" ? "/post-job" : next === "shortlist" ? "/shortlist" : next === "applications" ? "/applications" : next === "saved-jobs" ? "/saved-jobs" : next === "my-vacancies" ? "/my-vacancies" : next === "interviews" ? "/interviews" : role.data ? "/admin" : "/account";
+      if (jobId) await navigate({ to: "/vacancy", search: { jobId }, replace: true });
+      else if (welcome === "employer") await navigate({ to: "/account", search: { welcome: "employer" }, replace: true });
       else await navigate({ to: target, replace: true });
     });
-  }, [navigate, recovery, next, welcome]);
+  }, [navigate, recovery, next, welcome, jobId]);
 
   async function send(e: FormEvent) {
     e.preventDefault();
