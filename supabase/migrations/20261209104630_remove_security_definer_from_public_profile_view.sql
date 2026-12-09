@@ -4,7 +4,7 @@ DROP POLICY IF EXISTS "Public profile fields readable" ON public.homestaff_profi
 CREATE POLICY "Public profile fields readable"
 ON public.homestaff_profiles
 FOR SELECT
-TO anon, authenticated
+TO anon
 USING (true);
 
 GRANT SELECT (
