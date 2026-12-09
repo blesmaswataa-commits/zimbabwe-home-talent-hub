@@ -1,10 +1,13 @@
 name: Deploy HomeStaff staging to Cloudflare
 
 on:
-  push:
-    branches:
-      - homestaff-staging
   workflow_dispatch:
+    inputs:
+      confirm_staging_deploy:
+        description: "Confirm deployment to the staging Worker (currently connected to production Supabase)"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -12,25 +15,35 @@ permissions:
 jobs:
   deploy-staging:
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - name: Check out staging source
         uses: actions/checkout@v4
 
-      - name: Skip deployment until required GitHub secrets are configured
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN == '' || secrets.VITE_SUPABASE_URL == '' || secrets.VITE_SUPABASE_PUBLISHABLE_KEY == '' }}
+      - name: Stop unless deployment is explicitly confirmed
+        if: ${{ inputs.confirm_staging_deploy != true }}
         run: |
-          echo "::notice::Deployment skipped. Add CLOUDFLARE_API_TOKEN, VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY as GitHub Actions secrets, then run this workflow manually."
+          echo "::notice::Deployment was not confirmed. No build or deployment was performed."
+
+      - name: Check required deployment secrets
+        if: ${{ inputs.confirm_staging_deploy == true && (env.CLOUDFLARE_API_TOKEN == '' || env.VITE_SUPABASE_URL == '' || env.VITE_SUPABASE_PUBLISHABLE_KEY == '') }}
+        run: |
+          echo "::error::Deployment confirmed, but one or more required GitHub Actions secrets are missing."
+          exit 1
 
       - name: Set up Bun
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_PUBLISHABLE_KEY != '' }}
+        if: ${{ inputs.confirm_staging_deploy == true }}
         uses: oven-sh/setup-bun@v2
 
       - name: Install dependencies
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_PUBLISHABLE_KEY != '' }}
+        if: ${{ inputs.confirm_staging_deploy == true }}
         run: bun install --frozen-lockfile
 
       - name: Build HomeStaff
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_PUBLISHABLE_KEY != '' }}
+        if: ${{ inputs.confirm_staging_deploy == true }}
         run: bun run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
@@ -39,7 +52,7 @@ jobs:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
       - name: Deploy to the HomeStaff staging Worker
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_PUBLISHABLE_KEY != '' }}
+        if: ${{ inputs.confirm_staging_deploy == true }}
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
