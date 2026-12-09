@@ -315,11 +315,12 @@ export const confirmHomeStaffAIAction = createServerFn({ method: "POST" })
 
     if (data.kind === "worker") {
       if (data.status === "resolved") throw new Error("Invalid worker action.");
-      const updated = await supabaseAdmin.from("workers")
-        .update({ status: data.status }).eq("id", data.id).eq("status", "pending")
-        .select("id").maybeSingle();
+      const updated = await context.supabase.rpc("admin_moderate_worker", {
+        _worker_id: data.id,
+        _new_status: data.status,
+        _note: data.note,
+      });
       if (updated.error) throw new Error("Worker moderation failed: " + updated.error.message);
-      if (!updated.data) throw new Error("This worker is no longer pending. Refresh the queue before trying again.");
     } else if (data.kind === "vacancy") {
       if (data.status === "resolved") throw new Error("Invalid vacancy action.");
       const pendingJob = await supabaseAdmin.from("job_posts")
