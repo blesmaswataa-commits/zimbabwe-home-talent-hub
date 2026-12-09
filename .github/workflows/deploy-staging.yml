@@ -1,6 +1,9 @@
 name: Deploy HomeStaff staging to Cloudflare
 
 on:
+  push:
+    branches:
+      - homestaff-staging
   workflow_dispatch:
     inputs:
       confirm_staging_deploy:
@@ -23,27 +26,22 @@ jobs:
       - name: Check out staging source
         uses: actions/checkout@v4
 
-      - name: Stop unless deployment is explicitly confirmed
-        if: ${{ inputs.confirm_staging_deploy != true }}
-        run: |
-          echo "::notice::Deployment was not confirmed. No build or deployment was performed."
-
       - name: Check required deployment secrets
-        if: ${{ inputs.confirm_staging_deploy == true && (env.CLOUDFLARE_API_TOKEN == '' || env.VITE_SUPABASE_URL == '' || env.VITE_SUPABASE_PUBLISHABLE_KEY == '') }}
+        if: ${{ (github.event_name == 'push' || inputs.confirm_staging_deploy == true) && (env.CLOUDFLARE_API_TOKEN == '' || env.VITE_SUPABASE_URL == '' || env.VITE_SUPABASE_PUBLISHABLE_KEY == '') }}
         run: |
           echo "::error::Deployment confirmed, but one or more required GitHub Actions secrets are missing."
           exit 1
 
       - name: Set up Bun
-        if: ${{ inputs.confirm_staging_deploy == true }}
+        if: ${{ (github.event_name == 'push' || inputs.confirm_staging_deploy == true) }}
         uses: oven-sh/setup-bun@v2
 
       - name: Install dependencies
-        if: ${{ inputs.confirm_staging_deploy == true }}
+        if: ${{ (github.event_name == 'push' || inputs.confirm_staging_deploy == true) }}
         run: bun install --frozen-lockfile
 
       - name: Build HomeStaff
-        if: ${{ inputs.confirm_staging_deploy == true }}
+        if: ${{ (github.event_name == 'push' || inputs.confirm_staging_deploy == true) }}
         run: bun run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
@@ -52,7 +50,7 @@ jobs:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
       - name: Deploy to the HomeStaff staging Worker
-        if: ${{ inputs.confirm_staging_deploy == true }}
+        if: ${{ (github.event_name == 'push' || inputs.confirm_staging_deploy == true) }}
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
