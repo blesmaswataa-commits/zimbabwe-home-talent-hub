@@ -59,7 +59,7 @@ function JobsPage() {
                 </div>
                 <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
                   <div className="flex gap-3 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1"><Eye className="size-3.5" />{job.views}</span><span className="inline-flex items-center gap-1"><Heart className="size-3.5" />{job.likes}</span><span className="inline-flex items-center gap-1"><BriefcaseBusiness className="size-3.5" />{job.applications}</span></div>
-                  <a href={`/jobs/${job.id}`} className="inline-flex items-center gap-1 text-sm font-bold text-primary">View job <ArrowRight className="size-4" /></a>
+                  <a href={`/vacancy?jobId=${encodeURIComponent(job.id)}`} className="inline-flex items-center gap-1 text-sm font-bold text-primary">View job <ArrowRight className="size-4" /></a>
                 </div>
               </article>
             ))}
