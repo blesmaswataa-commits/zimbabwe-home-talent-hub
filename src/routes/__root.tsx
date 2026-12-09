@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
@@ -134,7 +135,7 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-function AdminAIShortcut() {
+function AdminAIShortcut({ hidePublic = false }: { hidePublic?: boolean }) {
   const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
     let active = true;
@@ -152,7 +153,7 @@ function AdminAIShortcut() {
     });
     return () => { active = false; subscription.unsubscribe(); };
   }, []);
-  if (!isAdmin) return <HomeStaffAI mode="public" />;
+  if (!isAdmin) return hidePublic ? null : <HomeStaffAI mode="public" />;
   return (
     <div className="fixed bottom-5 right-4 z-50">
       <Button asChild className="h-14 rounded-full px-5 shadow-xl">
@@ -166,6 +167,7 @@ function AdminAIShortcut() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const router = useRouter();
 
   useEffect(() => {
@@ -187,7 +189,7 @@ function RootComponent() {
           <Outlet />
         </main>
         <SiteFooter />
-        <AdminAIShortcut />
+        <AdminAIShortcut hidePublic={pathname === "/"} />
       </div>
       </LanguageProvider>
     </QueryClientProvider>
