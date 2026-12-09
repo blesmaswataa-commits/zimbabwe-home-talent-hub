@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { useShortlist } from "@/lib/shortlist";
 import { WorkerCard } from "@/components/site/worker-card";
 import { meta } from "@/components/site/page";
-import { SearchBar } from "@/components/site/search-bar";
 import { EmptyState } from "@/components/site/empty-state";
 import { AVAILABILITY_LABEL, CATEGORIES, LOCATIONS, searchWorkers } from "@/lib/workers";
 import { useLanguage } from "@/lib/language";
@@ -61,7 +60,7 @@ function WorkersPage() {
 
   return (
     <>
-      <section className="border-b border-border bg-surface-muted"><div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8"><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary"><span className="h-px w-5 bg-gold" />{t("workers.marketplace")}</p><h1 className="mt-3 max-w-2xl text-3xl font-extrabold tracking-tight text-navy md:text-4xl">{t("workers.title")}</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground md:text-base">{t("workers.description")}</p><div className="mt-7 max-w-4xl"><SearchBar initialCategory={search.category} initialLocation={search.location} /></div></div></section>
+      <section className="border-b border-border bg-surface-muted"><div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8"><p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary"><span className="h-px w-5 bg-gold" />{t("workers.marketplace")}</p><h1 className="mt-3 max-w-2xl text-3xl font-extrabold tracking-tight text-navy md:text-4xl">{t("workers.title")}</h1><p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground md:text-base">{t("workers.description")}</p></div></section>
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-12 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted-foreground"><strong className="text-navy">{results.length}</strong> {results.length === 1 ? "worker" : "workers"} found{activeCount > 0 ? " " + t("workers.withFilters") : ""}</p><Link to="/shortlist" className="inline-flex items-center gap-2 text-sm font-bold text-primary"><Bookmark className="size-4" />{t("workers.shortlist")} ({ids.length})</Link></div>
         <div className="mt-6 grid gap-7 lg:grid-cols-[250px_minmax(0,1fr)]">
