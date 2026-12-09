@@ -4,7 +4,21 @@
 let lastCapturedError: { error: unknown; at: number } | undefined;
 const TTL_MS = 5_000;
 
+function isExpectedClientDisconnect(error: unknown): boolean {
+  let current: unknown = error;
+  for (let depth = 0; depth < 5 && current != null; depth++) {
+    if (current instanceof Error) {
+      if (current.name === "AbortError" || /client has disconnected|request was cancelled|request was canceled/i.test(current.message)) return true;
+      current = current.cause;
+    } else {
+      break;
+    }
+  }
+  return false;
+}
+
 function record(error: unknown) {
+  if (isExpectedClientDisconnect(error)) return;
   lastCapturedError = { error, at: Date.now() };
 }
 
@@ -54,6 +68,10 @@ function isErrorLike(value: unknown): value is Error {
 // recorded for consumeLastCapturedError and expanded before serialization.
 const originalConsoleError = console.error.bind(console);
 console.error = (...args: unknown[]) => {
+  // A browser closing a request while SSR is still streaming is a normal
+  // disconnect, not an application fault. Keep it out of Cloudflare's issue
+  // counter so genuine server errors remain visible.
+  if (args.some(isExpectedClientDisconnect)) return;
   const expanded = args.map((arg) => {
     if (!isErrorLike(arg)) return arg;
     record(arg);
