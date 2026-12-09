@@ -8,7 +8,9 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { MessageCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -132,6 +134,36 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function AdminAIShortcut() {
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    let active = true;
+    async function checkAdmin(userId: string) {
+      const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
+      if (active) setIsAdmin(!error && data === true);
+    }
+    void supabase.auth.getUser().then(({ data }) => {
+      if (data.user) void checkAdmin(data.user.id);
+      else if (active) setIsAdmin(false);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) void checkAdmin(session.user.id);
+      else if (active) setIsAdmin(false);
+    });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, []);
+  if (!isAdmin) return <HomeStaffAI mode="public" />;
+  return (
+    <div className="fixed bottom-5 right-4 z-50">
+      <Button asChild className="h-14 rounded-full px-5 shadow-xl">
+        <Link to="/admin" aria-label="Open HomeStaff Admin AI">
+          <MessageCircle className="mr-2 size-5" /> Admin HomeStaff AI
+        </Link>
+      </Button>
+    </div>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
@@ -155,7 +187,7 @@ function RootComponent() {
           <Outlet />
         </main>
         <SiteFooter />
-        <HomeStaffAI mode="public" />
+        <AdminAIShortcut />
       </div>
       </LanguageProvider>
     </QueryClientProvider>
