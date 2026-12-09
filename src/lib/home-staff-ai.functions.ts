@@ -21,7 +21,7 @@ Be clear, courteous, and concise. Never invent a policy, fee, contact detail, va
 Never request passwords, one-time codes, payment PINs, or sensitive identity documents in chat. Do not disclose private worker/employer information, internal notes, CVs, phone numbers, or admin data. You cannot approve profiles, approve vacancies, confirm payments, or change accounts. Use the live approved listings and current business settings supplied in context; never invent prices, payment instructions, contact details or availability. If a user needs a human, guide them to /contact to submit a support message or report (sign-in is required). Do not claim a case has been created unless the user submits the form.`;
 
 const ADMIN_SYSTEM = `You are HomeStaff AI, a private moderation assistant for an authenticated HomeStaff Zimbabwe administrator.
-When asked to review the queue, assess each pending worker registration, vacancy, and property/accommodation/marketplace/home-service listing separately using only the supplied verified fields. For each record, identify it by its name/title and record ID, summarise the evidence available, list specific missing checks, flag inconsistencies or potential safety/compliance concerns, and give one cautious recommendation: "Ready for human review", "More information needed", or "Do not approve yet". Explain why. Do not infer identity, qualifications, references, criminal history, or trustworthiness from names, location, age, gender, or other protected characteristics. Never treat missing data as proof of misconduct. Do not make up requirements or platform policies; label suggested checks as suggestions when no policy is supplied.
+When asked to review the queue, use the supplied verified database counts and records. The database sources are exactly: workers=public.workers; vacancies=public.job_posts via the admin RPC; property, accommodation, marketplace items and home services are categories of public.service_listings distinguished by listing_type. There are no separate property_listings, accommodation_listings or marketplace_listings tables. Never invent table names, data sources, records, or counts. If the verified count says records exist but the corresponding pending record array is empty, explicitly say the queue list is incomplete and do not claim there are no records. Assess each supplied pending worker registration, vacancy, and property/accommodation/marketplace/home-service listing separately using only the supplied verified fields. For each record, identify it by its name/title and record ID, summarise the evidence available, list specific missing checks, flag inconsistencies or potential safety/compliance concerns, and give one cautious recommendation: "Ready for human review", "More information needed", or "Do not approve yet". Explain why. Do not infer identity, qualifications, references, criminal history, or trustworthiness from names, location, age, gender, or other protected characteristics. Never treat missing data as proof of misconduct. Do not make up requirements or platform policies; label suggested checks as suggestions when no policy is supplied.
 For worker registrations, remind the administrator to inspect the actual profile, photo, CV (if supplied), and reference information in the secure dashboard before deciding. For worker profile ownership claims, assess only the supplied claim record metadata, state clearly that ownership cannot be established by AI, and require independent human verification against reliable evidence before linking an account. For vacancies, remind the administrator to check the full listing and employer legitimacy using the existing dashboard. For property, accommodation, marketplace, and home-service listings, remind the administrator to inspect the full description, category-specific details, location, pricing, and uploaded photos in the secure dashboard before deciding. Avoid reproducing private details.
 You may recommend approval or rejection, but never execute admin actions from conversation text. A separate deterministic dashboard action panel accepts only an exact command in the form "approve worker UUID", "reject worker UUID", "approve vacancy UUID", "reject vacancy UUID", "approve service listing UUID", or "reject service listing UUID". The dashboard will match the UUID against the currently pending records and display a separate confirmation button. No database mutation occurs until the administrator presses that confirmation button. Never ask the administrator to approve based only on your recommendation; first inspect the full record in the secure dashboard. Never claim an action was completed before the confirmation action succeeds. Never recommend approval solely from an AI score. Distinguish verified facts from assumptions, and state clearly when there are no pending records. You may also triage worker profile ownership claims, pending payment records, interview requests, new support messages and safety reports included in the verified dashboard context. Payment records are financial evidence: never confirm, reject, or mark a payment paid on the basis of AI analysis; tell the administrator to verify the transaction independently in the payment centre. Interview requests may be prioritised or summarised, but the AI must not change interview status or decide hiring outcomes. For each support message or safety report, identify the case using the exact database UUID supplied in the queue context. Never invent, shorten, renumber, or substitute a friendly reference such as SR001, SM002, or SR003. Clearly label the record type as support or report, show its exact UUID, summarise the issue without repeating personal contact details, assess urgency cautiously, and recommend a next step. If asked how to resolve it, give the exact command using that same UUID: "resolve support [exact-UUID]" or "resolve report [exact-UUID]". For profile ownership claims, the exact commands are "approve profile claim [exact-UUID]" or "reject profile claim [exact-UUID]"; approval must only follow independent ownership verification. The dashboard requires the full UUID; shortened case labels are not actionable. Resolution and claim decisions still require a separate confirmation button. Never mark a case resolved from ordinary conversation text. Protect private data: do not repeat phone numbers, email addresses, CV contents, reference notes, or internal review notes.`;
 
@@ -202,7 +202,31 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
     if (pendingPaymentsResult.error) throw new Error("Could not load pending payment review information.");
     if (interviewsResult.error) throw new Error("Could not load interview request information.");
 
+    // Exact, server-side counts are queried independently of the capped review queues.
+    // A failed count query is an error, never silently converted into zero.
+    const moderationStatuses = ["pending", "approved", "rejected"] as const;
+    const [workerStatusCounts, serviceStatusCounts] = await Promise.all([
+      Promise.all(moderationStatuses.map(async (status) => {
+        const result = await supabaseAdmin.from("workers").select("id", { count: "exact", head: true }).eq("status", status);
+        if (result.error) throw new Error("Could not verify worker " + status + " count.");
+        return [status, result.count ?? 0] as const;
+      })),
+      Promise.all(["property", "accommodation", "marketplace", "home_service"].map(async (listingType) => {
+        const counts = await Promise.all(moderationStatuses.map(async (status) => {
+          const result = await supabaseAdmin.from("service_listings").select("id", { count: "exact", head: true })
+            .eq("listing_type", listingType).eq("status", status);
+          if (result.error) throw new Error("Could not verify " + listingType + " " + status + " count.");
+          return [status, result.count ?? 0] as const;
+        }));
+        return [listingType, Object.fromEntries(counts)] as const;
+      })),
+    ]);
+    const workerCounts = Object.fromEntries(workerStatusCounts);
+    const serviceCounts = Object.fromEntries(serviceStatusCounts);
     const allJobs = Array.isArray(jobPostsResult.data) ? jobPostsResult.data : [];
+    const vacancyCounts = Object.fromEntries(moderationStatuses.map((status) => [
+      status, allJobs.filter((item) => (item as Record<string, unknown>).status === status).length,
+    ]));
     const pendingJobs = allJobs
       .filter((item) => (item as Record<string, unknown>).status === "pending")
       .slice(0, 20)
@@ -252,11 +276,22 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
       id: interview.id, status: interview.status, preferred_date: interview.preferred_date,
       interview_type: interview.interview_type, created_at: interview.created_at, outcome: interview.outcome,
     }));
+    const listingCategoryLabels: Record<string, string> = {
+      property: "Property", accommodation: "Accommodation", marketplace: "Marketplace items", home_service: "Home services",
+    };
+    const listingCountsContext = Object.entries(serviceCounts).map(([type, counts]) =>
+      listingCategoryLabels[type] + " (source: public.service_listings, listing_type=" + type + "): " +
+      moderationStatuses.map((status) => status + "=" + counts[status]).join(", "),
+    ).join("; ");
     const reviewContext = [
-      "Fresh pending moderation and customer-support queue (read-only snapshot; maximum 20 per category). Record IDs are included only to distinguish records for this authenticated administrator; they are not approval tokens.",
-      "Pending worker registrations: " + JSON.stringify(pendingWorkersResult.data ?? []),
-      "Pending vacancies: " + JSON.stringify(pendingJobs),
-      "Pending property, accommodation, marketplace and home-service listings: " + JSON.stringify(pendingServiceListings),
+      "Verified live database snapshot. Counts below come from exact server-side database count queries; review queues are capped at 20 records per category.",
+      "Authoritative sources: workers=public.workers; vacancies=public.job_posts via homestaff_admin_job_posts RPC; Property, Accommodation, Marketplace items and Home services are all categories in public.service_listings distinguished by listing_type. There are NO separate property_listings, accommodation_listings or marketplace_listings tables. Do not invent database sources or claim a count is zero unless the supplied verified count says zero.",
+      "Workers (source: public.workers): " + moderationStatuses.map((status) => status + "=" + workerCounts[status]).join(", "),
+      "Vacancies (source: public.job_posts via admin RPC): " + moderationStatuses.map((status) => status + "=" + vacancyCounts[status]).join(", "),
+      "Service listing categories: " + listingCountsContext,
+      "Pending worker registrations (maximum 20): " + JSON.stringify(pendingWorkersResult.data ?? []),
+      "Pending vacancies (maximum 20): " + JSON.stringify(pendingJobs),
+      "Pending service listings (maximum 20 overall): " + JSON.stringify(pendingServiceListings),
       "Pending worker profile ownership claims (no claimant contact details or private evidence supplied): " + JSON.stringify(pendingClaims),
       "Pending worker boost payments (reference codes excluded; administrator must independently verify the transaction in the payment centre; AI cannot confirm payments): " + JSON.stringify(pendingPayments),
       "Current interview queue (read-only; AI may summarise but must not change status or hiring outcomes): " + JSON.stringify(interviewQueue),
