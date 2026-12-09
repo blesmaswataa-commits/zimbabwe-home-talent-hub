@@ -95,6 +95,14 @@ export const runHomeStaffOperations = createServerFn({ method: "POST" })
     }
 
     const runId = crypto.randomUUID();
+    const runAudit = await supabaseAdmin.from("homestaff_ai_operations_log").insert({
+      run_id: runId, actor_id: context.userId, operation_type: "operations_review_run",
+      entity_type: "system", entity_id: null,
+      severity: findings.some((finding) => finding.severity === "high") ? "high" : findings.length ? "review" : "info",
+      recommendation: `${findings.length} review finding(s) generated; no record was changed.`,
+      reasons: ["Read-only automated queue checks completed."], action_taken: "none",
+    });
+    if (runAudit.error) throw new Error("The operations review completed but its run audit could not be saved.");
     if (findings.length) {
       const inserted = await supabaseAdmin.from("homestaff_ai_operations_log").insert(
         findings.map((finding) => ({
