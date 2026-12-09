@@ -51,10 +51,10 @@ jobs:
         if: ${{ github.event_name == 'push' || inputs.confirm_staging_deploy == true }}
         run: bun run build
         env:
-          VITE_SUPABASE_URL: https://zmtikcuxuhvtvtcowjla.supabase.co
-          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_JzRhAwHc9N2PAeWXOlRCbQ_QWMAzAg3
-          SUPABASE_URL: https://zmtikcuxuhvtvtcowjla.supabase.co
-          SUPABASE_PUBLISHABLE_KEY: sb_publishable_JzRhAwHc9N2PAeWXOlRCbQ_QWMAzAg3
+          VITE_SUPABASE_URL: https://ulcggdlxtrykvldoaong.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_cFj0i9XTr7AdtalcuvIlqQ_Y7MwCRGw
+          SUPABASE_URL: https://ulcggdlxtrykvldoaong.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_cFj0i9XTr7AdtalcuvIlqQ_Y7MwCRGw
 
       - name: Deploy the generated Nitro Worker configuration
         if: ${{ github.event_name == 'push' || inputs.confirm_staging_deploy == true }}
