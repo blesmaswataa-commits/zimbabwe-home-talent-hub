@@ -8,12 +8,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/language";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; welcome?: "employer"; next?: "interviews" | "register" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" | "requests"; jobId?: string; intent?: "message" } => ({
+  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; welcome?: "employer"; next?: "interviews" | "register" | "profile" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" | "requests"; jobId?: string; intent?: "message" } => ({
     ...(s["recovery"] === true || s["recovery"] === "true" ? { recovery: true } : {}),
     ...(s["welcome"] === "employer" ? { welcome: "employer" } : {}),
     ...(typeof s["jobId"] === "string" && /^[0-9a-f-]{36}$/i.test(s["jobId"]) ? { jobId: s["jobId"] } : {}),
     ...(s["intent"] === "message" ? { intent: "message" as const } : {}),
-    ...(s["next"] === "interviews" || s["next"] === "register" || s["next"] === "post-job" || s["next"] === "shortlist" || s["next"] === "applications" || s["next"] === "saved-jobs" || s["next"] === "my-vacancies" || s["next"] === "account" || s["next"] === "list" || s["next"] === "billing" || s["next"] === "requests" ? { next: s["next"] as "interviews" | "register" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" | "requests" } : {}),
+    ...(s["next"] === "interviews" || s["next"] === "register" || s["next"] === "profile" || s["next"] === "post-job" || s["next"] === "shortlist" || s["next"] === "applications" || s["next"] === "saved-jobs" || s["next"] === "my-vacancies" || s["next"] === "account" || s["next"] === "list" || s["next"] === "billing" || s["next"] === "requests" ? { next: s["next"] as "interviews" | "register" | "profile" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" | "requests" } : {}),
   }),
   head: () => ({ meta: [...meta("Secure sign in — HomeStaff Zimbabwe", "Sign in to manage your HomeStaff account.").meta, { name: "robots", content: "noindex" }] }),
   component: Auth,
@@ -27,19 +27,40 @@ function Auth() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [accountType, setAccountType] = useState<"worker" | "employer">(next === "register" ? "worker" : "employer");
+  const [accountTypes, setAccountTypes] = useState<string[]>(next === "register" ? ["worker"] : ["individual"]);
+  const accountCategories = [
+    ["individual", "Personal use", "Browse HomeStaff and manage your own account."],
+    ["worker", "Find work", "Create a worker profile and apply for jobs."],
+    ["employer", "Hire workers", "Post vacancies and manage applicants."],
+    ["property_owner", "List property", "Advertise property for sale or rent."],
+    ["estate_agent", "Estate agent", "Promote property listings for clients."],
+    ["letting_agent", "Letting agent", "Manage rentals and tenant enquiries."],
+    ["hotel_lodge_guesthouse", "Accommodation provider", "List a hotel, lodge or guesthouse."],
+    ["business", "Business", "Create a business presence on HomeStaff."],
+    ["home_service_provider", "Offer services", "Advertise home and local services."],
+    ["seller", "Buy & sell", "List products and trade with others."],
+    ["property_manager", "Property manager", "Manage properties and related enquiries."],
+    ["property_professional", "Property professional", "Offer property-related professional services."],
+  ] as const;
+  function toggleAccountType(value: string, checked: boolean) {
+    setAccountTypes(current => {
+      if (checked) return value === "individual" ? ["individual"] : [...current.filter(v => v !== "individual"), value];
+      const nextTypes = current.filter(v => v !== value);
+      return nextTypes.length ? nextTypes : ["individual"];
+    });
+  }
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
 
-  async function destination(preferred?: "register" | "post-job" | "account") {
+  async function destination(preferred?: "register" | "profile" | "post-job" | "account") {
     const { data } = await supabase.auth.getUser();
     if (!data.user) return;
     const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
     if (role.error) throw role.error;
-    const target = jobId ? "/vacancy" : preferred === "register" ? "/register" : preferred === "post-job" ? "/post-job" : preferred === "account" ? "/account" : next === "register" ? "/register" : next === "list" ? "/list" : next === "billing" ? "/billing" : next === "requests" ? "/requests" : next === "post-job" ? "/post-job"
+    const target = jobId ? "/vacancy" : preferred === "register" ? "/register" : preferred === "profile" ? "/profile" : preferred === "post-job" ? "/post-job" : preferred === "account" ? "/account" : next === "register" ? "/register" : next === "profile" ? "/profile" : next === "list" ? "/list" : next === "billing" ? "/billing" : next === "requests" ? "/requests" : next === "post-job" ? "/post-job"
       : next === "shortlist" ? "/shortlist"
       : next === "applications" ? "/applications"
       : next === "saved-jobs" ? "/saved-jobs"
@@ -75,13 +96,13 @@ function Auth() {
         const r = await supabase.auth.signUp({
           email: email.trim(), password,
           options: {
-            data: { account_type: accountType },
-            emailRedirectTo: `${window.location.origin}/auth?next=${accountType === "worker" ? "register" : "account"}${accountType === "employer" ? "&welcome=employer" : ""}`,
+            data: { account_types: accountTypes, account_type: accountTypes.includes("worker") ? "worker" : accountTypes.includes("employer") ? "employer" : "individual" },
+            emailRedirectTo: `${window.location.origin}/auth?next=${next === "register" ? "register" : "profile"}`,
           },
         });
         if (r.error) throw r.error;
-        if (r.data.session) await destination(accountType === "worker" ? "register" : "account");
-        else setInfo(accountType === "employer" ? "Check your email and tap the confirmation link. Once verified, you will be taken straight to your HomeStaff employer account." : t("auth.confirm"));
+        if (r.data.session) await destination(next === "register" ? "register" : "profile");
+        else setInfo("Check your email and confirm your address. You will then be taken to your HomeStaff profile to review your selected categories.");
       } else if (mode === "reset") {
         const r = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/auth?recovery=true` });
         if (r.error) throw r.error;
@@ -116,18 +137,16 @@ function Auth() {
         <form onSubmit={send} className="mt-7 space-y-5">
           {mode === "signup" && (
             <fieldset className="space-y-3">
-              <legend className="text-sm font-semibold text-navy">How would you like to get started?</legend>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className={`flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors ${accountType === "worker" ? "border-primary bg-primary-soft" : "border-border"}`}>
-                  <input type="radio" name="accountType" value="worker" checked={accountType === "worker"} onChange={() => setAccountType("worker")} className="mt-1 accent-primary" />
-                  <span><span className="block font-semibold text-navy">Find work</span><span className="mt-1 block text-xs text-muted-foreground">Build your worker profile, upload your CV, browse vacancies and apply for opportunities.</span></span>
-                </label>
-                <label className={`flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors ${accountType === "employer" ? "border-primary bg-primary-soft" : "border-border"}`}>
-                  <input type="radio" name="accountType" value="employer" checked={accountType === "employer"} onChange={() => setAccountType("employer")} className="mt-1 accent-primary" />
-                  <span><span className="block font-semibold text-navy">Hire workers</span><span className="mt-1 block text-xs text-muted-foreground">Post vacancies, find suitable workers, review applications and manage interviews.</span></span>
-                </label>
+              <legend className="text-sm font-semibold text-navy">Create one HomeStaff account for everyone</legend>
+              <p className="text-xs leading-5 text-muted-foreground">What brings you to HomeStaff? Select all that apply. You can change these categories later in your profile, and one account gives you access to the whole marketplace.</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {accountCategories.map(([value, label, description]) => (
+                  <label key={value} className={`flex cursor-pointer gap-3 rounded-xl border p-3 transition-colors ${accountTypes.includes(value) ? "border-primary bg-primary-soft" : "border-border"}`}>
+                    <input type="checkbox" name="accountTypes" value={value} checked={accountTypes.includes(value)} onChange={e => toggleAccountType(value, e.target.checked)} className="mt-1 accent-primary" />
+                    <span><span className="block text-sm font-semibold text-navy">{label}</span><span className="mt-1 block text-xs text-muted-foreground">{description}</span></span>
+                  </label>
+                ))}
               </div>
-              <p className="text-xs text-muted-foreground">Choose one to get started. You can add the other role later in your profile and use both worker and employer features with the same account — no second registration is needed.</p>
             </fieldset>
           )}
           {mode !== "recovery" && <Field label={t("auth.email")}><input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} /></Field>}
