@@ -144,6 +144,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/how-it-works': typeof HowItWorksRoute
   '/jobs': typeof JobsRoute
+  '/jobs/$jobId': typeof JobsJobIdRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
@@ -164,6 +165,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/how-it-works': typeof HowItWorksRoute
   '/jobs': typeof JobsRoute
+  '/jobs/$jobId': typeof JobsJobIdRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
@@ -203,6 +205,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/how-it-works'
     | '/jobs'
+    | '/jobs/$jobId'
     | '/pricing'
     | '/privacy'
     | '/register'
@@ -222,6 +225,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/how-it-works'
     | '/jobs'
+    | '/jobs/$jobId'
     | '/pricing'
     | '/privacy'
     | '/register'
