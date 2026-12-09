@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { activeListing, BOOST_PLANS, phoneSchema, isEmployerAccount } from '@/lib/marketplace';
+import { activeListing, BOOST_PLANS, phoneSchema, isEmployerAccount, registrationSchema } from '@/lib/marketplace';
 import { CATEGORIES, searchWorkers, type Worker } from '@/lib/workers';
 describe('Operating rules',()=>{
  it('7-day featured costs $1',()=>{expect(BOOST_PLANS.featured.price).toBe(1);expect(BOOST_PLANS.featured.days).toBe(7);});
