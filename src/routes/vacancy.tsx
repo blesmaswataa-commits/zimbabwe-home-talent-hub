@@ -24,7 +24,8 @@ function JobDetailPage() {
   const navigate = useNavigate();
   const createConversation = useServerFn(startConversation);
   const [signedIn, setSignedIn] = useState(false);
-  const [chatBusy, setChatBusy] = useState(false);\n  const autoMessageStarted = useRef(false);
+  const [chatBusy, setChatBusy] = useState(false);
+  const autoMessageStarted = useRef(false);
   const { data: jobs } = useSuspenseQuery(publicJobPostsQuery);
   const job = jobs.find((item) => item.id === jobId);
   const recordView = useServerFn(recordPublicJobView);
@@ -42,7 +43,16 @@ function JobDetailPage() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [interactionBusy, setInteractionBusy] = useState(false);
   const visibleJobId = job?.id;
-  useEffect(() => { void supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user)); }, []);\n  useEffect(() => {\n    if (!signedIn || intent !== "message" || !job || autoMessageStarted.current) return;\n    autoMessageStarted.current = true;\n    setChatBusy(true);\n    void createConversation({ data: { targetType: "vacancy", targetId: job.id } })\n      .then(() => navigate({ to: "/inbox" }))\n      .catch((e) => setSaveError(e instanceof Error ? e.message : "Could not open chat. Please use Message employer to try again."))\n      .finally(() => setChatBusy(false));\n  }, [signedIn, intent, job, createConversation, navigate]);
+  useEffect(() => { void supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user)); }, []);
+  useEffect(() => {
+    if (!signedIn || intent !== "message" || !job || autoMessageStarted.current) return;
+    autoMessageStarted.current = true;
+    setChatBusy(true);
+    void createConversation({ data: { targetType: "vacancy", targetId: job.id } })
+      .then(() => navigate({ to: "/inbox" }))
+      .catch((e) => setSaveError(e instanceof Error ? e.message : "Could not open chat. Please use Message employer to try again."))
+      .finally(() => setChatBusy(false));
+  }, [signedIn, intent, job, createConversation, navigate]);
   useEffect(() => {
     if (!visibleJobId) return;
     void recordView({ data: { id: visibleJobId } }).catch(() => undefined);
