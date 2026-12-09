@@ -49,6 +49,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
       { name: "robots", content: "noindex" },
     ],
   }),
+  validateSearch: (search: Record<string, unknown>) => ({ ai: search.ai === "1" ? "1" as const : undefined }),
   beforeLoad: async ({ context }) => {
     const { data, error } = await supabase.rpc("has_role", {
       _user_id: context.user.id,
@@ -78,6 +79,7 @@ const tabs = [
 ] as const;
 type Tab = (typeof tabs)[number]["id"];
 function Admin() {
+  const { ai } = Route.useSearch();
   const { t } = useLanguage();
   const { isAdmin, user } = Route.useRouteContext();
   const navigate = useNavigate();
@@ -105,7 +107,7 @@ function Admin() {
         </Button>
       </div>
       {isAdmin ? (
-        <Operations />
+        <Operations initialAIopen={ai === "1"} />
       ) : (
         <div className="py-12">
           <h2 className="text-xl font-bold text-navy">{t("admin.noAccess")}</h2>
@@ -117,7 +119,7 @@ function Admin() {
     </div>
   );
 }
-function Operations() {
+function Operations({ initialAIopen = false }: { initialAIopen?: boolean }) {
   const { t } = useLanguage();
   const { data } = useSuspenseQuery({ ...adminQuery, refetchOnMount: "always" });
   const qc = useQueryClient();
@@ -241,6 +243,7 @@ function Operations() {
       <section className="mt-6">
         <HomeStaffAI
           mode="admin"
+          initialOpen={initialAIopen}
           reviewItems={[
             ...data.workers.filter((worker) => worker.status === "pending").map((worker) => ({ id: worker.id, kind: "worker" as const, label: worker.name, detail: worker.city })),
             ...jobPosts.filter((job) => job.status === "pending").map((job) => ({ id: job.id, kind: "vacancy" as const, label: job.title, detail: job.city })),
