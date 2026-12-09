@@ -168,7 +168,7 @@ function UniversalSearchPage() {
                       {item.kind === "Worker" ? (
                         <Link to="/workers/$workerId" params={{ workerId: item.id }} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary">View profile <ArrowRight className="size-4" /></Link>
                       ) : item.kind === "Job" ? (
-                        <Link to="/vacancy/$jobId" params={{ jobId: item.id }} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary">View vacancy <ArrowRight className="size-4" /></Link>
+                        <Link to="/vacancy" search={{ jobId: item.id }} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary">View vacancy <ArrowRight className="size-4" /></Link>
                       ) : (
                         <Link to={item.categoryHref} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary">Browse category <ArrowRight className="size-4" /></Link>
                       )}
