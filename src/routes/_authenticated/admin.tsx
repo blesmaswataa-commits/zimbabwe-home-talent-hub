@@ -533,16 +533,7 @@ function Operations({ initialAIopen = false }: { initialAIopen?: boolean }) {
                     { label: "Employer identity/contact verified", passed: false, note: "Manual check required; this dashboard record does not itself prove the employer is genuine." },
                     { label: "No suspicious fees or discriminatory wording", passed: false, note: "Manually inspect the advert before publishing." },
                   ]} />
-                  <ReviewChecklist title="Listing checks" checks={[
-                  { label: "Title and listing category provided", passed: Boolean(listing.title?.trim() && listing.listing_type?.trim()) },
-                  { label: "Location provided", passed: Boolean(listing.city?.trim()) },
-                  { label: "Description provided", passed: Boolean(listing.description?.trim()) },
-                  { label: "Contact number provided", passed: Boolean(listing.contact_phone?.trim()) },
-                  { label: "Photos supplied", passed: listing.photoUrls.length > 0, note: "Check that photos match the advertised item or service." },
-                  { label: "Price and category details reviewed", passed: Boolean(listing.price_label || listing.details), note: "Confirm details are consistent and not misleading." },
-                  { label: "No scam, prohibited or misleading content", passed: false, note: "Manual safety review required." },
-                ]} />
-                <Field label="Administrator note">
+<Field label="Administrator note">
                     <textarea id={`job-note-${job.id}`} defaultValue={job.admin_note} maxLength={1500} rows={2} className={inputClass} />
                   </Field>
                   <div className="mt-4 flex flex-wrap gap-2">
