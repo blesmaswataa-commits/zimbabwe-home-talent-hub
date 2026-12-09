@@ -64,8 +64,8 @@ export function HomeStaffAI({
     const question = draft.trim();
     if (!question || busy) return;
     const command = mode === "admin"
-      ? question.match(/^\\s*(approve|reject)\\s+(worker|vacancy|service listing)\\s+([0-9a-f-]{36})\\s*$/i)
-        ?? question.match(/^\\s*resolve\\s+(support|report)\\s+([0-9a-f-]{36})\\s*$/i)
+      ? question.match(/^\s*(approve|reject)\s+(worker|vacancy|service listing)\s+([0-9a-f-]{36})\s*$/i)
+        ?? question.match(/^\s*resolve\s+(support|report)\s+([0-9a-f-]{36})\s*$/i)
       : null;
     if (command) {
       const isResolve = command[0].trim().toLowerCase().startsWith("resolve ");
