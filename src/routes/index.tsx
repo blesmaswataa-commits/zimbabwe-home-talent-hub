@@ -64,41 +64,70 @@ function Index() {
 
   return (
     <>
-      <section className="relative isolate flex min-h-[500px] items-center overflow-hidden bg-hero-gradient text-navy-foreground md:min-h-[600px]">
+      <section className="relative isolate overflow-hidden bg-hero-gradient text-navy-foreground">
         {HERO_PHOTO && (
           <>
             <ImageSlot photo={HERO_PHOTO} width={1600} height={900} priority className="!absolute inset-0 z-0 size-full" captionClassName="bottom-3 right-3" />
-            <div className="absolute inset-0 z-10 bg-gradient-to-r from-forest-deep/95 via-forest-deep/75 to-forest-deep/35" aria-hidden="true" />
+            <div className="absolute inset-0 z-10 bg-gradient-to-br from-forest-deep/95 via-forest-deep/85 to-forest-deep/65" aria-hidden="true" />
           </>
         )}
         <div className="absolute inset-x-0 top-0 h-1 bg-gold" aria-hidden="true" />
-        <div className="relative z-20 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-          <div className="max-w-3xl animate-fade-up">
-            <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-navy-foreground/10 px-3 py-1.5 text-xs font-bold text-gold">
-              <ShieldCheck className="size-3.5" aria-hidden="true" /> {t("hero.eyebrow")}
+        <div className="pointer-events-none absolute -right-28 top-12 z-10 size-80 rounded-full border border-white/10" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-12 top-28 z-10 size-48 rounded-full border border-white/10" aria-hidden="true" />
+        <div className="relative z-20 mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:px-8 lg:py-24">
+          <div className="max-w-2xl animate-fade-up">
+            <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/10 px-3.5 py-2 text-xs font-bold tracking-wide text-gold shadow-sm backdrop-blur-sm">
+              <ShieldCheck className="size-4" aria-hidden="true" /> {t("hero.eyebrow")}
             </span>
-            <h1 className="mt-5 text-[2.15rem] font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="mt-6 text-[2.35rem] font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.65rem]">
               {t("hero.title1")} <span className="text-gold">{t("hero.title2")}</span> {t("hero.title3")}
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-navy-foreground/80 md:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-7 text-white/85 sm:text-lg sm:leading-8">
               {t("hero.description")}
             </p>
-            <div className="mt-7 max-w-2xl rounded-2xl border border-white/20 bg-background/95 p-3 text-navy shadow-xl backdrop-blur-sm sm:p-4">
-              <div className="mb-3 px-1">
-                <h2 className="text-sm font-extrabold text-navy">Find household workers</h2>
-                <p className="mt-0.5 text-xs text-muted-foreground">Search approved worker profiles by role and location.</p>
-              </div>
-              <SearchBar />
-            </div>
-            <div className="mt-5 grid max-w-xl gap-3 sm:grid-cols-2">
-              <Link to="/jobs" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-extrabold tracking-wide text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link to="/jobs" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-extrabold text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
                 <Search className="size-4" aria-hidden="true" /> Find a Job
               </Link>
-              <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-navy-foreground/40 bg-navy-foreground/10 px-6 py-3 text-sm font-extrabold tracking-wide text-navy-foreground transition hover:-translate-y-0.5 hover:bg-navy-foreground/20">
+              <Link to="/register" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white/15">
                 <Users className="size-4" aria-hidden="true" /> Create Free Worker Profile
               </Link>
-              <Link to="/explore" className="mt-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-navy-foreground/35 bg-navy-foreground/10 px-4 text-sm font-bold text-navy-foreground transition hover:bg-navy-foreground/20 sm:col-span-2"><Search className="size-4" aria-hidden="true" /> Search HomeStaff across all categories <ArrowRight className="size-4" /></Link>
             </div>
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-white/75">
+              <span className="inline-flex items-center gap-2"><BadgeCheck className="size-4 text-gold" /> Browse reviewed listings</span>
+              <span className="inline-flex items-center gap-2"><House className="size-4 text-gold" /> Across Zimbabwe</span>
+            </div>
+          </div>
+
+          <div className="w-full lg:pl-2">
+            <div className="rounded-[1.75rem] border border-white/60 bg-white p-4 text-navy shadow-[0_24px_80px_-24px_rgba(0,0,0,0.55)] sm:p-6">
+              <div className="mb-5 flex items-start gap-3">
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary">
+                  <Users className="size-6" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">Start your search</p>
+                  <h2 className="mt-1 text-xl font-extrabold tracking-tight text-navy sm:text-2xl">Find household workers</h2>
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">Discover profiles by role and location.</p>
+                </div>
+              </div>
+              <SearchBar />
+              <div className="mt-5 border-t border-border pt-4">
+                <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">Popular searches</p>
+                <div className="flex flex-wrap gap-2">
+                  {HOME_CATEGORIES.slice(0, 4).map((item) => (
+                    <Link key={item.key} to="/workers" search={{ category: item.category }} className="rounded-full border border-border bg-surface-muted px-3.5 py-2 text-xs font-bold text-navy transition hover:border-primary/40 hover:bg-primary-soft hover:text-primary">
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <Link to="/explore" className="mt-5 flex min-h-11 items-center justify-between gap-3 rounded-xl bg-surface-muted px-4 py-3 text-sm font-bold text-navy transition hover:bg-primary-soft">
+                <span>Explore all HomeStaff categories</span>
+                <ArrowRight className="size-4 shrink-0 text-primary" aria-hidden="true" />
+              </Link>
+            </div>
+            <p className="mt-4 text-center text-xs font-medium text-white/70">A simpler way to find help, work and services in Zimbabwe.</p>
           </div>
         </div>
       </section>
