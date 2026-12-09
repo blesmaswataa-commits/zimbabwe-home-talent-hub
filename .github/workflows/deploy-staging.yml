@@ -1,4 +1,5 @@
 name: Deploy HomeStaff staging to Cloudflare
+# Staging deploy workflow is enabled on the default branch; push deploys only the staging Worker.
 
 on:
   push:
