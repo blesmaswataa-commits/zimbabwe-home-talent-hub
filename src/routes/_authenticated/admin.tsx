@@ -245,6 +245,8 @@ function Operations() {
             ...data.workers.filter((worker) => worker.status === "pending").map((worker) => ({ id: worker.id, kind: "worker" as const, label: worker.name, detail: worker.city })),
             ...jobPosts.filter((job) => job.status === "pending").map((job) => ({ id: job.id, kind: "vacancy" as const, label: job.title, detail: job.city })),
             ...serviceListings.filter((listing) => listing.status === "pending").map((listing) => ({ id: listing.id, kind: "service-listing" as const, label: listing.title, detail: listing.city })),
+            ...data.inbox.filter((item) => item.status === "new" && item.kind === "support").map((item) => ({ id: item.id, kind: "support" as const, label: "New support case", detail: item.created_at })),
+            ...data.inbox.filter((item) => item.status === "new" && item.kind === "report").map((item) => ({ id: item.id, kind: "report" as const, label: "New safety report", detail: item.created_at })),
           ]}
           onReview={(kind, id) => {
             setStatus("pending");
@@ -257,10 +259,14 @@ function Operations() {
               setTab("jobs");
               setSelected(null);
               requestAnimationFrame(() => document.getElementById(`vacancy-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
-            } else {
+            } else if (kind === "service-listing") {
               setTab("service-listings");
               setSelected(null);
               requestAnimationFrame(() => document.getElementById(`service-listing-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+            } else {
+              setTab(kind === "report" ? "reports" : "inbox");
+              setSelected(null);
+              requestAnimationFrame(() => document.getElementById(`inbox-item-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
             }
           }}
           context={[
@@ -786,7 +792,7 @@ function Operations() {
             {data.inbox
               .filter((i) => i.kind === (tab === "reports" ? "report" : "support"))
               .map((i) => (
-                <div key={i.id} className="border-b border-border py-5">
+                <div id={`inbox-item-${i.id}`} key={i.id} className="border-b border-border py-5">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                       <h3 className="font-bold text-navy">{i.name}</h3>
