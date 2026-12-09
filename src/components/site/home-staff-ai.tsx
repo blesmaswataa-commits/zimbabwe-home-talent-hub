@@ -14,13 +14,15 @@ export function HomeStaffAI({
   context = "",
   reviewItems = [],
   onReview,
+  initialOpen = false,
 }: {
   mode?: "public" | "admin";
   context?: string;
   reviewItems?: ReviewItem[];
   onReview?: ReviewTarget;
+  initialOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<Message[]>([
     {
