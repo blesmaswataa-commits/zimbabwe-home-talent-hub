@@ -21,7 +21,7 @@ describe('Operating rules',()=>{
   expect(isEmployerAccount(null)).toBe(false);
  });
  it('requires a complete public worker profile while allowing zero experience',()=>{
-  const base={name:'Test Worker',phone:'0772123456',category:'maid',city:'Harare',suburb:'Avondale',experience:'0',salary:'150',arrangement:'either',availability:'immediate',intro:'I am reliable, hardworking and experienced in household cleaning and general home duties.',consent:'on',website:''};
+  const base={name:'Test Worker',phone:'0772123456',category:'maid',city:'Harare',suburb:'Avondale',experience:'0',salary:'150',arrangement:'either',availability:'immediate',intro:'I have several years of experience cleaning homes, washing and ironing clothes, preparing family meals, and keeping kitchens and bathrooms organised. I am reliable, punctual and careful with household belongings.',consent:'on',website:''};
   expect(registrationSchema.safeParse(base).success).toBe(true);
   expect(registrationSchema.safeParse({...base,category:''}).success).toBe(false);
   expect(registrationSchema.safeParse({...base,experience:''}).success).toBe(false);
@@ -32,7 +32,7 @@ describe('Operating rules',()=>{
   expect(registrationSchema.safeParse({...base,phone:''}).success).toBe(false);
  });
  it('does not accept age as a registration field',()=>{
-  const base={name:'Test Worker',phone:'0772123456',category:'maid',city:'Harare',suburb:'Avondale',experience:'0',salary:'150',arrangement:'either',availability:'immediate',intro:'I am reliable, hardworking and experienced in household cleaning and general home duties.',consent:'on'};
+  const base={name:'Test Worker',phone:'0772123456',category:'maid',city:'Harare',suburb:'Avondale',experience:'0',salary:'150',arrangement:'either',availability:'immediate',intro:'I have several years of experience cleaning homes, washing and ironing clothes, preparing family meals, and keeping kitchens and bathrooms organised. I am reliable, punctual and careful with household belongings.',consent:'on'};
   expect(registrationSchema.parse({...base,age:'32'})).not.toHaveProperty('age');
  });
 
