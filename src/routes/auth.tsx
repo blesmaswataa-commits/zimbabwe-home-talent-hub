@@ -11,7 +11,8 @@ export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { recovery?: boolean; welcome?: "employer"; next?: "interviews" | "register" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" | "requests"; jobId?: string; intent?: "message" } => ({
     ...(s["recovery"] === true || s["recovery"] === "true" ? { recovery: true } : {}),
     ...(s["welcome"] === "employer" ? { welcome: "employer" } : {}),
-    ...(typeof s["jobId"] === "string" && /^[0-9a-f-]{36}$/i.test(s["jobId"]) ? { jobId: s["jobId"] } : {}),\n    ...(s["intent"] === "message" ? { intent: "message" as const } : {}),
+    ...(typeof s["jobId"] === "string" && /^[0-9a-f-]{36}$/i.test(s["jobId"]) ? { jobId: s["jobId"] } : {}),
+    ...(s["intent"] === "message" ? { intent: "message" as const } : {}),
     ...(s["next"] === "interviews" || s["next"] === "register" || s["next"] === "post-job" || s["next"] === "shortlist" || s["next"] === "applications" || s["next"] === "saved-jobs" || s["next"] === "my-vacancies" || s["next"] === "account" || s["next"] === "list" || s["next"] === "billing" || s["next"] === "requests" ? { next: s["next"] as "interviews" | "register" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" | "requests" } : {}),
   }),
   head: () => ({ meta: [...meta("Secure sign in — HomeStaff Zimbabwe", "Sign in to manage your HomeStaff account.").meta, { name: "robots", content: "noindex" }] }),
