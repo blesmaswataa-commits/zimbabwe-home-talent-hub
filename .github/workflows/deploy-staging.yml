@@ -1,0 +1,47 @@
+name: Deploy HomeStaff staging to Cloudflare
+
+on:
+  push:
+    branches:
+      - homestaff-staging
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out staging source
+        uses: actions/checkout@v4
+
+      - name: Skip deployment until required GitHub secrets are configured
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN == '' || secrets.VITE_SUPABASE_URL == '' || secrets.VITE_SUPABASE_PUBLISHABLE_KEY == '' }}
+        run: |
+          echo "::notice::Deployment skipped. Add CLOUDFLARE_API_TOKEN, VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY as GitHub Actions secrets, then run this workflow manually."
+
+      - name: Set up Bun
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_PUBLISHABLE_KEY != '' }}
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_PUBLISHABLE_KEY != '' }}
+        run: bun install --frozen-lockfile
+
+      - name: Build HomeStaff
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_PUBLISHABLE_KEY != '' }}
+        run: bun run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      - name: Deploy to the HomeStaff staging Worker
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_PUBLISHABLE_KEY != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: d3ff2bccf5b94b4dbde03d7daa3c5cfe
+          command: deploy
