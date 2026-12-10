@@ -20,6 +20,8 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: d3ff2bccf5b94b4dbde03d7daa3c5cfe
       HOMESTAFF_WORKER_NAME: zimbabwe-home-talent-hub
       HOMESTAFF_PUBLIC_URL: https://zimbabwe-home-talent-hub.blesmaswataa.workers.dev
+      CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
+      UPTIMEIO_WEBHOOK_TOKEN: ${{ secrets.UPTIMEIO_WEBHOOK_TOKEN }}
     steps:
       - name: Check required production secrets and target
         env:
@@ -73,14 +75,14 @@ jobs:
           printf '%s' "$SUPABASE_SERVICE_ROLE_KEY" | bunx wrangler@4 secret put SUPABASE_SERVICE_ROLE_KEY --name zimbabwe-home-talent-hub
 
       - name: Install optional HomeStaff AI secret
-        if: ${{ secrets.CLOUDFLARE_AI_TOKEN != '' }}
+        if: env.CLOUDFLARE_AI_TOKEN != ''
         env:
           CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
         run: |
           printf '%s' "$CLOUDFLARE_AI_TOKEN" | bunx wrangler@4 secret put CLOUDFLARE_AI_TOKEN --name zimbabwe-home-talent-hub
 
       - name: Install optional UptimeIO webhook secret
-        if: ${{ secrets.UPTIMEIO_WEBHOOK_TOKEN != '' }}
+        if: env.UPTIMEIO_WEBHOOK_TOKEN != ''
         env:
           UPTIMEIO_WEBHOOK_TOKEN: ${{ secrets.UPTIMEIO_WEBHOOK_TOKEN }}
         run: |
