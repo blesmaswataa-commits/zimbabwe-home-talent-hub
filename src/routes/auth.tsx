@@ -110,17 +110,17 @@ function Auth() {
           email: email.trim(), password,
           options: {
             data: { account_types: accountTypes, account_type: accountTypes.includes("worker") ? "worker" : accountTypes.includes("employer") ? "employer" : "individual" },
-            emailRedirectTo: `${window.location.origin}/auth?next=${next === "register" ? "register" : "profile"}`,
+            emailRedirectTo: `${window.location.origin}/auth?next=${next === "register" || accountTypes.includes("worker") ? "register" : "account"}`,
           },
         });
         if (r.error) throw r.error;
-        if (r.data.session) await destination(next === "register" ? "register" : "profile");
+        if (r.data.session) await destination(next === "register" || accountTypes.includes("worker") ? "register" : "account");
         else { setMode("verify-signup"); setInfo("A verification code has been sent to your email. Enter it here to confirm your address and continue to your HomeStaff profile."); }
       } else if (mode === "verify-signup") {
         const r = await supabase.auth.verifyOtp({ email: email.trim(), token: recoveryCode.trim(), type: "email" });
         if (r.error) throw r.error;
         setRecoveryCode("");
-        await destination(next === "register" ? "register" : "profile");
+        await destination(next === "register" || accountTypes.includes("worker") ? "register" : "account");
       } else if (mode === "reset") {
         const r = await supabase.auth.resetPasswordForEmail(email.trim());
         if (r.error) throw r.error;
