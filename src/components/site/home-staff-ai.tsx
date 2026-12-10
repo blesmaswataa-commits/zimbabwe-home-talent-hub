@@ -128,7 +128,7 @@ export function HomeStaffAI({
   }
 
   return (
-    <div className={mode === "admin" ? (open ? "fixed inset-0 z-[70] bg-background" : "w-full") : open ? "fixed inset-0 z-50 bg-background" : "fixed bottom-5 right-4 z-50"}>
+    <div className={mode === "admin" ? (open ? "fixed inset-0 z-[70] bg-background" : "w-full") : open ? "fixed inset-0 z-[100] bg-background" : "fixed bottom-5 right-4 z-50"}>
       {mode === "admin" && !open && (
         <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
