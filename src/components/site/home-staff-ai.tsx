@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Bot, Home, MessageCircle, Send, X } from "lucide-react";
-import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { askHomeStaffAI, askHomeStaffAdminAI, confirmHomeStaffAIAction } from "@/lib/home-staff-ai.functions";
 
@@ -24,7 +23,9 @@ export function HomeStaffAI({
   initialOpen?: boolean;
 }) {
   const [open, setOpen] = useState(initialOpen);
-  const navigate = useNavigate();
+  function goHome() {
+    window.location.replace("/");
+  }
   // Keep the chat synchronized when navigation changes /admin?ai=1 on an already-mounted dashboard.
   useEffect(() => {
     if (initialOpen) setOpen(true);
@@ -156,15 +157,25 @@ export function HomeStaffAI({
           ? "flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-card"
           : "flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-card"}>
           <header className="flex items-center justify-between gap-3 bg-primary px-4 py-3 text-primary-foreground">
-            <div className="flex items-center gap-2">
-              <Bot className="size-5" />
-              <div>
-                <p className="font-bold">HomeStaff AI</p>
-                <p className="text-xs opacity-90">{mode === "admin" ? "Private admin copilot" : "Customer care"}</p>
+            {mode === "public" ? (
+              <button type="button" onClick={goHome} className="flex items-center gap-2 text-left" aria-label="Return to HomeStaff homepage">
+                <Bot className="size-5" />
+                <span>
+                  <span className="block font-bold">HomeStaff AI</span>
+                  <span className="block text-xs opacity-90">Tap to return to HomeStaff</span>
+                </span>
+              </button>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Bot className="size-5" />
+                <div>
+                  <p className="font-bold">HomeStaff AI</p>
+                  <p className="text-xs opacity-90">Private admin copilot</p>
+                </div>
               </div>
-            </div>
+            )}
             {mode === "public" && (
-              <button type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setOpen(false); void navigate({ to: "/", replace: true }); }} aria-label="Go to Home" title="Go to Home" className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-primary-foreground hover:bg-white/15">
+              <button type="button" onClick={goHome} aria-label="Go to Home" title="Go to Home" className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-primary-foreground hover:bg-white/15">
                 <Home className="size-4" />
                 <span>Home</span>
               </button>
