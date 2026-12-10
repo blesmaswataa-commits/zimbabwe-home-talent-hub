@@ -120,7 +120,7 @@ function Auth() {
         const r = await supabase.auth.resetPasswordForEmail(email.trim());
         if (r.error) throw r.error;
         setMode("verify-recovery");
-        setInfo("A 6-digit password reset code has been sent to your email. Enter it here to continue.");
+        setInfo("An 8-digit password reset code has been sent to your email. Enter it here to continue.");
       } else if (mode === "verify-recovery") {
         const r = await supabase.auth.verifyOtp({ email: email.trim(), token: recoveryCode.trim(), type: "recovery" });
         if (r.error) throw r.error;
@@ -172,8 +172,8 @@ function Auth() {
           )}
           {mode !== "recovery" && <Field label={t("auth.email")}><input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} /></Field>}
           {mode === "verify-recovery" && (
-            <Field label="6-digit verification code" hint="Enter the code from your password reset email.">
-              <input type="text" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value.replace(/\D/g, "").slice(0, 6))} className={inputClass} />
+            <Field label="8-digit verification code" hint="Enter all 8 digits from your password reset email.">
+              <input type="text" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{8}" maxLength={8} value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value.replace(/\D/g, "").slice(0, 8))} className={inputClass} />
             </Field>
           )}
           {mode !== "reset" && mode !== "verify-recovery" && (
@@ -194,7 +194,7 @@ function Auth() {
           )}
           <FormError error={error} />
           {info && <p role="status" className="rounded-lg bg-primary-soft p-3 text-sm text-navy">{info}</p>}
-          <Button type="submit" disabled={busy || (mode === "signup" && password !== confirmPassword) || (mode === "verify-recovery" && recoveryCode.length !== 6)} className="h-12 w-full">
+          <Button type="submit" disabled={busy || (mode === "signup" && password !== confirmPassword) || (mode === "verify-recovery" && recoveryCode.length !== 8)} className="h-12 w-full">
             {busy ? t("auth.busy") : mode === "signin" ? t("auth.signin") : mode === "signup" ? t("auth.signup") : mode === "reset" ? t("auth.sendReset") : mode === "verify-recovery" ? "Verify code" : t("auth.updatePassword")}
           </Button>
         </form>
