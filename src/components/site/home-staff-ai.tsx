@@ -69,16 +69,21 @@ export function HomeStaffAI({
     event.preventDefault();
     const question = draft.trim();
     if (!question || busy) return;
-    const command = mode === "admin"
+    const approvalMatch = mode === "admin"
       ? question.match(/^\s*(approve|reject)\s+(worker|vacancy|service listing|profile claim)\s+([0-9a-f-]{36})\s*$/i)
-        ?? question.match(/^\s*resolve\s+(support|report)\s+([0-9a-f-]{36})\s*$/i)
       : null;
-    if (command) {
-      const isResolve = command[0].trim().toLowerCase().startsWith("resolve ");
-      const verb = isResolve ? "resolve" : command[1].toLowerCase();
-      const type = (isResolve ? command[1] : command[2]).toLowerCase();
-      const id = isResolve ? command[2] : command[3];
-      const kind = isResolve ? type : type === "worker" ? "worker" : type === "vacancy" ? "vacancy" : type === "profile claim" ? "profile-claim" : "service-listing";
+    const resolveMatch = mode === "admin" && !approvalMatch
+      ? question.match(/^\s*resolve\s+(support|report)\s+([0-9a-f-]{36})\s*$/i)
+      : null;
+    if (approvalMatch || resolveMatch) {
+      const isResolve = resolveMatch !== null;
+      const verb = isResolve ? "resolve" : approvalMatch?.[1]?.toLowerCase() ?? "reject";
+      const type = (isResolve ? resolveMatch?.[1] : approvalMatch?.[2])?.toLowerCase() ?? "";
+      const id = isResolve ? resolveMatch?.[2] : approvalMatch?.[3];
+      const kind: ReviewItem["kind"] = isResolve
+        ? type === "support" ? "support" : "report"
+        : type === "worker" ? "worker" : type === "vacancy" ? "vacancy" : type === "profile claim" ? "profile-claim" : "service-listing";
+      if (!id) return;
       const item = reviewItems.find((entry) => entry.kind === kind && entry.id === id);
       if (!item) {
         setMessages((current) => [...current, { role: "user", content: question }, { role: "assistant", content: "I could not match that ID to a currently pending item in the dashboard queue. Refresh the dashboard and use the exact ID shown in the record." }]);
