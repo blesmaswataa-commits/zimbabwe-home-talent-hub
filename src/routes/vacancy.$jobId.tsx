@@ -6,7 +6,7 @@ export const Route = createFileRoute("/vacancy/$jobId")({
   beforeLoad: ({ params }) => {
     throw redirect({
       to: "/vacancy",
-      search: { jobId: params.jobId },
+      search: { jobId: params.jobId, intent: undefined },
     });
   },
 });
