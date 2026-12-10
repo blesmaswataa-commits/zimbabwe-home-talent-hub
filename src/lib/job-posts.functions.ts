@@ -4,6 +4,8 @@ import { getRequestHeader } from "@tanstack/react-start/server";
 import { hash } from "@/lib/marketplace.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { limit } from "@/lib/marketplace.server";
+import { SHOWCASE_JOBS } from "@/lib/launch-showcase";
+import { isLaunchShowcaseActive } from "@/lib/launch-showcase.server";
 
 const vacancySchema = z.object({
   title: z.string().trim().min(5).max(100),
@@ -74,13 +76,14 @@ export const getPublicJobPosts = createServerFn({ method: "GET" })
       : { data: [], error: null };
     if (promotions.error) throw new Error("Unable to load vacancy promotion status.");
     const promotedIds = new Set((promotions.data ?? []).map((promotion) => promotion.target_id));
-    return (rows as Array<{
+    const visibleJobs = (rows as Array<{
       id: string; title: string; category: string; city: string; suburb: string;
       salary_min: number | null; salary_max: number | null; salary_currency: string;
       arrangement: string; employment_type: string; description: string; requirements: string;
       application_deadline: string | null; created_at: string; views: number; likes: number; applications: number;
-    }>).map((row) => ({ ...row, isPromoted: promotedIds.has(row.id) }))
+    }>).map((row) => ({ ...row, isPromoted: promotedIds.has(row.id), isShowcase: false as const }))
       .sort((a, b) => Number(b.isPromoted) - Number(a.isPromoted) || b.created_at.localeCompare(a.created_at));
+    return await isLaunchShowcaseActive() ? [...visibleJobs, ...SHOWCASE_JOBS.map((job) => ({ ...job }))] : visibleJobs;
   });
 
 export const recordPublicJobView = createServerFn({ method: "POST" })
