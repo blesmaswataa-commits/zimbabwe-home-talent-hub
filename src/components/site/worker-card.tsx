@@ -8,12 +8,12 @@ export function initials(name: string) {
   return name.split(" ").map((part) => part[0] ?? "").join("").slice(0, 2).toUpperCase();
 }
 
-export function WorkerCard({ worker }: { worker: Worker }) {
+export function WorkerCard({ worker, motion = false }: { worker: Worker; motion?: boolean }) {
   const { ids, toggle } = useShortlist();
   const saved = ids.includes(worker.id);
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border/90 bg-card shadow-card transition-[border-color,box-shadow] duration-200 hover:border-primary/45 hover:shadow-lg focus-within:border-primary/50">
+    <article className={`group flex h-full flex-col overflow-hidden rounded-3xl border border-border/90 bg-card shadow-card transition-[border-color,box-shadow] duration-200 hover:border-primary/45 hover:shadow-lg focus-within:border-primary/50 ${motion ? "live-card" : ""}`}>
       <div className="flex flex-1 flex-col p-5 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           {worker.isShowcase ? (
