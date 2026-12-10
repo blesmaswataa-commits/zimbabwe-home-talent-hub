@@ -66,3 +66,8 @@ The production Worker release is built from `homestaff-staging`, not `main`. The
 ## Change and verification notes
 
 Keep ongoing development on `homestaff-staging`. Do not merge to or deploy from `main`. Record actual CI and production deployment outcomes against their corresponding commit; do not describe a failed or skipped release as deployed.
+
+
+## Production release verification — 2026-12-10
+
+The route-type generation order was corrected so the application build generates the TanStack Router route tree before the strict TypeScript check. The latest staging quality and deployment workflows passed on commit `17aecf1e05e1605ee4e1f06e8d9621e844e58102`. The production deployment job is being retriggered from this verified staging commit; record the final Worker version and smoke-test outcome here only after the release job completes.
