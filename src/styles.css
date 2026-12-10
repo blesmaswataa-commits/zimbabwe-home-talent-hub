@@ -296,3 +296,49 @@ main {
     font-size: 16px;
   }
 }
+
+
+/* Living marketplace accents: restrained motion on selected homepage tiles only. */
+@keyframes homestaff-card-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -5px, 0); }
+}
+
+@keyframes homestaff-card-sheen {
+  0%, 100% { background-position: 0% 50%; opacity: 0.22; }
+  50% { background-position: 100% 50%; opacity: 0.42; }
+}
+
+.live-tile {
+  animation: homestaff-card-float 8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.live-tile:nth-child(2n) { animation-delay: -2.5s; }
+.live-tile:nth-child(3n) { animation-delay: -5s; }
+
+.live-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 20%, rgb(255 255 255 / 0.18) 48%, transparent 76%);
+  background-size: 220% 100%;
+  animation: homestaff-card-sheen 9s ease-in-out infinite;
+}
+
+.live-tile > span { position: relative; z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .live-tile,
+  .live-tile::after {
+    animation: none !important;
+    will-change: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .live-tile { animation-duration: 10s; }
+}
