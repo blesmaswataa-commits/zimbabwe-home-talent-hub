@@ -156,14 +156,14 @@ function AdminAIShortcut({ hidePublic = false }: { hidePublic?: boolean }) {
   if (!isAdmin) return hidePublic ? null : <HomeStaffAI mode="public" />;
   return (
     <div className="fixed bottom-4 right-3 z-40">
-      <Button asChild className="size-10 rounded-full p-0 shadow-md">
+      <Button asChild className="size-13 rounded-full p-0 shadow-lg">
         <Link
           to="/admin"
           search={{ ai: "1" }}
           aria-label="Open HomeStaff Admin AI"
           title="Admin HomeStaff AI"
         >
-          <MessageCircle className="size-5" />
+          <MessageCircle className="size-6" />
         </Link>
       </Button>
     </div>
