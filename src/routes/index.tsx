@@ -185,7 +185,7 @@ function Index() {
               <ImageSlot photo={CATEGORY_PHOTOS[item.key] ?? null} width={600} height={400} className="aspect-[3/2] w-full" />
               <span className="flex items-center justify-between gap-2 bg-emerald-700 p-3.5 text-white sm:p-4">
                 <span className="text-sm font-extrabold text-white sm:text-base">{item.label}</span>
-                <ArrowRight className="size-4 shrink-0 text-primary transition group-hover:translate-x-0.5" aria-hidden="true" />
+                <ArrowRight className="size-4 shrink-0 text-white transition group-hover:translate-x-0.5" aria-hidden="true" />
               </span>
             </Link>
           ))}
