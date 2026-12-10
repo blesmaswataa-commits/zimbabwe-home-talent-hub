@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Bot, Home, MessageCircle, Send, X } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { askHomeStaffAI, askHomeStaffAdminAI, confirmHomeStaffAIAction } from "@/lib/home-staff-ai.functions";
 
@@ -24,6 +24,7 @@ export function HomeStaffAI({
   initialOpen?: boolean;
 }) {
   const [open, setOpen] = useState(initialOpen);
+  const navigate = useNavigate();
   // Keep the chat synchronized when navigation changes /admin?ai=1 on an already-mounted dashboard.
   useEffect(() => {
     if (initialOpen) setOpen(true);
@@ -163,10 +164,10 @@ export function HomeStaffAI({
               </div>
             </div>
             {mode === "public" && (
-              <Link to="/" onClick={() => setOpen(false)} aria-label="Go to Home" title="Go to Home" className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-primary-foreground hover:bg-white/15">
+              <button type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setOpen(false); void navigate({ to: "/", replace: true }); }} aria-label="Go to Home" title="Go to Home" className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-primary-foreground hover:bg-white/15">
                 <Home className="size-4" />
                 <span>Home</span>
-              </Link>
+              </button>
             )}
             {(mode === "public" || mode === "admin") && (
               <Button size="icon" variant="ghost" onClick={() => setOpen(false)} aria-label="Close chat" className="text-primary-foreground hover:bg-white/15">
