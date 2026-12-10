@@ -240,8 +240,8 @@ function Index() {
                   <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary-soft px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wide text-primary">
                     <BriefcaseBusiness className="size-3.5" aria-hidden="true" /> {job.category.replaceAll("_", " ")}
                   </span>
-                  <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-bold text-emerald-700">
-                    <span className="size-1.5 rounded-full bg-emerald-500" /> {job.isShowcase ? "Launch showcase — illustrative" : "Reviewed listing"}
+                  <span className={job.isShowcase ? "inline-flex shrink-0 items-center rounded-full bg-amber-100 px-2.5 py-1.5 text-[10px] font-extrabold text-amber-900" : "inline-flex shrink-0 items-center gap-1.5 text-[11px] font-bold text-emerald-700"}>
+                    {job.isShowcase ? "Launch showcase — illustrative" : <><span className="size-1.5 rounded-full bg-emerald-500" /> Reviewed listing</>}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
