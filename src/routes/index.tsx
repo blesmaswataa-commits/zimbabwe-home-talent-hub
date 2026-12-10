@@ -98,7 +98,7 @@ function Index() {
   const recent = [...data.workers].sort((a, b) => a.registeredDaysAgo - b.registeredDaysAgo).slice(0, 4);
 
   return (
-    <>
+    <div className="homestaff-public-home">
       <section className="homestaff-hero-motion relative isolate overflow-hidden bg-hero-gradient text-navy-foreground">
         {HERO_PHOTO && (
           <>
@@ -327,5 +327,6 @@ function Trust() {
         <p className="mt-2 text-sm leading-6">Never pay someone simply to secure a job. For property, view it and independently check ownership before paying a deposit. For services and marketplace purchases, confirm the provider, price, scope and written agreement first.</p>
       </div>
     </section>
+    </div>
   );
 }
