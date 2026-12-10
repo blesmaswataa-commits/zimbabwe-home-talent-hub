@@ -7,48 +7,83 @@ const routes = ["/", "/workers", "/jobs", "/rentals", "/accommodation", "/market
 const concurrency = 5;
 const durationMs = 20_000;
 const intervalMs = 1_000;
-const deadline = Date.now() + durationMs;
 const samples = [];
+const warmupSamples = [];
 const failures = [];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function virtualUser(user) {
+async function requestRoute(route, phase, target) {
+  const started = performance.now();
+  const response = await fetch(new URL(route, base), {
+    redirect: "follow",
+    signal: AbortSignal.timeout(10_000),
+    headers: { "user-agent": "HomeStaff-Staging-SmokeTest/1.0" },
+  });
+  const sample = { route, status: response.status, ms: performance.now() - started, phase };
+  await response.arrayBuffer();
+  target.push(sample);
+  if (!response.ok) failures.push({ phase, route, status: response.status });
+}
+
+async function virtualUser(user, deadline) {
   let index = user % routes.length;
   while (Date.now() < deadline) {
     const route = routes[index++ % routes.length];
-    const started = performance.now();
     try {
-      const response = await fetch(new URL(route, base), {
-        redirect: "follow",
-        signal: AbortSignal.timeout(10_000),
-        headers: { "user-agent": "HomeStaff-Staging-SmokeTest/1.0" },
-      });
-      const elapsed = performance.now() - started;
-      samples.push({ route, status: response.status, ms: elapsed });
-      await response.arrayBuffer();
-      if (!response.ok) failures.push({ route, status: response.status });
+      await requestRoute(route, "measured", samples);
     } catch (error) {
-      failures.push({ route, error: String(error) });
+      failures.push({ phase: "measured", route, error: String(error) });
     }
     await sleep(intervalMs);
   }
 }
 
-await Promise.all(Array.from({ length: concurrency }, (_, user) => virtualUser(user)));
-const sorted = samples.map((sample) => sample.ms).sort((a, b) => a - b);
-const percentile = (p) => sorted.length ? Math.round(sorted[Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1)]) : null;
+const sortedValues = (items) => items.map((item) => item.ms).sort((a, b) => a - b);
+const percentile = (sorted, p) => sorted.length
+  ? Math.round(sorted[Math.min(sorted.length - 1, Math.ceil(p * sorted.length) - 1)])
+  : null;
+const summarize = (items) => {
+  const sorted = sortedValues(items);
+  return {
+    requests: items.length,
+    p50Ms: percentile(sorted, 0.50),
+    p95Ms: percentile(sorted, 0.95),
+    maxMs: sorted.length ? Math.round(sorted[sorted.length - 1]) : null,
+    statusCounts: Object.fromEntries([...new Set(items.map((item) => item.status))].map((status) => [
+      status, items.filter((item) => item.status === status).length,
+    ])),
+  };
+};
+
+// Warm each public route before the measured interval so cold-start latency is
+// reported separately rather than distorting the steady-state p95.
+for (let index = 0; index < routes.length; index += 4) {
+  await Promise.all(routes.slice(index, index + 4).map(async (route) => {
+    try {
+      await requestRoute(route, "warmup", warmupSamples);
+    } catch (error) {
+      failures.push({ phase: "warmup", route, error: String(error) });
+    }
+  }));
+}
+
+const deadline = Date.now() + durationMs;
+await Promise.all(Array.from({ length: concurrency }, (_, user) => virtualUser(user, deadline)));
+const routeMetrics = routes.map((route) => ({
+  route,
+  ...summarize(samples.filter((sample) => sample.route === route)),
+}));
+const measured = summarize(samples);
 const summary = {
   target: base,
   virtualUsers: concurrency,
   durationSeconds: durationMs / 1000,
-  requests: samples.length,
-  failedRequests: failures.length,
+  warmup: summarize(warmupSamples),
+  ...measured,
   serverErrors5xx: samples.filter((sample) => sample.status >= 500).length,
-  p50Ms: percentile(0.50),
-  p95Ms: percentile(0.95),
-  maxMs: sorted.length ? Math.round(sorted[sorted.length - 1]) : null,
-  statusCounts: Object.fromEntries([...new Set(samples.map((sample) => sample.status))].map((status) => [status, samples.filter((sample) => sample.status === status).length])),
+  routeMetrics,
+  failedRequests: failures.length,
 };
 console.log(JSON.stringify(summary, null, 2));
 if (samples.length === 0 || failures.length > 0 || summary.serverErrors5xx > 0 || (summary.p95Ms ?? Infinity) > 5_000) {

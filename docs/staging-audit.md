@@ -6,15 +6,15 @@ This is a source-level review of `homestaff-staging`, including repository guida
 
 ## Current quality gates
 
-The `.github/workflows/staging-tests.yml` workflow runs only for pushes and pull requests targeting `homestaff-staging`. It installs the locked Bun dependencies, runs ESLint with the existing Prettier-rule override, builds the application first to generate route types, runs Vitest, and then runs `tsc --noEmit` as a **non-blocking diagnostic** while legacy TypeScript errors are being resolved. A successful workflow therefore does not mean TypeScript is error-free.
+The `.github/workflows/staging-tests.yml` workflow runs only for pushes and pull requests targeting `homestaff-staging`. It installs the locked Bun dependencies, runs ESLint with the existing Prettier-rule override, builds the application first to generate route types, runs Vitest, and then runs `tsc --noEmit` as a **blocking strict TypeScript check**. The staging baseline was reduced from 328 diagnostics to zero; the latest clean diagnostic was verified on commit `f480c431b793187ff39b943bb72b08e22d011650` before making the gate blocking.
 
-The separate staging deployment workflow runs tests and a production build, verifies that the generated Worker targets the staging Supabase project, deploys the staging Worker, and performs a controlled staging traffic check. Production and the `main` branch are outside this workflow's deployment scope.
+The separate staging deployment workflow runs tests and a production build, verifies that the generated Worker targets the staging Supabase project, deploys the staging Worker, and performs a controlled staging traffic check. The traffic check now warms each public route before measuring steady-state response latency and reports per-route latency so a cold-start outlier can be distinguished from persistent slow responses. Production and the `main` branch are outside this workflow's deployment scope.
 
 ## Prioritized follow-up
 
-### P0 — Reduce the TypeScript baseline
+### P0 — Keep the TypeScript baseline clean
 
-The TypeScript diagnostic currently reports a large existing set of errors, including route/search parameter typing, index-signature property access, null-safety, model/test fixture mismatches, and Vite/Nitro configuration typing. Resolve these in small, reviewed batches. Do not weaken strict compiler settings or make the diagnostic blocking until the baseline is genuinely clean.
+The strict TypeScript baseline is now clean. The CI workflow makes `bunx tsc --noEmit` a blocking quality gate. Keep compiler strictness enabled and fix any new diagnostics rather than suppressing them or making the check non-blocking.
 
 ### P1 — Complete route-by-route security and privacy verification
 
@@ -39,6 +39,8 @@ Measure route JavaScript, image transfer sizes and loading priority, font loadin
 ## Recent safeguards already reviewed
 
 - Worker CV and other private registration files use a private storage bucket and short-lived signed URLs; public profile media is stored separately.
+- The isolated staging database now has a private `service-listing-media` bucket with a 5 MB limit and JPG/PNG/WebP MIME allow-list. Production already had the same private bucket; it was not modified.
+- Authenticated direct write privileges were removed from the staging AI operations log, job-view records, and private service-listing contacts. Claimants retain only the insert/read permissions needed for their own profile claim requests; administrator decisions remain RPC-guarded.
 - Server-side upload validation enforces size and file-signature/type checks.
 - Public password-range lookups use the Have I Been Pwned k-anonymity model and are rate-limited by client IP. Password changes made directly through Supabase Auth may not pass through this application check.
 - Several privileged database functions and restrictive tables still require ongoing effective-policy verification; advisor warnings should be assessed against their grants and authorization checks, not dismissed solely from source names.
