@@ -78,7 +78,7 @@ export function ServiceLanding({ config }: { config: ServicePageConfig }) {
                   ) : (
                     <Button size="sm" variant="outline" onClick={() => void showContact(listing.id)}>Show contact</Button>
                   )}
-                  {contactError && !contacts[listing.id] && <p className="mt-2 text-xs text-muted-foreground">{contactError} <Link to="/auth" search={{ next: "explore" }} className="font-bold text-primary underline">Sign in</Link></p>}
+                  {contactError && !contacts[listing.id] && <p className="mt-2 text-xs text-muted-foreground">{contactError} <Link to="/auth" search={{ next: "account" }} className="font-bold text-primary underline">Sign in</Link></p>}
                 </div>
               </div>
             </article>;
