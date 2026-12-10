@@ -59,7 +59,7 @@ function JobsPage() {
                 </div>
                 <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
                   <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1"><Eye className="size-3.5" />Views: {job.views}</span><span className="inline-flex items-center gap-1"><Heart className="size-3.5" />Likes: {job.likes}</span><span className="inline-flex items-center gap-1"><BriefcaseBusiness className="size-3.5" />Applications: {job.applications}</span></div>
-                  {job.isShowcase ? <span className="text-xs font-bold text-amber-800">Sample advert — applications disabled</span> : <Link to="/vacancy/$jobId" params={{ jobId: job.id }} search={{ intent: undefined }} className="inline-flex items-center gap-1 text-sm font-bold text-primary">View job <ArrowRight className="size-4" /></Link>}
+                  {job.isShowcase ? <span className="text-xs font-bold text-amber-800">Sample advert — applications disabled</span> : <Link to="/vacancy/$jobId" params={{ jobId: job.id }} search={{ jobId: job.id, intent: undefined }} className="inline-flex items-center gap-1 text-sm font-bold text-primary">View job <ArrowRight className="size-4" /></Link>}
                 </div>
               </article>
             ))}

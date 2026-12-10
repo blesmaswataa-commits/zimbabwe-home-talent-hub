@@ -9,7 +9,7 @@ import { useLanguage } from "@/lib/language";
 import { checkPasswordExposure } from "@/lib/password-security.functions";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; welcome?: "employer"; next?: "interviews" | "register" | "profile" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" | "requests"; jobId?: string; intent?: "message" } => ({
+  validateSearch: (s: Record<string, unknown>): { recovery?: boolean; welcome?: "employer"; next?: "interviews" | "register" | "profile" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" | "requests" | "accommodation" | "home-services" | "marketplace" | "rentals"; jobId?: string; intent?: "message" } => ({
     ...(s["recovery"] === true || s["recovery"] === "true" ? { recovery: true } : {}),
     ...(s["welcome"] === "employer" ? { welcome: "employer" } : {}),
     ...(typeof s["jobId"] === "string" && /^[0-9a-f-]{36}$/i.test(s["jobId"]) ? { jobId: s["jobId"] } : {}),
@@ -89,7 +89,7 @@ function Auth() {
       if (!data.user) return;
       const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
       const target = jobId ? "/vacancy" : welcome === "employer" ? "/account" : next === "register" ? "/register" : next === "profile" ? "/profile" : next === "list" ? "/list" : next === "billing" ? "/billing" : next === "post-job" ? "/post-job" : next === "shortlist" ? "/shortlist" : next === "applications" ? "/applications" : next === "saved-jobs" ? "/saved-jobs" : next === "my-vacancies" ? "/my-vacancies" : next === "accommodation" ? "/accommodation" : next === "home-services" ? "/home-services" : next === "marketplace" ? "/marketplace" : next === "rentals" ? "/rentals" : next === "interviews" ? "/interviews" : role.data ? "/admin" : "/account";
-      if (jobId) await navigate({ to: "/vacancy", search: { jobId, ...(intent ? { intent } : {}) }, replace: true });
+      if (jobId) await navigate({ to: "/vacancy", search: { jobId, intent: intent ?? undefined }, replace: true });
       else if (welcome === "employer") await navigate({ to: "/account", search: { welcome: "employer" }, replace: true });
       else await navigate({ to: target, replace: true });
     });

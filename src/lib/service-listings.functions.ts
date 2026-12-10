@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { Json } from "@/integrations/supabase/types";
 import { check, limit, publicClient } from "@/lib/marketplace.server";
 import { buildShowcaseServiceListings } from "@/lib/launch-showcase";
 import { isLaunchShowcaseActive } from "@/lib/launch-showcase.server";
@@ -153,7 +152,7 @@ export const submitServiceListing = createServerFn({ method: "POST" })
         suburb: fields.suburb || null,
         price_label: fields.price_label || null,
         description: fields.description,
-        details: fields.details as Json,
+        details: fields.details,
         photo_paths: paths,
       }).select("id,status").single();
       check(inserted.error);

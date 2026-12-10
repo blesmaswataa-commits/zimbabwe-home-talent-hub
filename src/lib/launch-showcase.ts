@@ -14,7 +14,7 @@ export function buildShowcaseWorkers(): Array<Worker & { isShowcase: true }> {
   const locations = [
     ["Harare", "Avondale"], ["Harare", "Borrowdale"], ["Chitungwiza", "St Marys"],
     ["Bulawayo", "Hillside"], ["Mutare", "Fairbridge"], ["Gweru", "Mkoba"],
-  ];
+  ] as const;
   return CATEGORIES.map((category, index) => {
     const [city, suburb] = locations[index % locations.length] ?? ["Harare", "Avondale"];
     return {
@@ -136,7 +136,7 @@ const serviceExamples = [
     };
   }),
   ...accommodationExamples.map((item, index) => {
-    const [city, suburb] = showcaseLocations[(index + 4) % showcaseLocations.length];
+    const [city, suburb] = showcaseLocations[(index + 4) % showcaseLocations.length] ?? ["Harare", "Avondale"];
     return {
       id: `showcase-accommodation-${index + 1}`, listing_type: "accommodation" as const,
       title: `Launch example — ${item.title}`, city, suburb, price_label: item.price,

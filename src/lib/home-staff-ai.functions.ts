@@ -601,12 +601,12 @@ export const runHomeStaffSiteCheck = createServerFn({ method: "POST" })
       context.supabase.from("inbox").select("id", { count: "exact", head: true }),
     ]);
     const checks = [
-      ["Worker registrations", workersResult],
-      ["Job vacancies", jobsResult],
-      ["Payments", paymentsResult],
-      ["Interview requests", interviewsResult],
-      ["Support inbox", inboxResult],
-    ].map(([name, result]) => ({
+      { name: "Worker registrations", result: workersResult },
+      { name: "Job vacancies", result: jobsResult },
+      { name: "Payments", result: paymentsResult },
+      { name: "Interview requests", result: interviewsResult },
+      { name: "Support inbox", result: inboxResult },
+    ].map(({ name, result }) => ({
       name,
       status: result.error ? "error" as const : "healthy" as const,
       detail: result.error ? result.error.message.slice(0, 180) : "Database query completed",

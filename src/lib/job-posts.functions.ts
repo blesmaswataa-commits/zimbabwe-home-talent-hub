@@ -21,6 +21,8 @@ const vacancySchema = z.object({
   requirements: z.string().trim().max(2000).default(""),
   application_deadline: z.string().nullable(),
 });
+type ApplicationRow = { [key: string]: string | number | boolean | null };
+type JobApplicationsResult = { applicant: ApplicationRow[]; employer: ApplicationRow[] };
 type RpcClient = {
   rpc: (name: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 };
@@ -131,9 +133,10 @@ export const getMyJobApplications = createServerFn({ method: "GET" })
     const db = supabaseAdmin as unknown as RpcClient;
     const result = await db.rpc("homestaff_my_job_applications", { _user_id: context.userId });
     if (result.error) throw new Error("Unable to load your applications.");
-    return (result.data ?? { applicant: [], employer: [] }) as {
-      applicant: Array<Record<string, unknown>>;
-      employer: Array<Record<string, unknown>>;
+    const payload = result.data as Partial<JobApplicationsResult> | null;
+    return {
+      applicant: payload?.applicant ?? [],
+      employer: payload?.employer ?? [],
     };
   });
 
