@@ -46,7 +46,7 @@ function JobsPage() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {filtered.map((job) => (
-              <article key={job.id} className="rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40 hover:shadow-card">
+              <article key={job.id} className={`relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-card ${job.isPromoted ? "live-card border-primary/30" : ""}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div><p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide text-primary">{CATEGORIES.find((c) => c.id === job.category)?.short ?? job.category}{job.isPromoted && <span className="rounded-full bg-gold-soft px-2 py-1 text-[10px] font-extrabold text-navy">Featured</span>}{job.isShowcase && <span className="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-extrabold text-amber-900">Launch showcase — illustrative</span>}</p><h3 className="mt-1 text-xl font-extrabold text-navy">{job.title}</h3><p className="mt-1 text-sm text-muted-foreground">{job.suburb ? job.suburb + ", " : ""}{job.city}</p></div>
                   <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold capitalize text-navy">{job.employment_type.replace("_", " ")}</span>
