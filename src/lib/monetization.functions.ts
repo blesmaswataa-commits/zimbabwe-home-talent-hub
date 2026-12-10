@@ -65,7 +65,7 @@ export const createMonetizationOrder = createServerFn({ method: "POST" })
       target_type: data.targetType ?? null, target_id: data.targetId ?? null,
       amount: p.price, currency: p.currency, payment_method: "manual", payment_status: "pending",
     }).select("id,product_name,amount,currency,payment_status").single();
-    check(inserted.error);
+    if (inserted.error || !inserted.data) throw new Error("Could not create the payment order.");
     return inserted.data;
   });
 

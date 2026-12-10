@@ -89,7 +89,7 @@ function UniversalSearchPage() {
 
     const listingResults: SearchResult[] = (listingsQuery.data ?? [])
       .filter((listing) => includes([listing.title, listing.description, listing.city, listing.suburb, listing.listing_type, JSON.stringify(listing.details ?? {})].join(" ")) && inLocation(listing.city, listing.suburb))
-      .map((listing) => {
+      .map((listing): SearchResult | null => {
         const categories: Record<string, { kind: SearchResult["kind"]; href: CategoryHref; icon: typeof Users }> = {
           property: { kind: "Property", href: "/rentals", icon: House },
           accommodation: { kind: "Accommodation", href: "/accommodation", icon: BedDouble },
