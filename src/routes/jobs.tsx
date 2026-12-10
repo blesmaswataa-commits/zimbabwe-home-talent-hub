@@ -26,11 +26,11 @@ function JobsPage() {
   return (
     <>
       <PageHeader eyebrow="For job seekers" title="Find your next household role">
-        Browse current vacancies posted by employers and reviewed by HomeStaff. Only approved, active jobs appear here.
+        Browse approved vacancies alongside clearly labelled launch-preview examples. Sample adverts cannot receive applications.
       </PageHeader>
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-          <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Opportunities</p><h2 className="mt-2 text-2xl font-extrabold text-navy">Approved vacancies <span className="text-base font-semibold text-muted-foreground">({filtered.length})</span></h2></div>
+          <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Opportunities</p><h2 className="mt-2 text-2xl font-extrabold text-navy">Vacancies & launch previews <span className="text-base font-semibold text-muted-foreground">({filtered.length})</span></h2></div>
           <Link to="/post-job" className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">Post a vacancy <ArrowRight className="size-4" /></Link>
         </div>
         <div className="mb-7 grid gap-3 rounded-2xl border border-border bg-card p-4 md:grid-cols-[1fr_220px_180px]">
