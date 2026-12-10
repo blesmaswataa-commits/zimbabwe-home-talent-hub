@@ -11,18 +11,21 @@ const listingTypeSchema = z.enum(["property", "accommodation", "marketplace", "h
 export const getApprovedServiceListings = createServerFn({ method: "GET" })
   .inputValidator((data: unknown) => z.object({ listingType: listingTypeSchema }).parse(data))
   .handler(async ({ data }) => {
-    const client = publicClient(process.env["SUPABASE_URL"], process.env["SUPABASE_PUBLISHABLE_KEY"]);
-    const result = await client
+    // This is a server-only read. Use the service-role client so internal owner_id
+    // can be used to resolve the public advertiser profile without granting anon
+    // access to that internal foreign key. Always constrain results to approved rows.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin
       .from("service_listings")
       .select("id,owner_id,listing_type,title,city,suburb,price_label,description,details,photo_paths,created_at,updated_at")
       .eq("listing_type", data.listingType)
+      .eq("status", "approved")
       .order("created_at", { ascending: false })
       .limit(60);
     check(result.error);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const ownerIds = [...new Set((result.data ?? []).map((listing) => listing.owner_id))];
     const profileResult = ownerIds.length
-      ? await client.from("homestaff_public_profiles").select("user_id,display_name,business_name,business_description,city,suburb,profile_photo_path,business_logo_path,account_types").in("user_id", ownerIds)
+      ? await supabaseAdmin.from("homestaff_public_profiles").select("user_id,display_name,business_name,business_description,city,suburb,profile_photo_path,business_logo_path,account_types").in("user_id", ownerIds)
       : { data: [], error: null };
     check(profileResult.error);
     const profiles = new Map((profileResult.data ?? []).map((profile) => [profile.user_id, profile]));
@@ -53,8 +56,9 @@ export const getApprovedServiceListings = createServerFn({ method: "GET" })
       const advertiserImage = logoPath
         ? supabaseAdmin.storage.from("homestaff-profile-media").getPublicUrl(logoPath).data.publicUrl
         : null;
+      const { owner_id: _internalOwnerId, ...publicListing } = listing;
       return {
-        ...listing,
+        ...publicListing,
         isPromoted: promotedIds.has(listing.id),
         promotionEndsAt: promotionResult.data?.find((promotion) => promotion.target_id === listing.id)?.ends_at ?? null,
         advertiser: profile ? {
