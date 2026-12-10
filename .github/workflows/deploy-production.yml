@@ -20,8 +20,6 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: d3ff2bccf5b94b4dbde03d7daa3c5cfe
       HOMESTAFF_WORKER_NAME: zimbabwe-home-talent-hub
       HOMESTAFF_PUBLIC_URL: https://zimbabwe-home-talent-hub.blesmaswataa.workers.dev
-      CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
-      UPTIMEIO_WEBHOOK_TOKEN: ${{ secrets.UPTIMEIO_WEBHOOK_TOKEN }}
     steps:
       - name: Check required production secrets and target
         env:
@@ -74,54 +72,11 @@ jobs:
         run: |
           printf '%s' "$SUPABASE_SERVICE_ROLE_KEY" | bunx wrangler@4 secret put SUPABASE_SERVICE_ROLE_KEY --name zimbabwe-home-talent-hub
 
-      - name: Install optional HomeStaff AI secret
-        if: env.CLOUDFLARE_AI_TOKEN != ''
-        env:
-          CLOUDFLARE_AI_TOKEN: ${{ secrets.CLOUDFLARE_AI_TOKEN }}
-        run: |
-          printf '%s' "$CLOUDFLARE_AI_TOKEN" | bunx wrangler@4 secret put CLOUDFLARE_AI_TOKEN --name zimbabwe-home-talent-hub
-
-      - name: Install optional UptimeIO webhook secret
-        if: env.UPTIMEIO_WEBHOOK_TOKEN != ''
-        env:
-          UPTIMEIO_WEBHOOK_TOKEN: ${{ secrets.UPTIMEIO_WEBHOOK_TOKEN }}
-        run: |
-          printf '%s' "$UPTIMEIO_WEBHOOK_TOKEN" | bunx wrangler@4 secret put UPTIMEIO_WEBHOOK_TOKEN --name zimbabwe-home-talent-hub
-
       - name: Deploy production Worker
         run: bunx wrangler@4 deploy --config .output/server/wrangler.json
 
       - name: Verify production pages and security headers
         run: |
-          node --input-type=module <<'NODE'
-          const base = process.env.HOMESTAFF_PUBLIC_URL;
-          const required = ["x-content-type-options", "x-frame-options", "referrer-policy", "permissions-policy", "strict-transport-security"];
-          const routes = ["/", "/jobs", "/workers", "/auth", "/privacy"];
-          const failures = [];
-          for (const route of routes) {
-            const response = await fetch(new URL(route, base), { redirect: "follow", signal: AbortSignal.timeout(15000) });
-            if (!response.ok) failures.push({ route, status: response.status });
-            for (const header of required) if (!response.headers.get(header)) failures.push({ route, missing: header });
-            await response.arrayBuffer();
-            console.log(route, response.status);
-          }
-          for (const [method, expected] of [["GET", 405], ["POST", 401]]) {
-            const response = await fetch(new URL("/api/uptimeio/webhook", base), {
-              method,
-              headers: method === "POST" ? { "content-type": "application/json" } : undefined,
-              body: method === "POST" ? "{}" : undefined,
-              signal: AbortSignal.timeout(15000),
-            });
-            if (response.status !== expected) failures.push({ route: "/api/uptimeio/webhook", method, expected, actual: response.status });
-            for (const header of required) if (!response.headers.get(header)) failures.push({ route: "/api/uptimeio/webhook", missing: header });
-            await response.arrayBuffer();
-            console.log("/api/uptimeio/webhook", method, response.status);
-          }
-          if (failures.length) {
-            console.error(JSON.stringify(failures, null, 2));
-            process.exit(1);
-          }
-          console.log("Production route and security-header smoke test passed.");
-          NODE
+          node -e 'const base=process.env.HOMESTAFF_PUBLIC_URL; const required=["x-content-type-options","x-frame-options","referrer-policy","permissions-policy","strict-transport-security"]; const routes=["/","/jobs","/workers","/auth","/privacy"]; const failures=[]; for (const route of routes) { const response=await fetch(new URL(route,base),{redirect:"follow",signal:AbortSignal.timeout(15000)}); if(!response.ok) failures.push({route,status:response.status}); for(const header of required) if(!response.headers.get(header)) failures.push({route,missing:header}); await response.arrayBuffer(); console.log(route,response.status); } for(const [method,expected] of [["GET",405],["POST",401]]) { const response=await fetch(new URL("/api/uptimeio/webhook",base),{method,headers:method==="POST"?{"content-type":"application/json"}:undefined,body:method==="POST"?"{}":undefined,signal:AbortSignal.timeout(15000)}); if(response.status!==expected) failures.push({route:"/api/uptimeio/webhook",method,expected,actual:response.status}); for(const header of required) if(!response.headers.get(header)) failures.push({route:"/api/uptimeio/webhook",missing:header}); await response.arrayBuffer(); console.log("/api/uptimeio/webhook",method,response.status); } if(failures.length){console.error(JSON.stringify(failures));process.exit(1)} console.log("Production route and security-header smoke test passed.");'
         env:
           HOMESTAFF_PUBLIC_URL: https://zimbabwe-home-talent-hub.blesmaswataa.workers.dev
