@@ -158,13 +158,13 @@ export function HomeStaffAI({
           : "flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-card"}>
           <header className="flex items-center justify-between gap-3 bg-primary px-4 py-3 text-primary-foreground">
             {mode === "public" ? (
-              <button type="button" onClick={goHome} className="flex items-center gap-2 text-left" aria-label="Return to HomeStaff homepage">
+              <a href="/" className="flex items-center gap-2 text-left text-primary-foreground no-underline" aria-label="Return to HomeStaff homepage">
                 <Bot className="size-5" />
                 <span>
                   <span className="block font-bold">HomeStaff AI</span>
-                  <span className="block text-xs opacity-90">Tap to return to HomeStaff</span>
+                  <span className="block text-xs opacity-90">HomeStaff homepage</span>
                 </span>
-              </button>
+              </a>
             ) : (
               <div className="flex items-center gap-2">
                 <Bot className="size-5" />
@@ -175,10 +175,10 @@ export function HomeStaffAI({
               </div>
             )}
             {mode === "public" && (
-              <button type="button" onClick={goHome} aria-label="Go to Home" title="Go to Home" className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-primary-foreground hover:bg-white/15">
+              <a href="/" aria-label="Go to Home" title="Go to Home" className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-primary-foreground no-underline hover:bg-white/15">
                 <Home className="size-4" />
                 <span>Home</span>
-              </button>
+              </a>
             )}
             {(mode === "public" || mode === "admin") && (
               <Button size="icon" variant="ghost" onClick={() => setOpen(false)} aria-label="Close chat" className="text-primary-foreground hover:bg-white/15">
