@@ -4,6 +4,12 @@ export const SHOWCASE_STARTS_AT = "2026-12-10T04:40:00.000Z";
 export const SHOWCASE_EXPIRES_AT = new Date(Date.parse(SHOWCASE_STARTS_AT) + 7 * 24 * 60 * 60 * 1000).toISOString();
 export const SHOWCASE_GENUINE_LISTING_LIMIT = 5;
 
+export function shouldShowLaunchShowcase(nowMs: number, genuineApprovedCount: number): boolean {
+  return nowMs >= Date.parse(SHOWCASE_STARTS_AT)
+    && nowMs < Date.parse(SHOWCASE_EXPIRES_AT)
+    && genuineApprovedCount < SHOWCASE_GENUINE_LISTING_LIMIT;
+}
+
 export function buildShowcaseWorkers(): Array<Worker & { isShowcase: true }> {
   const locations = [
     ["Harare", "Avondale"], ["Harare", "Borrowdale"], ["Chitungwiza", "St Marys"],
