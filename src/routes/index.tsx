@@ -306,7 +306,6 @@ function Index() {
           <Link to="/register" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-background px-6 text-sm font-bold text-navy transition hover:bg-gold-soft">Register as a Worker <ArrowRight className="size-4" /></Link>
         </div>
       </section>
-    </div>
   );
 }
 
