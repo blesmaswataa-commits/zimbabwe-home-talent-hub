@@ -50,7 +50,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  validateSearch: (search: Record<string, unknown>) => ({ ai: search.ai === "1" ? "1" as const : undefined }),
+  validateSearch: (search: Record<string, unknown>) => ({ ai: search["ai"] === "1" ? "1" as const : undefined }),
   beforeLoad: async ({ context }) => {
     const { data, error } = await supabase.rpc("has_role", {
       _user_id: context.user.id,

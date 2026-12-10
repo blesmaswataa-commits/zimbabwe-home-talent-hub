@@ -30,7 +30,7 @@ function AccountPage() {
         <ShieldCheck className="size-9 text-primary" />
         <h1 className="mt-3 text-3xl font-extrabold text-navy">Administrator account</h1>
         <p className="mt-2 text-sm text-muted-foreground">{user.email}</p>
-        <Button asChild className="mt-6"><Link to="/admin">Open admin dashboard <ArrowRight className="size-4" /></Link></Button>
+        <Button asChild className="mt-6"><Link to="/admin" search={{ ai: undefined }}>Open admin dashboard <ArrowRight className="size-4" /></Link></Button>
       </div>
     </main>
   );

@@ -9,7 +9,7 @@ import { getMonetizationProducts, createMonetizationOrder, submitMonetizationPay
 import { marketplaceQuery } from "@/lib/marketplace.queries";
 
 export const Route=createFileRoute("/_authenticated/billing")({
-  head:()=>meta("Promotions and business plans — HomeStaff Zimbabwe","Promote approved HomeStaff listings or choose a business subscription.").meta,
+  head:()=>meta("Promotions and business plans — HomeStaff Zimbabwe","Promote approved HomeStaff listings or choose a business subscription."),
   component:BillingPage
 });
 function BillingPage(){

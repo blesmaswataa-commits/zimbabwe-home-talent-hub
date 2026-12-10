@@ -14,7 +14,7 @@ export const Route = createFileRoute("/auth")({
     ...(s["welcome"] === "employer" ? { welcome: "employer" } : {}),
     ...(typeof s["jobId"] === "string" && /^[0-9a-f-]{36}$/i.test(s["jobId"]) ? { jobId: s["jobId"] } : {}),
     ...(s["intent"] === "message" ? { intent: "message" as const } : {}),
-    ...(s["next"] === "interviews" || s["next"] === "register" || s["next"] === "profile" || s["next"] === "post-job" || s["next"] === "shortlist" || s["next"] === "applications" || s["next"] === "saved-jobs" || s["next"] === "my-vacancies" || s["next"] === "account" || s["next"] === "list" || s["next"] === "billing" || s["next"] === "requests" ? { next: s["next"] as "interviews" | "register" | "profile" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" | "requests" } : {}),
+    ...(s["next"] === "interviews" || s["next"] === "register" || s["next"] === "profile" || s["next"] === "post-job" || s["next"] === "shortlist" || s["next"] === "applications" || s["next"] === "saved-jobs" || s["next"] === "my-vacancies" || s["next"] === "account" || s["next"] === "list" || s["next"] === "billing" || s["next"] === "requests" || s["next"] === "accommodation" || s["next"] === "home-services" || s["next"] === "marketplace" || s["next"] === "rentals" ? { next: s["next"] as "interviews" | "register" | "profile" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" | "requests" | "accommodation" | "home-services" | "marketplace" | "rentals" } : {}),
   }),
   head: () => ({ meta: [...meta("Secure sign in — HomeStaff Zimbabwe", "Sign in to manage your HomeStaff account.").meta, { name: "robots", content: "noindex" }] }),
   component: Auth,
@@ -77,9 +77,9 @@ function Auth() {
       : next === "applications" ? "/applications"
       : next === "saved-jobs" ? "/saved-jobs"
       : next === "my-vacancies" ? "/my-vacancies"
-      : next === "interviews" ? "/interviews"
+      : next === "accommodation" ? "/accommodation" : next === "home-services" ? "/home-services" : next === "marketplace" ? "/marketplace" : next === "rentals" ? "/rentals" : next === "interviews" ? "/interviews"
       : role.data ? "/admin" : "/account";
-    if (jobId) await navigate({ to: "/vacancy", search: { jobId, ...(intent ? { intent } : {}) }, replace: true });
+    if (jobId) await navigate({ to: "/vacancy", search: { jobId, intent: intent ?? undefined }, replace: true });
     else if (target === "/account" && (preferred === "account" || welcome === "employer")) await navigate({ to: "/account", search: { welcome: "employer" }, replace: true });
     else await navigate({ to: target, replace: true });
   }
@@ -88,7 +88,7 @@ function Auth() {
     if (!recovery) void supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
       const role = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
-      const target = jobId ? "/vacancy" : welcome === "employer" ? "/account" : next === "register" ? "/register" : next === "profile" ? "/profile" : next === "list" ? "/list" : next === "billing" ? "/billing" : next === "post-job" ? "/post-job" : next === "shortlist" ? "/shortlist" : next === "applications" ? "/applications" : next === "saved-jobs" ? "/saved-jobs" : next === "my-vacancies" ? "/my-vacancies" : next === "interviews" ? "/interviews" : role.data ? "/admin" : "/account";
+      const target = jobId ? "/vacancy" : welcome === "employer" ? "/account" : next === "register" ? "/register" : next === "profile" ? "/profile" : next === "list" ? "/list" : next === "billing" ? "/billing" : next === "post-job" ? "/post-job" : next === "shortlist" ? "/shortlist" : next === "applications" ? "/applications" : next === "saved-jobs" ? "/saved-jobs" : next === "my-vacancies" ? "/my-vacancies" : next === "accommodation" ? "/accommodation" : next === "home-services" ? "/home-services" : next === "marketplace" ? "/marketplace" : next === "rentals" ? "/rentals" : next === "interviews" ? "/interviews" : role.data ? "/admin" : "/account";
       if (jobId) await navigate({ to: "/vacancy", search: { jobId, ...(intent ? { intent } : {}) }, replace: true });
       else if (welcome === "employer") await navigate({ to: "/account", search: { welcome: "employer" }, replace: true });
       else await navigate({ to: target, replace: true });
@@ -187,7 +187,7 @@ function Auth() {
             </Field>
           )}
           {mode !== "reset" && mode !== "verify-recovery" && mode !== "verify-signup" && (
-            <Field label={passwordLabel} hint={mode === "signup" ? "Use at least 8 characters. You will confirm this password below." : undefined}>
+            <Field label={passwordLabel} {...(mode === "signup" ? { hint: "Use at least 8 characters. You will confirm this password below." } : {})}>
               <div className="relative">
                 <input type={passwordType} required minLength={mode === "signin" ? undefined : 8} autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass + " pr-12"} />
                 <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="absolute inset-y-0 right-0 grid w-12 place-items-center text-muted-foreground hover:text-navy">{showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}</button>

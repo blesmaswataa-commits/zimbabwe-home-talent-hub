@@ -56,7 +56,7 @@ function InboxPage() {
     const otherIds = [...new Set(threadRows.map(item => item.created_by === uid ? item.recipient_id : item.created_by))];
     const profileResult = await supabase.from("homestaff_public_profiles").select("user_id,display_name,business_name,city,profile_photo_path").in("user_id", otherIds);
     if (!profileResult.error) setProfiles((profileResult.data ?? []) as PublicProfile[]);
-    if (!selected && threadRows.length) setSelected(threadRows[0].id);
+    if (!selected && threadRows.length) setSelected(threadRows[0]?.id ?? "");
     if (selected && !ids.includes(selected)) setSelected(threadRows[0]?.id ?? "");
   }
 
