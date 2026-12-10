@@ -94,29 +94,29 @@ function ListingIntake() {
     setSubmitting(true);
     setSubmitError(null);
     const [city = "", suburb = ""] = location.split(",").map((part) => part.trim());
-    const details: Record<string, string | number | null> = {};
+    const details: Record<string, unknown> = {}
     if (kind === "property") {
-      details.property_type = categoryDetail;
-      details.transaction_type = propertyAction;
-      details.advertiser_type = advertiserType;
-      details.land_size = landSize || null;
-      details.furnished = furnished;
-      details.bedrooms = bedrooms ? Number(bedrooms) : null;
-      details.bathrooms = bathrooms ? Number(bathrooms) : null;
+      details["property_type"] = categoryDetail;
+      details["transaction_type"] = propertyAction;
+      details["advertiser_type"] = advertiserType;
+      details["land_size"] = landSize || null;
+      details["furnished"] = furnished;
+      details["bedrooms"] = bedrooms ? Number(bedrooms) : null;
+      details["bathrooms"] = bathrooms ? Number(bathrooms) : null;
     } else if (kind === "accommodation") {
-      details.accommodation_type = categoryDetail;
-      details.room_type = roomType;
-      details.max_guests = Number(maxGuests);
-      details.amenities = amenities.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 20);
-      details.check_in_time = checkInTime;
-      details.check_out_time = checkOutTime;
+      details["accommodation_type"] = categoryDetail;
+      details["room_type"] = roomType;
+      details["max_guests"] = Number(maxGuests);
+      details["amenities"] = amenities.split(",").map((item) => item.trim()).filter(Boolean).slice(0, 20);
+      details["check_in_time"] = checkInTime;
+      details["check_out_time"] = checkOutTime;
     } else if (kind === "marketplace") {
-      details.marketplace_category = categoryDetail;
-      details.condition = condition;
+      details["marketplace_category"] = categoryDetail;
+      details["condition"] = condition;
     } else {
-      details.service_type = categoryDetail;
-      details.areas_served = serviceArea;
-      if (servicePin) { details.service_latitude = servicePin.latitude; details.service_longitude = servicePin.longitude; }
+      details["service_type"] = categoryDetail;
+      details["areas_served"] = serviceArea;
+      if (servicePin) { details["service_latitude"] = servicePin.latitude; details["service_longitude"] = servicePin.longitude; }
     }
     const formData = new FormData();
     formData.set("listing_type", kind === "home-service" ? "home_service" : kind);

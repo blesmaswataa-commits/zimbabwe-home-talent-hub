@@ -47,36 +47,36 @@ function MyHomeStaffPage() {
   const items: HistoryItem[] = [];
   if (data) {
     for (const job of data.jobs as Array<Record<string, unknown>>) items.push({
-      id: String(job.id), title: String(job.title ?? "Vacancy"), detail: `Vacancy posted · ${String(job.status ?? "submitted")}`,
-      date: String(job.created_at ?? ""), href: "/my-vacancies", kind: "Vacancy",
+      id: String(job["id"]), title: String(job["title"] ?? "Vacancy"), detail: `Vacancy posted · ${String(job["status"] ?? "submitted")}`,
+      date: String(job["created_at"] ?? ""), href: "/my-vacancies", kind: "Vacancy",
     });
     const applicationData = data.applications as { applicant?: Array<Record<string, unknown>>; employer?: Array<Record<string, unknown>> };
     for (const app of applicationData.applicant ?? []) items.push({
-      id: String(app.id), title: String(app.job_title ?? "Job application"), detail: `You applied · ${String(app.status ?? "submitted")}`,
-      date: String(app.created_at ?? ""), href: "/applications", kind: "Application",
+      id: String(app["id"]), title: String(app["job_title"] ?? "Job application"), detail: `You applied · ${String(app["status"] ?? "submitted")}`,
+      date: String(app["created_at"] ?? ""), href: "/applications", kind: "Application",
     });
     for (const app of applicationData.employer ?? []) items.push({
-      id: String(app.id), title: String(app.job_title ?? "Applicant update"), detail: `Applicant activity · ${String(app.status ?? "submitted")}`,
-      date: String(app.updated_at ?? app.created_at ?? ""), href: "/applications", kind: "Applicant",
+      id: String(app["id"]), title: String(app["job_title"] ?? "Applicant update"), detail: `Applicant activity · ${String(app["status"] ?? "submitted")}`,
+      date: String(app["updated_at"] ?? app["created_at"] ?? ""), href: "/applications", kind: "Applicant",
     });
     for (const listing of data.listings as Array<Record<string, unknown>>) items.push({
-      id: String(listing.id), title: String(listing.title ?? "HomeStaff listing"),
-      detail: `Listing submitted · ${String(listing.status ?? "pending")}`,
-      date: String(listing.created_at ?? ""), href: "/my-listings", kind: "Listing",
+      id: String(listing["id"]), title: String(listing["title"] ?? "HomeStaff listing"),
+      detail: `Listing submitted · ${String(listing["status"] ?? "pending")}`,
+      date: String(listing["created_at"] ?? ""), href: "/my-listings", kind: "Listing",
     });
     for (const request of data.requests as Array<Record<string, unknown>>) {
-      const ownRequest = Boolean(request.requester_id);
-      const listing = request.service_listings as { title?: string } | null;
+      const ownRequest = Boolean(request["requester_id"]);
+      const listing = request["service_listings"] as { title?: string } | null;
       items.push({
-        id: String(request.id), title: listing?.title ?? "Service request",
-        detail: `${ownRequest ? "Request activity" : "Enquiry activity"} · ${String(request.status ?? "pending")}`,
-        date: String(request.updated_at ?? request.created_at ?? ""), href: "/requests", kind: "Request",
+        id: String(request["id"]), title: listing?.title ?? "Service request",
+        detail: `${ownRequest ? "Request activity" : "Enquiry activity"} · ${String(request["status"] ?? "pending")}`,
+        date: String(request["updated_at"] ?? request["created_at"] ?? ""), href: "/requests", kind: "Request",
       });
     }
     for (const order of data.orders as Array<Record<string, unknown>>) items.push({
-      id: String(order.id), title: String(order.product_name ?? "HomeStaff payment"),
-      detail: `Payment · ${String(order.payment_status ?? "pending")}`,
-      date: String(order.created_at ?? ""), href: "/billing", kind: "Payment",
+      id: String(order["id"]), title: String(order["product_name"] ?? "HomeStaff payment"),
+      detail: `Payment · ${String(order["payment_status"] ?? "pending")}`,
+      date: String(order["created_at"] ?? ""), href: "/billing", kind: "Payment",
     });
   }
   items.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
