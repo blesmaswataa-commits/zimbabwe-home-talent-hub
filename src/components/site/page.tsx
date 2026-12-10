@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 
 export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: ReactNode }) {
   return (
-    <section className="border-b border-border bg-surface-muted">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
+    <section className="relative overflow-hidden border-b border-border bg-surface-muted">
+      <div className="relative mx-auto max-w-7xl px-4 py-11 sm:px-6 md:py-16 lg:px-8">
         {eyebrow && <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-primary"><span className="h-px w-5 bg-gold" />{eyebrow}</p>}
-        <h1 className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight text-navy md:text-4xl">{title}</h1>
+        <h1 className="mt-3 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-navy md:text-[2.65rem]">{title}</h1>
         {children && <div className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground md:text-base">{children}</div>}
       </div>
     </section>
