@@ -135,7 +135,7 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-function AdminAIShortcut({ hidePublic = false }: { hidePublic?: boolean }) {
+function AdminAIShortcut() {
   const [isAdmin, setIsAdmin] = useState(false);
   useEffect(() => {
     let active = true;
@@ -153,7 +153,7 @@ function AdminAIShortcut({ hidePublic = false }: { hidePublic?: boolean }) {
     });
     return () => { active = false; subscription.unsubscribe(); };
   }, []);
-  if (!isAdmin) return hidePublic ? null : <HomeStaffAI mode="public" />;
+  if (!isAdmin) return <HomeStaffAI mode="public" />;
   return (
     <div className="fixed bottom-4 right-3 z-40">
       <Button asChild className="size-16 rounded-full p-0 shadow-lg">
@@ -194,7 +194,7 @@ function RootComponent() {
           <Outlet />
         </main>
         <SiteFooter />
-        <AdminAIShortcut hidePublic={pathname === "/"} />
+        <AdminAIShortcut />
       </div>
       </LanguageProvider>
     </QueryClientProvider>
