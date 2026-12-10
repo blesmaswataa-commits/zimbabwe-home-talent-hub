@@ -14,7 +14,7 @@ export function SectionHeading({
   dark?: boolean;
 }) {
   return (
-    <div className="mb-8 flex items-end justify-between gap-5">
+    <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end sm:gap-5">
       <div className="max-w-2xl">
         <p className={`flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] ${dark ? "text-gold" : "text-primary"}`}>
           <span className="h-px w-5 bg-gold" aria-hidden="true" />
@@ -25,7 +25,7 @@ export function SectionHeading({
         </h2>
         {description && <p className={`mt-3 text-sm leading-6 ${dark ? "text-navy-foreground/70" : "text-muted-foreground"}`}>{description}</p>}
       </div>
-      {action && <div className="hidden shrink-0 sm:block">{action}</div>}
+      {action && <div className="shrink-0 pt-1 sm:pt-0">{action}</div>}
     </div>
   );
 }
