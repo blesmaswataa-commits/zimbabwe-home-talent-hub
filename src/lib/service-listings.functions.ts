@@ -112,7 +112,7 @@ export const submitServiceListing = createServerFn({ method: "POST" })
     const photos = rawPhotos.map(imageFile);
     const details = fields.details;
     const requiredDetail = (key: string) => typeof details[key] === "string" && String(details[key]).trim().length > 0;
-    if (fields.listing_type === "property" && (!requiredDetail("property_type") || !["sale", "rent", "lease"].includes(String(details.transaction_type)))) throw new Error("Choose a property type and whether it is for sale, rent or lease.");
+    if (fields.listing_type === "property" && (!requiredDetail("property_type") || !["sale", "rent", "lease"].includes(String(details["transaction_type"])))) throw new Error("Choose a property type and whether it is for sale, rent or lease.");
     if (fields.listing_type === "accommodation" && !requiredDetail("accommodation_type")) throw new Error("Choose an accommodation type.");
     if (fields.listing_type === "marketplace" && !requiredDetail("marketplace_category")) throw new Error("Choose an item category.");
     if (fields.listing_type === "home_service" && (!requiredDetail("service_type") || !requiredDetail("areas_served"))) throw new Error("Choose a service type and enter the areas served.");
