@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Field, inputClass, FormError } from "@/components/site/forms";
 import { meta } from "@/components/site/page";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { getMyWorkerCvStatus, uploadMyWorkerCv } from "@/lib/marketplace.functions";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({ meta: [...meta("My profile | HomeStaff Zimbabwe", "Manage your public HomeStaff identity and business branding.").meta, { name: "robots", content: "noindex" }] }),
@@ -44,6 +46,11 @@ function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [workerCvStatus, setWorkerCvStatus] = useState<{hasWorkerProfile:boolean;hasCv:boolean} | null>(null);
+  const [cvFile, setCvFile] = useState<File | null>(null);
+  const [cvBusy, setCvBusy] = useState(false);
+  const cvStatus = useServerFn(getMyWorkerCvStatus);
+  const uploadCv = useServerFn(uploadMyWorkerCv);
 
   useEffect(() => {
     let active = true;
@@ -78,6 +85,7 @@ function ProfilePage() {
         }));
       }
       setUserId(auth.user.id);
+      try { const status = await cvStatus(); if (active) setWorkerCvStatus(status); } catch { /* Keep profile editing available if CV status is temporarily unavailable. */ }
       setLoading(false);
     })();
     return () => { active = false; };
@@ -86,6 +94,20 @@ function ProfilePage() {
   function update<K extends keyof Profile>(key: K, value: Profile[K]) {
     setProfile(current => ({ ...current, [key]: value }));
     setSaved(false);
+  }
+
+  async function saveCv() {
+    if (!cvFile) { setError("Choose a PDF CV first."); return; }
+    if (cvFile.type !== "application/pdf" || cvFile.size > 5 * 1024 * 1024) { setError("Choose a PDF CV no larger than 5 MB."); return; }
+    setCvBusy(true); setError(null); setSaved(false);
+    try {
+      const form = new FormData(); form.set("cv", cvFile);
+      await uploadCv({ data: form });
+      setCvFile(null);
+      setWorkerCvStatus({hasWorkerProfile:true,hasCv:true});
+      setSaved(true);
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not upload your CV."); }
+    finally { setCvBusy(false); }
   }
 
   function selectImage(file: File | undefined, kind: "photo" | "logo") {
@@ -169,6 +191,7 @@ function ProfilePage() {
           <Field label="City"><input className={inputClass} maxLength={100} value={profile.city} onChange={e => update("city",e.target.value)} /></Field>
           <Field label="Suburb"><input className={inputClass} maxLength={100} value={profile.suburb} onChange={e => update("suburb",e.target.value)} /></Field>
         </div>
+        {profile.account_types.includes("worker") && <section className="rounded-xl border border-border p-4"><h2 className="font-bold text-navy">Worker CV</h2><p className="mt-1 text-sm text-muted-foreground">A CV is required before your worker profile can be approved, but it does not stop you creating an account or using other HomeStaff services. Your CV is private and is not shown on your public profile. PDF only, up to 5 MB.</p>{workerCvStatus?.hasWorkerProfile ? <><p className="mt-3 text-sm font-semibold ${workerCvStatus.hasCv ? "text-primary" : "text-amber-700"}">${workerCvStatus.hasCv ? "CV uploaded" : "CV not uploaded — required for worker approval"}</p><div className="mt-3 flex flex-wrap items-center gap-3"><input type="file" accept="application/pdf,.pdf" className="min-w-0 text-xs" onChange={e => setCvFile(e.target.files?.[0] ?? null)} /><Button type="button" variant="outline" disabled={!cvFile || cvBusy} onClick={() => void saveCv()}>{cvBusy ? "Uploading CV..." : workerCvStatus.hasCv ? "Replace CV" : "Upload CV"}</Button></div></> : workerCvStatus?.hasWorkerProfile === false ? <p className="mt-3 text-sm text-muted-foreground">Complete your worker registration first. You can return here to upload your CV afterwards.</p> : <p className="mt-3 text-sm text-muted-foreground">Checking your worker registration...</p>}</section>}
         <Field label="About you or your business"><textarea className={inputClass} rows={4} maxLength={1200} value={profile.business_description} onChange={e => update("business_description",e.target.value)} placeholder="Briefly describe your services or business" /></Field>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Profile photo (optional)"><div className="flex items-center gap-3">{(photoPreview || storedPhotoUrl) ? <img src={photoPreview || storedPhotoUrl} alt="Profile preview" className="size-16 rounded-full object-cover" /> : <div className="grid size-16 place-items-center rounded-full bg-surface-muted"><ImagePlus /></div>}<input className="min-w-0 text-xs" type="file" accept="image/jpeg,image/png,image/webp" onChange={e => selectImage(e.target.files?.[0],"photo")} /></div></Field>
