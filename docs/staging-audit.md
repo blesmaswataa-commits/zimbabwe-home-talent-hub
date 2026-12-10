@@ -6,9 +6,9 @@ This is a source-level review of `homestaff-staging`, including repository guida
 
 ## Current quality gates
 
-The `.github/workflows/staging-tests.yml` workflow runs only for pushes and pull requests targeting `homestaff-staging`. It installs the locked Bun dependencies, runs ESLint with the existing Prettier-rule override, builds the application first to generate route types, runs Vitest, and then runs `tsc --noEmit` as a **blocking strict TypeScript check**. The staging baseline was reduced from 328 diagnostics to zero; the latest clean diagnostic was verified on commit `f480c431b793187ff39b943bb72b08e22d011650` before making the gate blocking.
+The `.github/workflows/staging-tests.yml` workflow runs only for pushes and pull requests targeting `homestaff-staging`. It installs the locked Bun dependencies, runs ESLint with the existing Prettier-rule override, builds the application first to generate route types, runs Vitest, and then runs `tsc --noEmit` as a **blocking strict TypeScript check**. The staging baseline was reduced from 328 diagnostics to zero. The strict blocking check passed on commit `ebc362c95177e0cefcfb4e321243378992ae23e1`.
 
-The separate staging deployment workflow runs tests and a production build, verifies that the generated Worker targets the staging Supabase project, deploys the staging Worker, and performs a controlled staging traffic check. The traffic check now warms each public route before measuring steady-state response latency and reports per-route latency so a cold-start outlier can be distinguished from persistent slow responses. Production and the `main` branch are outside this workflow's deployment scope.
+The separate staging deployment workflow runs tests and a production build, verifies that the generated Worker targets the staging Supabase project, deploys the staging Worker, and performs a controlled staging traffic check. The traffic check warms each public route before measuring steady-state latency, reports per-route latency, checks security headers, and verifies that the UptimeIO webhook rejects unauthenticated POST requests. The latest run measured 67 requests (plus 8 warmups): all HTTP 200, p95 1.418 seconds, zero failed requests, zero 5xx responses, and no missing security headers. The webhook returned 405 for GET and 401 for unauthenticated POST. Production and the `main` branch are outside this workflow's deployment scope.
 
 ## Prioritized follow-up
 
@@ -42,10 +42,16 @@ Measure route JavaScript, image transfer sizes and loading priority, font loadin
 
 - Worker CV and other private registration files use a private storage bucket and short-lived signed URLs; public profile media is stored separately.
 - The isolated staging database now has a private `service-listing-media` bucket with a 5 MB limit and JPG/PNG/WebP MIME allow-list. Production already had the same private bucket; it was not modified.
-- Authenticated direct write privileges were removed from the staging AI operations log, job-view records, and private service-listing contacts. Claimants retain only the insert/read permissions needed for their own profile claim requests; administrator decisions remain RPC-guarded.
+- Authenticated direct writes were removed from server-managed AI logs, job views, private listing contacts, job applications, service requests, messages/threads, subscriptions, interview events/notifications, monetization orders/promotions, role assignments, service listings, and job likes/saves. Claimants retain only own-request insert/read access; administrator decisions remain guarded by RPCs.
+- Users can update only the `read_at` column on notifications and `last_read_at` on their own thread membership. Other identity, status, and content fields are not directly writable by ordinary authenticated clients.
+- The PostgreSQL 17 `MAINTAIN` privilege was revoked from authenticated users on existing public tables. Default grants for future public tables, sequences, and functions created by the migration owner `postgres` were tightened; new API access must be granted explicitly.
 - Server-side upload validation enforces size and file-signature/type checks.
 - Public password-range lookups use the Have I Been Pwned k-anonymity model and are rate-limited by client IP. Password changes made directly through Supabase Auth may not pass through this application check.
-- Several privileged database functions and restrictive tables still require ongoing effective-policy verification; advisor warnings should be assessed against their grants and authorization checks, not dismissed solely from source names.
+- The staging security advisor now reports no RLS-enabled/no-policy findings. Its remaining warnings are the disabled Supabase built-in leaked-password check (the app uses the chosen HIBP k-anonymity check instead) and five authenticated-executable SECURITY DEFINER functions. Those five are not executable by `anon`, use an empty `search_path`, and have explicit administrator/own-role guards. They remain callable for the intended admin workflows; do not revoke them without replacing those workflows.
+
+## Production-only follow-up — not yet applied
+
+The production project is materially behind staging and must not receive the staging build until its schema is migrated and verified. Read-only checks found that production still lacks the `homestaff_profiles.is_public` opt-in column/policy, has broader authenticated write grants and `MAINTAIN` access on 11 tables, and has four exposed SECURITY DEFINER functions using `search_path=public`. Its advisor also reports three RLS-enabled tables with no policies (default-deny today). The production `main` branch lacks the HIBP password-check implementation and `public/_headers`; its current Worker asset configuration has no security headers. No production changes have been made. A separate, explicitly approved migration and deployment is required.
 
 ## Change and verification notes
 
