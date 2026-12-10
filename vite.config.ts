@@ -13,6 +13,11 @@ const supabasePublishableKey =
   env["VITE_SUPABASE_PUBLISHABLE_KEY"] ??
   "sb_publishable_cFj0i9XTr7AdtalcuvIlqQ_Y7MwCRGw";
 const workerName = env["HOMESTAFF_WORKER_NAME"] ?? "homestaff-staging";
+const publicUrl =
+  env["HOMESTAFF_PUBLIC_URL"] ??
+  (workerName === "homestaff-staging"
+    ? "https://homestaff-staging.blesmaswataa.workers.dev"
+    : "https://zimbabwe-home-talent-hub.blesmaswataa.workers.dev");
 
 export default defineConfig({
   tanstackStart: {
@@ -26,6 +31,7 @@ export default defineConfig({
         vars: {
           SUPABASE_URL: supabaseUrl,
           SUPABASE_PUBLISHABLE_KEY: supabasePublishableKey,
+          HOMESTAFF_PUBLIC_URL: publicUrl,
         },
       },
     },
