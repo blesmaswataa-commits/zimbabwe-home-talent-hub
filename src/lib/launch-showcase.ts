@@ -38,19 +38,25 @@ export function buildShowcaseWorkers(): Array<Worker & { isShowcase: true }> {
   });
 }
 
-export const SHOWCASE_JOBS = [
-  {
-    id: "showcase-job-housekeeper",
-    title: "Launch example — Live-out Housekeeper",
-    category: "maid",
-    city: "Harare",
-    suburb: "Mount Pleasant",
-    salary_min: 250,
-    salary_max: 350,
+export const SHOWCASE_JOBS = CATEGORIES.map((category, index) => {
+  const locations = [
+    ["Harare", "Mount Pleasant"], ["Bulawayo", "Hillside"], ["Chitungwiza", "Zengeza"],
+    ["Mutare", "Fairbridge"], ["Gweru", "Mkoba"], ["Victoria Falls", "Town Centre"],
+  ] as const;
+  const [city, suburb] = locations[index % locations.length];
+  const salaryMin = 180 + (index % 6) * 25;
+  return {
+    id: `showcase-job-${category.id}`,
+    title: `Launch example — ${category.label} vacancy`,
+    category: category.id,
+    city,
+    suburb,
+    salary_min: salaryMin,
+    salary_max: salaryMin + 100,
     salary_currency: "USD",
-    arrangement: "live_out",
-    employment_type: "full_time",
-    description: "Illustrative household vacancy showing the job-card layout, salary range, location and role description. This is a sample advert, not a real vacancy.",
+    arrangement: index % 2 === 0 ? "live_out" : "live_in",
+    employment_type: index % 3 === 0 ? "part_time" : "full_time",
+    description: `Illustrative ${category.label.toLowerCase()} vacancy for previewing HomeStaff job search, category filters and vacancy cards. This is a sample advert, not a real employer vacancy.`,
     requirements: "Example requirements only. No applications are accepted.",
     application_deadline: null,
     created_at: SHOWCASE_STARTS_AT,
@@ -58,51 +64,9 @@ export const SHOWCASE_JOBS = [
     likes: 0,
     applications: 0,
     isPromoted: false,
-    isShowcase: true,
-  },
-  {
-    id: "showcase-job-nanny",
-    title: "Launch example — Nanny / Childcare Support",
-    category: "nanny",
-    city: "Bulawayo",
-    suburb: "Hillside",
-    salary_min: 280,
-    salary_max: 400,
-    salary_currency: "USD",
-    arrangement: "live_in",
-    employment_type: "full_time",
-    description: "Illustrative childcare vacancy for previewing HomeStaff search, vacancy cards and filters. This is not an active employer vacancy.",
-    requirements: "Example requirements only. No applications are accepted.",
-    application_deadline: null,
-    created_at: SHOWCASE_STARTS_AT,
-    views: 0,
-    likes: 0,
-    applications: 0,
-    isPromoted: false,
-    isShowcase: true,
-  },
-  {
-    id: "showcase-job-gardener",
-    title: "Launch example — Residential Gardener",
-    category: "gardener",
-    city: "Chitungwiza",
-    suburb: "Zengeza",
-    salary_min: 180,
-    salary_max: 260,
-    salary_currency: "USD",
-    arrangement: "live_out",
-    employment_type: "part_time",
-    description: "Illustrative gardening vacancy demonstrating a part-time role card and location filters. This is a sample only and is not accepting applications.",
-    requirements: "Example requirements only. No applications are accepted.",
-    application_deadline: null,
-    created_at: SHOWCASE_STARTS_AT,
-    views: 0,
-    likes: 0,
-    applications: 0,
-    isPromoted: false,
-    isShowcase: true,
-  },
-] as const;
+    isShowcase: true as const,
+  };
+});
 
 const showcaseLocations = [
   ["Harare", "Avondale"], ["Bulawayo", "Hillside"], ["Chitungwiza", "St Marys"],
