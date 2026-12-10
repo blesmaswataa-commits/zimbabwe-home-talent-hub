@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { limit } from "./marketplace.server";
 
 const passwordHashRangeSchema = z.object({
   prefix: z.string().regex(/^[A-F0-9]{5}$/i),
@@ -11,6 +12,9 @@ const passwordHashRangeSchema = z.object({
 export const checkPasswordExposure = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => passwordHashRangeSchema.parse(data))
   .handler(async ({ data }) => {
+    // Limit public password-range checks by client IP to prevent abuse of the HIBP proxy.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await limit(supabaseAdmin, "password-check", 20);
     const response = await fetch(`https://api.pwnedpasswords.com/range/${data.prefix.toUpperCase()}`, {
       headers: { "Add-Padding": "true", "User-Agent": "HomeStaff-Zimbabwe/1.0" },
       cache: "no-store",
