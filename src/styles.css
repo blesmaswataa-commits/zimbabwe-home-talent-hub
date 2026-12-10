@@ -262,3 +262,37 @@ main {
     scroll-margin-top: 5rem;
   }
 }
+
+
+/* Site-wide visual foundation: consistent controls and crisp, low-cost feedback. */
+@layer base {
+  ::selection {
+    background: var(--primary-soft);
+    color: var(--forest-deep);
+  }
+
+  :where(input, select, textarea) {
+    border-radius: 0.8rem;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  :where(input, select, textarea):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  :where(input, textarea)::placeholder {
+    color: var(--muted-foreground);
+    opacity: 0.78;
+  }
+
+  :where(button, [role="button"], a) {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@media (max-width: 767px) {
+  :where(input, select, textarea) {
+    font-size: 16px;
+  }
+}
