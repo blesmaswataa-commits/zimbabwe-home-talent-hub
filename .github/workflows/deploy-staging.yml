@@ -121,8 +121,8 @@ jobs:
           bun install --frozen-lockfile
           bun run lint -- --rule 'prettier/prettier: off'
           bun run test
-          bunx tsc --noEmit
           bun run build
+          bunx tsc --noEmit
 
           node -e 'const fs=require("node:fs"); const p=".output/server/wrangler.json"; const c=JSON.parse(fs.readFileSync(p,"utf8")); const s=JSON.stringify(c); if(c.name!=="zimbabwe-home-talent-hub") throw new Error("Generated Worker name is not production."); if(!s.includes("zmtikcuxuhvtvtcowjla")) throw new Error("Production Supabase reference is missing."); if(s.includes("ulcggdlxtrykvldoaong")) throw new Error("Staging Supabase reference detected in production build."); console.log("Production Worker name and Supabase project verified.");'
 
