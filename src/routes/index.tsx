@@ -115,11 +115,11 @@ function Index() {
               <ShieldCheck className="size-4" aria-hidden="true" /> {t("hero.eyebrow")}
             </span>
             <h1 className="mt-6 space-y-1 text-[2.35rem] font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.65rem]">
-              <span className="block">{t("hero.title1")}</span>
-              <span className="block">{t("hero.title2")}</span>
-              <span className="block text-gold">{t("hero.title3")}</span>
+              <span className="homestaff-hero-title-line homestaff-hero-title-one block">{t("hero.title1")}</span>
+              <span className="homestaff-hero-title-line homestaff-hero-title-two block">{t("hero.title2")}</span>
+              <span className="homestaff-hero-title-line homestaff-hero-title-three block text-gold">{t("hero.title3")}</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-white/85 sm:text-lg sm:leading-8">
+            <p className="homestaff-hero-tagline mt-5 max-w-xl text-base leading-7 text-white/90 sm:text-lg sm:leading-8">
               {t("hero.description")}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -183,8 +183,8 @@ function Index() {
           {HOME_CATEGORIES.map((item) => (
             <Link key={item.key} to="/workers" search={{ category: item.category }} className="reveal group overflow-hidden rounded-2xl border border-border bg-card transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-card motion-reduce:transform-none">
               <ImageSlot photo={CATEGORY_PHOTOS[item.key] ?? null} width={600} height={400} className="aspect-[3/2] w-full" />
-              <span className="flex items-center justify-between gap-2 p-3.5 sm:p-4">
-                <span className="text-sm font-extrabold text-navy sm:text-base">{item.label}</span>
+              <span className="flex items-center justify-between gap-2 bg-emerald-700 p-3.5 text-white sm:p-4">
+                <span className="text-sm font-extrabold text-white sm:text-base">{item.label}</span>
                 <ArrowRight className="size-4 shrink-0 text-primary transition group-hover:translate-x-0.5" aria-hidden="true" />
               </span>
             </Link>
