@@ -3,6 +3,8 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Json } from "@/integrations/supabase/types";
 import { check, limit, publicClient } from "@/lib/marketplace.server";
+import { buildShowcaseServiceListings } from "@/lib/launch-showcase";
+import { isLaunchShowcaseActive } from "@/lib/launch-showcase.server";
 
 const listingTypeSchema = z.enum(["property", "accommodation", "marketplace", "home_service"]);
 
@@ -63,7 +65,8 @@ export const getApprovedServiceListings = createServerFn({ method: "GET" })
         photoUrls: photoUrls.filter((url): url is string => Boolean(url)),
       };
     }));
-    return listings.sort((a, b) => Number(b.isPromoted) - Number(a.isPromoted) || b.created_at.localeCompare(a.created_at));
+    const visibleListings = listings.map((listing) => ({ ...listing, isShowcase: false as const })).sort((a, b) => Number(b.isPromoted) - Number(a.isPromoted) || b.created_at.localeCompare(a.created_at));
+    return await isLaunchShowcaseActive() ? [...visibleListings, ...buildShowcaseServiceListings().filter((listing) => listing.listing_type === data.listingType)] : visibleListings;
   });
 
 const listingFields = z.object({
