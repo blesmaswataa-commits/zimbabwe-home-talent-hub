@@ -70,12 +70,12 @@ function ProfilePage() {
       else {
         // Carry the role chosen at signup into the profile editor, so users
         // do not appear to lose their Worker or Employer selection.
-        const signupTypes = auth.user.user_metadata?.account_types;
-        const signupRole = auth.user.user_metadata?.account_type;
+        const signupTypes = auth.user.user_metadata?.["account_types"];
+        const signupRole = auth.user.user_metadata?.["account_type"];
         const initialRoles = Array.isArray(signupTypes)
           ? signupTypes.filter((value: unknown): value is string => typeof value === "string" && roles.some(([id]) => id === value))
           : signupRole === "worker" || signupRole === "employer" ? [signupRole] : ["individual"];
-        const metadataName = auth.user.user_metadata?.full_name;
+        const metadataName = auth.user.user_metadata?.["full_name"];
         setProfile(current => ({
           ...current,
           display_name: typeof metadataName === "string" && metadataName.trim()

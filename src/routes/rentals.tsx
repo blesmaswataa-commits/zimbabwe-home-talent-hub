@@ -30,8 +30,8 @@ function PropertyMarketplace() {
   });
   const visible = useMemo(() => listings.filter((listing) => {
     const details = listing.details && typeof listing.details === "object" && !Array.isArray(listing.details) ? listing.details as Record<string, unknown> : {};
-    const transaction = typeof details.transaction_type === "string" ? details.transaction_type : "rent";
-    const propertyType = typeof details.property_type === "string" ? details.property_type : "";
+    const transaction = typeof details["transaction_type"] === "string" ? details["transaction_type"] : "rent";
+    const propertyType = typeof details["property_type"] === "string" ? details["property_type"] : "";
     const place = [listing.city, listing.suburb].filter(Boolean).join(" ").toLowerCase();
     return (intent === "all" || transaction === intent) &&
       (!location.trim() || place.includes(location.trim().toLowerCase())) &&
@@ -81,11 +81,11 @@ function PropertyMarketplace() {
       ) : <div className="mt-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {visible.map((listing) => {
           const details = listing.details && typeof listing.details === "object" && !Array.isArray(listing.details) ? listing.details as Record<string, unknown> : {};
-          const transaction = details.transaction_type === "sale" ? "For sale" : details.transaction_type === "lease" ? "For lease" : "For rent";
+          const transaction = details["transaction_type"] === "sale" ? "For sale" : details["transaction_type"] === "lease" ? "For lease" : "For rent";
           const features = [
-            typeof details.bedrooms === "number" && details.bedrooms > 0 ? {label:String(details.bedrooms), icon:BedDouble, suffix:"beds"} : null,
-            typeof details.bathrooms === "number" && details.bathrooms > 0 ? {label:String(details.bathrooms), icon:Bath, suffix:"baths"} : null,
-            typeof details.land_size === "string" && details.land_size ? {label:details.land_size, icon:Ruler, suffix:""} : null,
+            typeof details["bedrooms"] === "number" && details["bedrooms"] > 0 ? {label:String(details["bedrooms"]), icon:BedDouble, suffix:"beds"} : null,
+            typeof details["bathrooms"] === "number" && details["bathrooms"] > 0 ? {label:String(details["bathrooms"]), icon:Bath, suffix:"baths"} : null,
+            typeof details["land_size"] === "string" && details["land_size"] ? {label:details["land_size"], icon:Ruler, suffix:""} : null,
           ].filter(Boolean) as {label:string;icon:typeof BedDouble;suffix:string}[];
           return <article key={listing.id} className={`group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-card ${listing.isPromoted ? "live-card" : ""}`}>
             <div className="relative">
@@ -99,7 +99,7 @@ function PropertyMarketplace() {
               <div className="mt-3 flex items-center gap-2 border-t border-border pt-3">{listing.advertiser.imageUrl ? <img src={listing.advertiser.imageUrl} alt="" className="size-9 rounded-full border border-border object-contain" /> : <div className="grid size-9 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary">{listing.advertiser.name.slice(0,1).toUpperCase()}</div>}<div className="min-w-0"><p className="truncate text-sm font-bold text-navy">{listing.advertiser.name}</p><p className="text-[11px] text-muted-foreground">Advertiser</p></div></div>
               <h3 className="mt-2 text-lg font-extrabold text-navy">{listing.title}</h3>{listing.isShowcase && <p className="mt-2 rounded-lg bg-amber-100 px-3 py-2 text-xs font-bold text-amber-900">Launch showcase — illustrative advert. Not a real property.</p>}
               <p className="mt-2 text-lg font-extrabold text-primary">{listing.price_label || "Price on enquiry"}</p>
-              <div className="mt-3 flex flex-wrap gap-2">{typeof details.property_type === "string" && <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-navy">{details.property_type}</span>}{features.map((feature) => <span key={feature.label+feature.suffix} className="inline-flex items-center gap-1 rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-navy"><feature.icon className="size-3.5"/>{feature.label} {feature.suffix}</span>)}</div>
+              <div className="mt-3 flex flex-wrap gap-2">{typeof details["property_type"] === "string" && <span className="rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-navy">{details["property_type"]}</span>}{features.map((feature) => <span key={feature.label+feature.suffix} className="inline-flex items-center gap-1 rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-navy"><feature.icon className="size-3.5"/>{feature.label} {feature.suffix}</span>)}</div>
               <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">{listing.description}</p>{listing.isShowcase ? <p className="mt-4 text-xs font-bold text-amber-800">Enquiries are disabled for this sample.</p> : <><Link to="/request" search={{listingId:listing.id,requestType:"property_viewing",title:listing.title,location:[listing.suburb,listing.city].filter(Boolean).join(", ")}} className="mt-4 inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-bold text-white">Request a viewing</Link><div className="mt-3"><MessageAdvertiserButton listingId={listing.id} label="Message advertiser"/></div><div className="mt-5 border-t border-border pt-4">{contacts[listing.id] ? <a href={`tel:${contacts[listing.id]}`} className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-bold text-white">Call advertiser</a> : <Button size="sm" variant="outline" onClick={() => void revealContact(listing.id)}>Show advertiser contact</Button>}{contactError && !contacts[listing.id] && <p className="mt-2 text-xs text-muted-foreground">{contactError} <Link to="/auth" search={{next:"rentals"}} className="font-bold text-primary underline">Sign in</Link></p>}</div></>}
             </div>
           </article>;

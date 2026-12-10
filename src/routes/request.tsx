@@ -9,10 +9,10 @@ import { meta } from "@/components/site/page";
 type RequestType = "property_viewing" | "accommodation_booking" | "service_quote" | "seller_enquiry";
 export const Route = createFileRoute("/request")({
   validateSearch: (search: Record<string, unknown>) => ({
-    listingId: typeof search.listingId === "string" ? search.listingId : "",
-    requestType: typeof search.requestType === "string" ? search.requestType as RequestType : "seller_enquiry",
-    title: typeof search.title === "string" ? search.title : "HomeStaff listing",
-    location: typeof search.location === "string" ? search.location : "",
+    listingId: typeof search["listingId"] === "string" ? search["listingId"] : "",
+    requestType: typeof search["requestType"] === "string" ? search["requestType"] as RequestType : "seller_enquiry",
+    title: typeof search["title"] === "string" ? search["title"] : "HomeStaff listing",
+    location: typeof search["location"] === "string" ? search["location"] : "",
   }),
   head: () => meta("Send an enquiry | HomeStaff Zimbabwe", "Contact a HomeStaff property owner, host, seller or service provider."),
   component: RequestPage,

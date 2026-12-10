@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { startConversation } from "@/lib/marketplace.functions";
 
 export const Route = createFileRoute("/vacancy")({
-  validateSearch: (search: Record<string, unknown>) => ({ jobId: typeof search.jobId === "string" ? search.jobId : "", intent: search.intent === "message" ? "message" as const : undefined }),
+  validateSearch: (search: Record<string, unknown>) => ({ jobId: typeof search["jobId"] === "string" ? search["jobId"] : "", intent: search["intent"] === "message" ? "message" as const : undefined }),
   loader: ({ context }) => context.queryClient.ensureQueryData(publicJobPostsQuery),
   head: () => meta("Vacancy details — HomeStaff Zimbabwe", "Review an approved household vacancy on HomeStaff Zimbabwe."),
   component: JobDetailPage,

@@ -47,7 +47,7 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 function isH3SwallowedErrorBody(body: string): boolean {
   try {
     const payload = JSON.parse(body) as { unhandled?: unknown; message?: unknown };
-    return payload.unhandled === true && payload.message === "HTTPError";
+    return payload.unhandled === true && payload["message"] === "HTTPError";
   } catch {
     return false;
   }
@@ -173,8 +173,8 @@ async function runScheduledSiteDoctor(controller: ScheduledController, env: Doct
 
 async function deterministicEventUuid(eventId: string): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("uptimeio:" + eventId)));
-  digest[6] = (digest[6] & 0x0f) | 0x50;
-  digest[8] = (digest[8] & 0x3f) | 0x80;
+  digest[6] = ((digest[6] ?? 0) & 0x0f) | 0x50;
+  digest[8] = ((digest[8] ?? 0) & 0x3f) | 0x80;
   const hex = Array.from(digest.slice(0, 16), (byte) => byte.toString(16).padStart(2, "0")).join("");
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
@@ -184,7 +184,7 @@ function constantTimeTextEqual(left: string, right: string): boolean {
   const b = new TextEncoder().encode(right);
   if (a.length !== b.length) return false;
   let difference = 0;
-  for (let index = 0; index < a.length; index += 1) difference |= a[index] ^ b[index];
+  for (let index = 0; index < a.length; index += 1) difference |= (a[index] ?? 0) ^ (b[index] ?? 0);
   return difference === 0;
 }
 
@@ -206,20 +206,20 @@ async function handleUptimeIoWebhook(request: Request, env?: DoctorEnv): Promise
     return new Response("Invalid JSON", { status: 400 });
   }
 
-  const eventType = String(payload.event ?? payload.type ?? "");
+  const eventType = String(payload["event"] ?? payload["type"] ?? "");
   if (eventType === "webhook.test" || eventType === "test") {
     return Response.json({ ok: true, message: "HomeStaff Site Doctor webhook is connected." });
   }
-  const eventIdValue = payload.id ?? payload.notification_id ?? payload.event_id ?? payload.delivery_id ?? payload.incident_id;
+  const eventIdValue = payload["id"] ?? payload["notification_id"] ?? payload["event_id"] ?? payload["delivery_id"] ?? payload["incident_id"];
   const eventId = eventIdValue === undefined || eventIdValue === null ? "" : String(eventIdValue);
   if (!eventId) return new Response("Missing event ID", { status: 400 });
   if (eventId.length > 200) return new Response("Invalid event ID", { status: 400 });
 
-  const monitor = payload.monitor && typeof payload.monitor === "object" ? payload.monitor as Record<string, unknown> : {};
-  const data = payload.data && typeof payload.data === "object" ? payload.data as Record<string, unknown> : {};
-  const monitorName = String(monitor.name ?? data.name ?? payload.monitor_name ?? payload.name ?? "UptimeIO monitor").slice(0, 160);
-  const target = String(monitor.url ?? monitor.target ?? data.url ?? data.target ?? payload.monitor_url ?? payload.url ?? "").slice(0, 300);
-  const summary = String(payload.message ?? payload.summary ?? payload.reason ?? data.message ?? data.summary ?? data.reason ?? eventType ?? "External monitor notification").slice(0, 280);
+  const monitor = payload["monitor"] && typeof payload["monitor"] === "object" ? payload["monitor"] as Record<string, unknown> : {};
+  const data = payload["data"] && typeof payload["data"] === "object" ? payload["data"] as Record<string, unknown> : {};
+  const monitorName = String(monitor["name"] ?? data["name"] ?? payload["monitor_name"] ?? payload["name"] ?? "UptimeIO monitor").slice(0, 160);
+  const target = String(monitor["url"] ?? monitor["target"] ?? data["url"] ?? data["target"] ?? payload["monitor_url"] ?? payload["url"] ?? "").slice(0, 300);
+  const summary = String(payload["message"] ?? payload["summary"] ?? payload["reason"] ?? data["message"] ?? data["summary"] ?? data["reason"] ?? eventType ?? "External monitor notification").slice(0, 280);
   const isDown = /down|incident|failed|failure/i.test(eventType);
   const isRecovery = /recover|up|resolved/i.test(eventType);
   const severity = isDown ? "high" : isRecovery ? "info" : "review";
