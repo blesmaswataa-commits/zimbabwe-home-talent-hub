@@ -34,7 +34,7 @@ function Auth() {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const { recovery, next, welcome, jobId, intent } = Route.useSearch();
-  const [mode, setMode] = useState<"signin" | "signup" | "reset" | "verify-recovery" | "recovery">(recovery ? "recovery" : "signin");
+  const [mode, setMode] = useState<"signin" | "signup" | "verify-signup" | "reset" | "verify-recovery" | "recovery">(recovery ? "recovery" : "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -115,7 +115,12 @@ function Auth() {
         });
         if (r.error) throw r.error;
         if (r.data.session) await destination(next === "register" ? "register" : "profile");
-        else setInfo("Check your email and confirm your address. You will then be taken to your HomeStaff profile to review your selected categories.");
+        else { setMode("verify-signup"); setInfo("A verification code has been sent to your email. Enter it here to confirm your address and continue to your HomeStaff profile."); }
+      } else if (mode === "verify-signup") {
+        const r = await supabase.auth.verifyOtp({ email: email.trim(), token: recoveryCode.trim(), type: "email" });
+        if (r.error) throw r.error;
+        setRecoveryCode("");
+        await destination(next === "register" ? "register" : "profile");
       } else if (mode === "reset") {
         const r = await supabase.auth.resetPasswordForEmail(email.trim());
         if (r.error) throw r.error;
@@ -152,7 +157,7 @@ function Auth() {
       <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
         <ShieldCheck className="size-9 text-primary" />
         <h1 className="mt-4 text-2xl font-extrabold text-navy">
-          {mode === "signin" ? t("auth.signin") : mode === "signup" ? t("auth.signup") : mode === "reset" ? t("auth.reset") : mode === "verify-recovery" ? "Enter verification code" : t("auth.newPassword")}
+          {mode === "signin" ? t("auth.signin") : mode === "signup" ? t("auth.signup") : mode === "reset" ? t("auth.reset") : mode === "verify-recovery" || mode === "verify-signup" ? "Enter verification code" : t("auth.newPassword")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">{t("auth.brand")}</p>
         <form onSubmit={send} className="mt-7 space-y-5">
@@ -171,12 +176,12 @@ function Auth() {
             </fieldset>
           )}
           {mode !== "recovery" && <Field label={t("auth.email")}><input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} /></Field>}
-          {mode === "verify-recovery" && (
-            <Field label="8-digit verification code" hint="Enter all 8 digits from your password reset email.">
-              <input type="text" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{8}" maxLength={8} value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value.replace(/\D/g, "").slice(0, 8))} className={inputClass} />
+          {(mode === "verify-recovery" || mode === "verify-signup") && (
+            <Field label="Email verification code" hint="Enter the 6–8 digit code from your email.">
+              <input type="text" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,8}" minLength={6} maxLength={8} value={recoveryCode} onChange={(e) => setRecoveryCode(e.target.value.replace(/\D/g, "").slice(0, 8))} className={inputClass} />
             </Field>
           )}
-          {mode !== "reset" && mode !== "verify-recovery" && (
+          {mode !== "reset" && mode !== "verify-recovery" && mode !== "verify-signup" && (
             <Field label={passwordLabel} hint={mode === "signup" ? "Use at least 8 characters. You will confirm this password below." : undefined}>
               <div className="relative">
                 <input type={passwordType} required minLength={mode === "signin" ? undefined : 8} autoComplete={mode === "signin" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass + " pr-12"} />
@@ -194,8 +199,8 @@ function Auth() {
           )}
           <FormError error={error} />
           {info && <p role="status" className="rounded-lg bg-primary-soft p-3 text-sm text-navy">{info}</p>}
-          <Button type="submit" disabled={busy || (mode === "signup" && password !== confirmPassword) || (mode === "verify-recovery" && recoveryCode.length !== 8)} className="h-12 w-full">
-            {busy ? t("auth.busy") : mode === "signin" ? t("auth.signin") : mode === "signup" ? t("auth.signup") : mode === "reset" ? t("auth.sendReset") : mode === "verify-recovery" ? "Verify code" : t("auth.updatePassword")}
+          <Button type="submit" disabled={busy || (mode === "signup" && password !== confirmPassword) || ((mode === "verify-recovery" || mode === "verify-signup") && (recoveryCode.length < 6 || recoveryCode.length > 8))} className="h-12 w-full">
+            {busy ? t("auth.busy") : mode === "signin" ? t("auth.signin") : mode === "signup" ? t("auth.signup") : mode === "reset" ? t("auth.sendReset") : mode === "verify-recovery" || mode === "verify-signup" ? "Verify code" : t("auth.updatePassword")}
           </Button>
         </form>
         {mode === "signin" ? (
