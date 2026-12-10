@@ -29,13 +29,13 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data }) => {
     if (data.mode === "admin") throw new Error("Admin authentication required.");
-    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!process.env.SUPABASE_URL || !serviceRoleKey) {
+    const serviceRoleKey = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+    if (!process.env["SUPABASE_URL"] || !serviceRoleKey) {
       throw new Error("HomeStaff AI is temporarily unavailable. Please try again shortly.");
     }
     // The rate-limit RPC is intentionally restricted to service_role. Use it only
     // in this server handler; never expose this client or key to the browser.
-    const rateLimitClient = createClient<Database>(process.env.SUPABASE_URL, serviceRoleKey, {
+    const rateLimitClient = createClient<Database>(process.env["SUPABASE_URL"], serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     // A new key avoids carrying forward the previous shared-IP lockout.
@@ -73,17 +73,17 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
       const vacancies = rows.slice(0, 12).map((item) => {
         const job = item as Record<string, unknown>;
         return {
-          id: job.id,
-          title: job.title,
-          category: job.category,
-          city: job.city,
-          suburb: job.suburb,
-          salary_min: job.salary_min,
-          salary_max: job.salary_max,
-          salary_currency: job.salary_currency,
-          arrangement: job.arrangement,
-          employment_type: job.employment_type,
-          application_deadline: job.application_deadline,
+          id: job["id"],
+          title: job["title"],
+          category: job["category"],
+          city: job["city"],
+          suburb: job["suburb"],
+          salary_min: job["salary_min"],
+          salary_max: job["salary_max"],
+          salary_currency: job["salary_currency"],
+          arrangement: job["arrangement"],
+          employment_type: job["employment_type"],
+          application_deadline: job["application_deadline"],
         };
       });
       vacancyContext = vacancies.length
@@ -225,25 +225,25 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
     const serviceCounts = Object.fromEntries(serviceStatusCounts);
     const allJobs = Array.isArray(jobPostsResult.data) ? jobPostsResult.data : [];
     const vacancyCounts = Object.fromEntries(moderationStatuses.map((status) => [
-      status, allJobs.filter((item) => (item as Record<string, unknown>).status === status).length,
+      status, allJobs.filter((item) => (item as Record<string, unknown>)["status"] === status).length,
     ]));
     const pendingJobs = allJobs
-      .filter((item) => (item as Record<string, unknown>).status === "pending")
+      .filter((item) => (item as Record<string, unknown>)["status"] === "pending")
       .slice(0, 20)
       .map((item) => {
         const job = item as Record<string, unknown>;
         return {
-          id: job.id,
-          title: job.title,
-          category: job.category,
-          city: job.city,
-          suburb: job.suburb,
-          salary_min: job.salary_min,
-          salary_max: job.salary_max,
-          salary_currency: job.salary_currency,
-          arrangement: job.arrangement,
-          employment_type: job.employment_type,
-          created_at: job.created_at,
+          id: job["id"],
+          title: job["title"],
+          category: job["category"],
+          city: job["city"],
+          suburb: job["suburb"],
+          salary_min: job["salary_min"],
+          salary_max: job["salary_max"],
+          salary_currency: job["salary_currency"],
+          arrangement: job["arrangement"],
+          employment_type: job["employment_type"],
+          created_at: job["created_at"],
         };
       });
     const pendingServiceListings = (serviceListingsResult.data ?? []).map((listing) => ({
@@ -258,25 +258,25 @@ export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
       created_at: listing.created_at,
     }));
     const approvedJobs = allJobs
-      .filter((item) => (item as Record<string, unknown>).status === "approved")
+      .filter((item) => (item as Record<string, unknown>)["status"] === "approved")
       .slice(0, 20)
       .map((item) => {
         const job = item as Record<string, unknown>;
         return {
-          id: job.id,
-          title: job.title,
-          category: job.category,
-          city: job.city,
-          suburb: job.suburb,
-          salary_min: job.salary_min,
-          salary_max: job.salary_max,
-          salary_currency: job.salary_currency,
-          arrangement: job.arrangement,
-          employment_type: job.employment_type,
-          description: job.description,
-          requirements: job.requirements,
-          application_deadline: job.application_deadline,
-          created_at: job.created_at,
+          id: job["id"],
+          title: job["title"],
+          category: job["category"],
+          city: job["city"],
+          suburb: job["suburb"],
+          salary_min: job["salary_min"],
+          salary_max: job["salary_max"],
+          salary_currency: job["salary_currency"],
+          arrangement: job["arrangement"],
+          employment_type: job["employment_type"],
+          description: job["description"],
+          requirements: job["requirements"],
+          application_deadline: job["application_deadline"],
+          created_at: job["created_at"],
         };
       });
     const supportQueue = (supportInboxResult.data ?? []).map((item) => ({
@@ -454,8 +454,8 @@ async function runHomeStaffAI(
   data: z.infer<typeof inputSchema>,
   system: string,
 ): Promise<{ reply: string }> {
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID || "d3ff2bccf5b94b4dbde03d7daa3c5cfe";
-  const token = process.env.CLOUDFLARE_AI_TOKEN;
+  const accountId = process.env["CLOUDFLARE_ACCOUNT_ID"] || "d3ff2bccf5b94b4dbde03d7daa3c5cfe";
+  const token = process.env["CLOUDFLARE_AI_TOKEN"];
   if (!accountId || !token) {
     throw new Error("HomeStaff AI is not configured yet. An administrator must add the Cloudflare AI account ID and API token to the server secrets.");
   }
@@ -525,9 +525,9 @@ export const testHomeStaffAIConnection = createServerFn({ method: "POST" })
     });
     if (role.error || !role.data) throw new Error("Admin access required.");
 
-    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID || "d3ff2bccf5b94b4dbde03d7daa3c5cfe";
-    const token = process.env.CLOUDFLARE_AI_TOKEN;
-    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const accountId = process.env["CLOUDFLARE_ACCOUNT_ID"] || "d3ff2bccf5b94b4dbde03d7daa3c5cfe";
+    const token = process.env["CLOUDFLARE_AI_TOKEN"];
+    if (!process.env["SUPABASE_URL"] || !process.env["SUPABASE_SERVICE_ROLE_KEY"]) {
       return { ok: false as const, stage: "server configuration", detail: "Required Supabase server settings are missing." };
     }
     if (!token) {
@@ -622,8 +622,8 @@ export const getHomeStaffCloudflareIssues = createServerFn({ method: "POST" })
     });
     if (role.error || !role.data) throw new Error("Admin access required.");
 
-    const token = process.env.CLOUDFLARE_OBSERVABILITY_TOKEN;
-    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID || "d3ff2bccf5b94b4dbde03d7daa3c5cfe";
+    const token = process.env["CLOUDFLARE_OBSERVABILITY_TOKEN"];
+    const accountId = process.env["CLOUDFLARE_ACCOUNT_ID"] || "d3ff2bccf5b94b4dbde03d7daa3c5cfe";
     if (!token) {
       return {
         connected: false as const,
