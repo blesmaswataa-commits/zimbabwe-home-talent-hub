@@ -53,7 +53,7 @@ export function WorkerCard({ worker }: { worker: Worker }) {
       <div className="flex items-center justify-between gap-2 border-t border-border bg-surface px-4 py-2.5">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
           {worker.verified ? <BadgeCheck className="size-3.5 text-primary" /> : <ShieldCheck className="size-3.5 text-primary" />}
-          {worker.verified ? "Verified" : "Profile reviewed"}
+          {worker.verified ? "Identity checked" : "Profile reviewed"}
         </span>
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="sm" onClick={() => toggle(worker.id)} aria-pressed={saved} aria-label={saved ? `Remove ${worker.name} from shortlist` : `Add ${worker.name} to shortlist`} className="px-2 text-xs">
