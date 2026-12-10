@@ -342,3 +342,22 @@ main {
 @media (max-width: 767px) {
   .live-tile { animation-duration: 10s; }
 }
+
+
+/* Selected featured content gets a slower, smaller float than the main category tiles. */
+@keyframes homestaff-feature-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -3px, 0); }
+}
+
+.live-card {
+  animation: homestaff-feature-float 10s ease-in-out infinite;
+  will-change: transform;
+}
+
+.live-card:nth-child(2n) { animation-delay: -3s; }
+.live-card:nth-child(3n) { animation-delay: -6s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .live-card { animation: none !important; will-change: auto; }
+}
