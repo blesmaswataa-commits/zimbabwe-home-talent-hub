@@ -62,6 +62,7 @@ export interface Worker {
   verified: boolean;
   photoUrl?: string | null;
   phone?: string;
+  isShowcase?: boolean;
 }
 
 export const categoryLabel = (id: string) =>
