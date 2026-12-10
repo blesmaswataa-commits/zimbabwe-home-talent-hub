@@ -6,8 +6,8 @@ import { useLanguage } from "@/lib/language";
 export function SiteFooter() {
   const { t } = useLanguage();
   return (
-    <footer className="bg-navy text-navy-foreground">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1.2fr] md:py-16 lg:px-8">
+    <footer className="relative overflow-hidden border-t-4 border-gold bg-navy text-navy-foreground">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr_1.2fr] md:py-20 lg:px-8">
         <div>
           <div className="flex items-center gap-2.5">
             <LogoMark />
@@ -20,7 +20,7 @@ export function SiteFooter() {
         </div>
         <div>
           <h2 className="text-sm font-bold">{t("footer.explore")}</h2>
-          <ul className="mt-4 space-y-3 text-sm text-navy-foreground/70">
+          <ul className="mt-5 space-y-3.5 text-sm text-navy-foreground/70">
             <li><Link to="/workers" className="transition hover:text-navy-foreground">Workers</Link></li>
             <li><Link to="/jobs" className="transition hover:text-navy-foreground">Jobs</Link></li>
             <li><Link to="/rentals" className="transition hover:text-navy-foreground">Property</Link></li>
