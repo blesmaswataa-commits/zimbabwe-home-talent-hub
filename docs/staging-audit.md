@@ -49,10 +49,20 @@ Measure route JavaScript, image transfer sizes and loading priority, font loadin
 - Public password-range lookups use the Have I Been Pwned k-anonymity model and are rate-limited by client IP. Password changes made directly through Supabase Auth may not pass through this application check.
 - The staging security advisor now reports no RLS-enabled/no-policy findings. Its remaining warnings are the disabled Supabase built-in leaked-password check (the app uses the chosen HIBP k-anonymity check instead) and five authenticated-executable SECURITY DEFINER functions. Those five are not executable by `anon`, use an empty `search_path`, and have explicit administrator/own-role guards. They remain callable for the intended admin workflows; do not revoke them without replacing those workflows.
 
-## Production-only follow-up — not yet applied
+## Production security rollout — applied 2026-12-10
 
-The production project is materially behind staging and must not receive the staging build until its schema is migrated and verified. Read-only checks found that production still lacks the `homestaff_profiles.is_public` opt-in column/policy, has broader authenticated write grants and `MAINTAIN` access on 11 tables, and has four exposed SECURITY DEFINER functions using `search_path=public`. Its advisor also reports three RLS-enabled tables with no policies (default-deny today). The production `main` branch lacks the HIBP password-check implementation and `public/_headers`; its current Worker asset configuration has no security headers. No production changes have been made. A separate, explicitly approved migration and deployment is required.
+The user approved the production security rollout. Migration `homestaff_production_security_rollout` was applied to the production Supabase project `zmtikcuxuhvtvtcowjla`.
+
+- Added `homestaff_profiles.is_public` with `false` as the default. The existing profile row was verified private (1 private, 0 public).
+- Replaced the unrestricted public profile policy with an anonymous-only `is_public = true` policy. The public profile view is `security_invoker`, `security_barrier`, and exposes only safe profile fields.
+- Added the worker moderation audit table and the guarded `admin_moderate_worker` RPC.
+- Added own-request policies for worker profile claims, adapted to production's non-null empty-string `admin_note` default.
+- Removed unnecessary authenticated direct-write grants from user content, messaging, service listings, notifications, and monetization tables; retained only the narrow read-cursor updates needed by users.
+- Revoked PostgreSQL `MAINTAIN` from `anon` and `authenticated` on existing public tables and tightened defaults for objects created by `postgres`.
+- Set the reviewed SECURITY DEFINER RPCs to an empty `search_path`. The remaining advisor warnings are intentional: Supabase's built-in leaked-password check is disabled by user choice in favor of the app's HIBP k-anonymity check; five SECURITY DEFINER functions remain callable by authenticated users because their admin/own-role guards are required by the application; two server-only tables intentionally have no client policies (default-deny).
+
+The production Worker release is built from `homestaff-staging`, not `main`. The release job verifies the production Supabase URL, installs `SUPABASE_SERVICE_ROLE_KEY` as a Cloudflare Worker secret, runs strict lint/tests/typecheck/build, verifies the generated Worker target, deploys, and smoke-tests pages, webhook authorization, and security headers. The release job is gated by the exact commit message `Deploy production HomeStaff`.
 
 ## Change and verification notes
 
-Keep all ongoing work on `homestaff-staging`. Do not merge to or deploy from `main` or production without explicit authorization. Record actual CI and staging deployment outcomes against their corresponding commit; do not describe a non-blocking TypeScript diagnostic as a passing type check.
+Keep ongoing development on `homestaff-staging`. Do not merge to or deploy from `main`. Record actual CI and production deployment outcomes against their corresponding commit; do not describe a failed or skipped release as deployed.
