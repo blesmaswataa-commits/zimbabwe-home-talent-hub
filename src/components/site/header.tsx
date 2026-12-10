@@ -58,7 +58,7 @@ export function SiteHeader() {
   const accountLabel = currentUser?.isAdmin ? "Admin dashboard" : "My account";
 
   return (
-    <header className="sticky top-0 z-[70] border-b border-border/80 bg-background/95 shadow-sm backdrop-blur-xl">
+    <header className="sticky top-0 z-[70] border-b border-border/80 bg-background shadow-sm">
       <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex min-w-0 items-center gap-2.5" onClick={() => setOpen(false)} aria-label="HomeStaff Zimbabwe home">
           <LogoMark /><span className="truncate text-[15px] font-extrabold tracking-tight text-forest-deep sm:text-base">HomeStaff<span className="text-forest"> Zimbabwe</span></span>
