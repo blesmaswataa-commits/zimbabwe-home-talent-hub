@@ -14,6 +14,7 @@ export function HomeStaffSiteDoctor() {
   const testAI = useServerFn(testHomeStaffAIConnection);
   const [aiResult, setAiResult] = useState<Awaited<ReturnType<typeof testHomeStaffAIConnection>> | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState("");
   const [cloudflareReport, setCloudflareReport] = useState<CloudflareReport | null>(null);
   const [cloudflareError, setCloudflareError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -43,8 +44,9 @@ export function HomeStaffSiteDoctor() {
   async function checkAI() {
     setAiBusy(true);
     setAiResult(null);
+    setAiError("");
     try { setAiResult(await testAI()); }
-    catch (cause) { setAiResult({ ok: false, stage: "Diagnostic request", detail: cause instanceof Error ? cause.message : "Unable to run the AI diagnostic." }); }
+    catch (cause) { setAiError(cause instanceof Error ? cause.message : "Unable to run the AI diagnostic."); }
     finally { setAiBusy(false); }
   }
 
@@ -77,6 +79,7 @@ export function HomeStaffSiteDoctor() {
             {aiBusy ? "Testing…" : "Test AI connection"}
           </Button>
         </div>
+        {aiError && <p role="alert" className="mt-2 text-xs text-destructive">{aiError}</p>}
         {aiResult && (
           <div className="mt-3 rounded-lg bg-muted/50 p-3" role="status">
             <p className={"text-sm font-semibold " + (aiResult.ok ? "text-green-700" : "text-destructive")}>
