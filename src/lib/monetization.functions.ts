@@ -123,7 +123,7 @@ export const reviewMonetizationOrder=createServerFn({method:"POST"})
     const o=order.data;
     if(data.decision==="paid"){
       const product=await supabaseAdmin.from("monetization_products").select("duration_days,product_kind").eq("id",o.product_id).single();
-      check(product.error);
+      if (product.error || !product.data) throw new Error("The selected payment product is no longer available.");
       const now=new Date();
       const days=product.data.duration_days ?? 30;
       const endsAt=new Date(now.getTime()+days*86400000).toISOString();

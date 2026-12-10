@@ -16,7 +16,7 @@ export function buildShowcaseWorkers(): Array<Worker & { isShowcase: true }> {
     ["Bulawayo", "Hillside"], ["Mutare", "Fairbridge"], ["Gweru", "Mkoba"],
   ];
   return CATEGORIES.map((category, index) => {
-    const [city, suburb] = locations[index % locations.length];
+    const [city, suburb] = locations[index % locations.length] ?? ["Harare", "Avondale"];
     return {
       id: `showcase-worker-${category.id}`,
       name: `Launch example — ${category.label}`,
@@ -43,7 +43,7 @@ export const SHOWCASE_JOBS = CATEGORIES.map((category, index) => {
     ["Harare", "Mount Pleasant"], ["Bulawayo", "Hillside"], ["Chitungwiza", "Zengeza"],
     ["Mutare", "Fairbridge"], ["Gweru", "Mkoba"], ["Victoria Falls", "Town Centre"],
   ] as const;
-  const [city, suburb] = locations[index % locations.length];
+  const [city, suburb] = locations[index % locations.length] ?? ["Harare", "Mount Pleasant"];
   const salaryMin = 180 + (index % 6) * 25;
   return {
     id: `showcase-job-${category.id}`,
@@ -127,7 +127,7 @@ const homeServiceExamples = [
 
 const serviceExamples = [
   ...propertyExamples.map((item, index) => {
-    const [city, suburb] = showcaseLocations[index % showcaseLocations.length];
+    const [city, suburb] = showcaseLocations[index % showcaseLocations.length] ?? ["Harare", "Avondale"];
     return {
       id: `showcase-property-${index + 1}`, listing_type: "property" as const,
       title: `Launch example — ${item.title}`, city, suburb, price_label: item.price,

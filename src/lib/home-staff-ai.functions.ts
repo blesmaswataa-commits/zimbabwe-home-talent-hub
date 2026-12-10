@@ -399,7 +399,7 @@ export const confirmHomeStaffAIAction = createServerFn({ method: "POST" })
       if (pendingListing.error) throw new Error("Could not verify the service-listing status.");
       if (pendingListing.data?.status !== "pending") throw new Error("This service listing is no longer pending. Refresh the queue before trying again.");
       const result = await context.supabase.rpc("homestaff_moderate_service_listing", {
-        _listing_id: data.id, _status: data.status, _admin_note: data.note || null,
+        _listing_id: data.id, _status: data.status, _admin_note: data.note || "",
       });
       if (result.error) throw new Error("Service-listing moderation failed: " + result.error.message);
     } else if (data.kind === "profile-claim") {
@@ -593,22 +593,29 @@ export const runHomeStaffSiteCheck = createServerFn({ method: "POST" })
     });
     if (role.error || !role.data) throw new Error("Admin access required.");
 
-    const checks = await Promise.all([
-      ["Worker registrations", context.supabase.from("workers").select("id", { count: "exact", head: true })],
-      ["Job vacancies", context.supabase.from("job_posts").select("id", { count: "exact", head: true })],
-      ["Payments", context.supabase.from("boost_payments").select("id", { count: "exact", head: true })],
-      ["Interview requests", context.supabase.from("interview_requests").select("id", { count: "exact", head: true })],
-      ["Support inbox", context.supabase.from("inbox").select("id", { count: "exact", head: true })],
-    ] as const);
+    const [workersResult, jobsResult, paymentsResult, interviewsResult, inboxResult] = await Promise.all([
+      context.supabase.from("workers").select("id", { count: "exact", head: true }),
+      context.supabase.from("job_posts").select("id", { count: "exact", head: true }),
+      context.supabase.from("boost_payments").select("id", { count: "exact", head: true }),
+      context.supabase.from("interview_requests").select("id", { count: "exact", head: true }),
+      context.supabase.from("inbox").select("id", { count: "exact", head: true }),
+    ]);
+    const checks = [
+      ["Worker registrations", workersResult],
+      ["Job vacancies", jobsResult],
+      ["Payments", paymentsResult],
+      ["Interview requests", interviewsResult],
+      ["Support inbox", inboxResult],
+    ].map(([name, result]) => ({
+      name,
+      status: result.error ? "error" as const : "healthy" as const,
+      detail: result.error ? result.error.message.slice(0, 180) : "Database query completed",
+      count: result.count ?? null,
+    }));
 
     return {
       checkedAt: new Date().toISOString(),
-      checks: checks.map(([name, result]) => ({
-        name,
-        status: result.error ? "error" as const : "healthy" as const,
-        detail: result.error ? result.error.message.slice(0, 180) : "Database query completed",
-        count: result.count ?? null,
-      })),
+      checks,
       scope: "Application database connectivity and required table access. Cloudflare runtime logs and external uptime checks are not connected yet.",
     };
   });

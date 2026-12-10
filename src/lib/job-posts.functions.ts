@@ -22,7 +22,7 @@ const vacancySchema = z.object({
   application_deadline: z.string().nullable(),
 });
 type RpcClient = {
-  rpc: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+  rpc: (name: string, args?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 };
 export const createJobPost = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

@@ -7,6 +7,11 @@ import { buildShowcaseServiceListings } from "@/lib/launch-showcase";
 import { isLaunchShowcaseActive } from "@/lib/launch-showcase.server";
 
 const listingTypeSchema = z.enum(["property", "accommodation", "marketplace", "home_service"]);
+const jsonValueSchema: z.ZodType<Json> = z.lazy(() => z.union([
+  z.string(), z.number(), z.boolean(), z.null(),
+  z.array(jsonValueSchema), z.record(z.string(), jsonValueSchema),
+]));
+const jsonObjectSchema = z.record(z.string(), jsonValueSchema);
 
 export const getApprovedServiceListings = createServerFn({ method: "GET" })
   .inputValidator((data: unknown) => z.object({ listingType: listingTypeSchema }).parse(data))
@@ -81,7 +86,7 @@ const listingFields = z.object({
   price_label: z.string().trim().max(80).optional().default(""),
   description: z.string().trim().min(20).max(5000),
   contact_phone: z.string().trim().min(7).max(30),
-  details: z.record(z.string(), z.unknown()),
+  details: jsonObjectSchema,
 });
 
 function imageFile(file: FormDataEntryValue): File {
@@ -222,7 +227,7 @@ export const moderateServiceListing = createServerFn({ method: "POST" })
     const result = await context.supabase.rpc("homestaff_moderate_service_listing", {
       _listing_id: data.listingId,
       _status: data.status,
-      _admin_note: data.note || null,
+      _admin_note: data.note || "",
     });
     check(result.error);
     return { ok: true };
@@ -264,7 +269,7 @@ const createServiceRequestSchema = z.object({
   message: z.string().trim().min(10).max(3000),
   requestedFor: z.string().datetime().optional(),
   partySize: z.number().int().min(1).max(50).optional(),
-  details: z.record(z.string(), z.unknown()).optional().default({}),
+  details: jsonObjectSchema.optional().default({}),
 });
 
 export const createServiceListingRequest = createServerFn({ method: "POST" })
