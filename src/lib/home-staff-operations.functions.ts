@@ -67,14 +67,14 @@ export const runHomeStaffOperations = createServerFn({ method: "POST" })
       });
     }
     const jobRows = Array.isArray(jobsResult.data) ? jobsResult.data as Array<Record<string, unknown>> : [];
-    for (const job of jobRows.filter((item) => item.status === "pending").slice(0, 50)) {
+    for (const job of jobRows.filter((item) => item["status"] === "pending").slice(0, 50)) {
       const reasons: string[] = [];
-      if (!String(job.title ?? "").trim()) reasons.push("Vacancy title is missing.");
-      if (!String(job.description ?? "").trim() || String(job.description).trim().length < 40) reasons.push("Vacancy description is missing or too short.");
-      if (!String(job.city ?? "").trim()) reasons.push("Vacancy location is missing.");
-      if (!String(job.category ?? "").trim()) reasons.push("Vacancy category is missing.");
+      if (!String(job["title"] ?? "").trim()) reasons.push("Vacancy title is missing.");
+      if (!String(job["description"] ?? "").trim() || String(job["description"]).trim().length < 40) reasons.push("Vacancy description is missing or too short.");
+      if (!String(job["city"] ?? "").trim()) reasons.push("Vacancy location is missing.");
+      if (!String(job["category"] ?? "").trim()) reasons.push("Vacancy category is missing.");
       findings.push({
-        entityType: "vacancy", entityId: String(job.id), title: String(job.title || "Untitled vacancy"),
+        entityType: "vacancy", entityId: String(job["id"]), title: String(job["title"] || "Untitled vacancy"),
         severity: reasons.length ? "review" : "info",
         recommendation: reasons.length ? "More information needed" : "Ready for human review",
         reasons: reasons.length ? reasons : ["Basic listing fields are present; verify employer legitimacy and inspect full details before approval."],
@@ -122,7 +122,7 @@ export const runHomeStaffOperations = createServerFn({ method: "POST" })
       counts: {
         workers: workersResult.data?.length ?? 0,
         claims: claimsResult.data?.length ?? 0,
-        vacancies: jobRows.filter((item) => item.status === "pending").length,
+        vacancies: jobRows.filter((item) => item["status"] === "pending").length,
         serviceListings: listingsResult.data?.length ?? 0,
       },
       history: history.data ?? [],
