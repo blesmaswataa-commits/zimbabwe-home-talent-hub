@@ -10,7 +10,7 @@ describe('Operating rules',()=>{
  it('Zimbabwe local phone numbers normalize for WhatsApp',()=>{expect(phoneSchema.parse('0772 123 456')).toBe('263772123456');});
  it('includes house managers and other domestic services as searchable categories',()=>{expect(CATEGORIES.some(c=>c.id==='house_manager')).toBe(true);expect(CATEGORIES.some(c=>c.id==='other')).toBe(true);});
  it('filters workers by category and location',()=>{
-  const base:Worker={id:'1',name:'Test Worker',category:'maid',city:'Harare',suburb:'Avondale',experience:4,salary:200,arrangement:'either',availability:'immediate',intro:'Experienced household worker available for a new role.',listing:'free',registeredDaysAgo:1,verified:false};
+  const base:Worker={id:'1',name:'Test Worker',age:null,category:'maid',city:'Harare',suburb:'Avondale',experience:4,salary:200,arrangement:'either',availability:'immediate',intro:'Experienced household worker available for a new role.',listing:'free',registeredDaysAgo:1,verified:false};
   const other={...base,id:'2',category:'cook' as const,city:'Bulawayo'};
   expect(searchWorkers([base,other],{category:'maid',location:'Harare'}).map(w=>w.id)).toEqual(['1']);
  });
