@@ -130,10 +130,11 @@ export function HomeStaffAI({
       {mode === "public" && !open && (
         <Button
           onClick={() => setOpen(true)}
-          className="h-14 rounded-full px-5 shadow-xl"
-          aria-label="Chat with HomeStaff AI"
+          className="size-11 rounded-full p-0 shadow-lg"
+          aria-label="Ask HomeStaff AI"
+          title="Ask HomeStaff AI"
         >
-          <MessageCircle className="mr-2 size-5" /> Ask HomeStaff AI
+          <MessageCircle className="size-5" />
         </Button>
       )}
       {open && (
