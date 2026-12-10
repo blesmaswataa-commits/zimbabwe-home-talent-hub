@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck, BedDouble, ClipboardCheck, House, MessageCircle, Search, ShieldCheck, ShoppingBag, Sparkles, Users, Wrench } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BadgeCheck, BedDouble, BriefcaseBusiness, Building2, ClipboardCheck, House, MessageCircle, Search, ShieldCheck, ShoppingBag, Sparkles, Sprout, Users, Wrench } from "lucide-react";
 import { ImageSlot } from "@/components/site/image-slot";
 import { CATEGORY_PHOTOS, HERO_PHOTO } from "@/lib/site-images";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -45,6 +45,41 @@ function HomeLoading() {
     </div>
   );
 }
+
+const CATEGORY_GROUP_STYLES = {
+  "Household care": {
+    icon: House,
+    subtitle: "Everyday help around the home",
+    accent: "from-emerald-500/15 via-emerald-500/5 to-transparent",
+    iconStyle: "bg-emerald-100 text-emerald-800",
+    countStyle: "bg-emerald-100 text-emerald-800",
+    borderStyle: "hover:border-emerald-300",
+  },
+  "Household operations": {
+    icon: ShieldCheck,
+    subtitle: "Reliable support for your household",
+    accent: "from-blue-500/15 via-blue-500/5 to-transparent",
+    iconStyle: "bg-blue-100 text-blue-800",
+    countStyle: "bg-blue-100 text-blue-800",
+    borderStyle: "hover:border-blue-300",
+  },
+  "Property & skilled trades": {
+    icon: Wrench,
+    subtitle: "Maintenance, repairs and skilled work",
+    accent: "from-amber-500/15 via-amber-500/5 to-transparent",
+    iconStyle: "bg-amber-100 text-amber-800",
+    countStyle: "bg-amber-100 text-amber-800",
+    borderStyle: "hover:border-amber-300",
+  },
+  "Real estate professionals": {
+    icon: Building2,
+    subtitle: "Property experts for every move",
+    accent: "from-violet-500/15 via-violet-500/5 to-transparent",
+    iconStyle: "bg-violet-100 text-violet-800",
+    countStyle: "bg-violet-100 text-violet-800",
+    borderStyle: "hover:border-violet-300",
+  },
+} as const;
 
 const HOME_CATEGORIES = [
   { key: "maid", label: "Maid / Housekeeper", category: "maid" },
@@ -149,17 +184,41 @@ function Index() {
             </Link>
           ))}
         </div>
-        <div className="mt-8 grid gap-4 lg:grid-cols-3">
-          {CATEGORY_GROUPS.map((group) => (
-            <div key={group} className="rounded-2xl border border-border bg-surface-muted p-4 sm:p-5">
-              <h3 className="text-sm font-extrabold text-navy">{group}</h3>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {CATEGORIES.filter((item) => item.group === group).map((item) => (
-                  <Link key={item.id} to="/workers" search={{ category: item.id }} className="rounded-full border border-border bg-card px-3 py-2 text-xs font-semibold text-navy transition hover:border-primary hover:bg-primary-soft">{item.label}</Link>
-                ))}
-              </div>
-            </div>
-          ))}
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
+          {CATEGORY_GROUPS.map((group) => {
+            const style = CATEGORY_GROUP_STYLES[group];
+            const GroupIcon = style.icon;
+            const items = CATEGORIES.filter((item) => item.group === group);
+            return (
+              <section key={group} className={`group relative isolate overflow-hidden rounded-3xl border border-border bg-card p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-6 ${style.borderStyle}`}>
+                <div aria-hidden="true" className={`pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br ${style.accent}`} />
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className={`grid size-12 shrink-0 place-items-center rounded-2xl shadow-sm ${style.iconStyle}`}>
+                      <GroupIcon className="size-6" strokeWidth={2} />
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-extrabold tracking-tight text-navy sm:text-lg">{group}</h3>
+                      <p className="mt-1 text-xs leading-5 text-muted-foreground">{style.subtitle}</p>
+                    </div>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-extrabold tabular-nums ${style.countStyle}`}>{items.length} roles</span>
+                </div>
+                <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {items.map((item) => (
+                    <Link key={item.id} to="/workers" search={{ category: item.id }} className="group/link flex min-h-11 items-center justify-between gap-2 rounded-xl border border-border/80 bg-background/85 px-3 py-2.5 text-xs font-bold text-navy shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-primary/40 hover:bg-background hover:text-primary hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:text-sm">
+                      <span>{item.label}</span>
+                      <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 group-hover/link:text-primary" aria-hidden="true" />
+                    </Link>
+                  ))}
+                </div>
+                <div className="mt-5 flex items-center justify-between border-t border-border/70 pt-4">
+                  <span className="text-[11px] font-semibold text-muted-foreground">Browse available professionals</span>
+                  <Link to="/workers" className="inline-flex items-center gap-1 text-xs font-extrabold text-primary hover:underline">View all <ArrowRight className="size-3.5" /></Link>
+                </div>
+              </section>
+            );
+          })}
         </div>
       </section>
 
