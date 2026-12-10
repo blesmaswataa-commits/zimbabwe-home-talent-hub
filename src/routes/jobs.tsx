@@ -48,7 +48,7 @@ function JobsPage() {
             {filtered.map((job) => (
               <article key={job.id} className="rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40 hover:shadow-card">
                 <div className="flex items-start justify-between gap-3">
-                  <div><p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide text-primary">{CATEGORIES.find((c) => c.id === job.category)?.short ?? job.category}{job.isPromoted && <span className="rounded-full bg-gold-soft px-2 py-1 text-[10px] font-extrabold text-navy">Featured</span>}</p><h3 className="mt-1 text-xl font-extrabold text-navy">{job.title}</h3><p className="mt-1 text-sm text-muted-foreground">{job.suburb ? job.suburb + ", " : ""}{job.city}</p></div>
+                  <div><p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide text-primary">{CATEGORIES.find((c) => c.id === job.category)?.short ?? job.category}{job.isPromoted && <span className="rounded-full bg-gold-soft px-2 py-1 text-[10px] font-extrabold text-navy">Featured</span>}{job.isShowcase && <span className="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-extrabold text-amber-900">Launch showcase — illustrative</span>}</p><h3 className="mt-1 text-xl font-extrabold text-navy">{job.title}</h3><p className="mt-1 text-sm text-muted-foreground">{job.suburb ? job.suburb + ", " : ""}{job.city}</p></div>
                   <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold capitalize text-navy">{job.employment_type.replace("_", " ")}</span>
                 </div>
                 <p className="mt-4 line-clamp-3 text-sm leading-6 text-muted-foreground">{job.description}</p>
@@ -59,7 +59,7 @@ function JobsPage() {
                 </div>
                 <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
                   <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1"><Eye className="size-3.5" />Views: {job.views}</span><span className="inline-flex items-center gap-1"><Heart className="size-3.5" />Likes: {job.likes}</span><span className="inline-flex items-center gap-1"><BriefcaseBusiness className="size-3.5" />Applications: {job.applications}</span></div>
-                  <Link to="/vacancy/$jobId" params={{ jobId: job.id }} className="inline-flex items-center gap-1 text-sm font-bold text-primary">View job <ArrowRight className="size-4" /></Link>
+                  {job.isShowcase ? <span className="text-xs font-bold text-amber-800">Sample advert — applications disabled</span> : <Link to="/vacancy/$jobId" params={{ jobId: job.id }} className="inline-flex items-center gap-1 text-sm font-bold text-primary">View job <ArrowRight className="size-4" /></Link>}
                 </div>
               </article>
             ))}
