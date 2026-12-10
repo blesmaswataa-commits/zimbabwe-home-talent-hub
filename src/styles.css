@@ -310,7 +310,7 @@ main {
 }
 
 .live-tile {
-  animation: homestaff-card-float 8s ease-in-out infinite;
+  animation: homestaff-card-float 3.6s ease-in-out infinite;
   will-change: transform;
 }
 
@@ -326,7 +326,7 @@ main {
   border-radius: inherit;
   background: linear-gradient(115deg, transparent 20%, rgb(255 255 255 / 0.18) 48%, transparent 76%);
   background-size: 220% 100%;
-  animation: homestaff-card-sheen 9s ease-in-out infinite;
+  animation: homestaff-card-sheen 4.2s ease-in-out infinite;
 }
 
 .live-tile > span { position: relative; z-index: 1; }
@@ -340,7 +340,7 @@ main {
 }
 
 @media (max-width: 767px) {
-  .live-tile { animation-duration: 10s; }
+  .live-tile { animation-duration: 3.6s; }
 }
 
 
