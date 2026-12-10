@@ -58,17 +58,17 @@ export function SiteHeader() {
   const accountLabel = currentUser?.isAdmin ? "Admin dashboard" : "My account";
 
   return (
-    <header className="sticky top-0 z-[70] border-b-2 border-gold/60 bg-background/95 backdrop-blur-md">
-      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-[70] border-b border-border/80 bg-background/95 shadow-sm backdrop-blur-xl">
+      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex min-w-0 items-center gap-2.5" onClick={() => setOpen(false)} aria-label="HomeStaff Zimbabwe home">
           <LogoMark /><span className="truncate text-[15px] font-extrabold tracking-tight text-forest-deep sm:text-base">HomeStaff<span className="text-forest"> Zimbabwe</span></span>
         </Link>
-        <nav className="hidden items-center gap-5 xl:flex" aria-label="Main navigation">
-          {NAV.map((item) => <Link key={item.to} to={item.to} className="whitespace-nowrap text-sm font-semibold text-muted-foreground transition-colors hover:text-navy" activeProps={{ className: "text-navy" }}>{t(item.label)}</Link>)}
+        <nav className="hidden items-center gap-3 xl:flex 2xl:gap-4" aria-label="Main navigation">
+          {NAV.map((item) => <Link key={item.to} to={item.to} className="whitespace-nowrap text-xs font-semibold text-muted-foreground transition-colors hover:text-primary 2xl:text-sm" activeProps={{ className: "text-navy" }}>{t(item.label)}</Link>)}
         </nav>
-        <div className="hidden items-center gap-2 xl:flex">
+        <div className="hidden items-center gap-1.5 xl:flex">
           <LanguageSelect />
-          <Link to="/list" className="inline-flex h-10 items-center rounded-xl bg-gold px-3 text-sm font-extrabold text-forest-deep">Post a listing</Link>
+          <Link to="/list" className="inline-flex h-10 items-center rounded-xl bg-gold px-2.5 text-xs font-extrabold text-forest-deep transition hover:brightness-95">Post a listing</Link>
           {currentUser ? (
             <details className="group relative">
               <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-xl bg-primary-soft px-3 text-sm font-bold text-navy [&::-webkit-details-marker]:hidden">
@@ -89,8 +89,8 @@ export function SiteHeader() {
               </div>
             </details>
           ) : <>
-            <Link to="/auth" className="inline-flex h-10 items-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700">{t("nav.login")}</Link>
-            <Link to="/auth" search={{ next: "register" }} className="inline-flex h-10 items-center rounded-xl border border-primary px-3 text-sm font-bold text-primary transition hover:bg-primary-soft">I’m looking for work</Link><Link to="/auth" search={{ welcome: "employer" }} className="inline-flex h-10 items-center rounded-xl bg-primary px-3 text-sm font-bold text-primary-foreground transition hover:bg-primary/90">I’m hiring</Link>
+            <Link to="/auth" className="inline-flex h-10 items-center rounded-xl bg-emerald-700 px-3 text-xs font-bold text-white transition hover:bg-emerald-800">{t("nav.login")}</Link>
+            <Link to="/auth" search={{ next: "register" }} className="inline-flex h-10 items-center rounded-xl border border-primary/70 px-2.5 text-xs font-bold text-primary transition hover:bg-primary-soft">I’m looking for work</Link><Link to="/auth" search={{ welcome: "employer" }} className="inline-flex h-10 items-center rounded-xl bg-primary px-2.5 text-xs font-bold text-primary-foreground transition hover:bg-primary/90">I’m hiring</Link>
           </>}
         </div>
         <Button variant="outline" size="icon" className="grid size-10 shrink-0 place-items-center rounded-xl border-border xl:hidden" onClick={() => setOpen((value) => !value)} aria-label={open ? "Close menu" : t("nav.menu")} aria-expanded={open}>
@@ -99,7 +99,7 @@ export function SiteHeader() {
       </div>
       {open && <nav className="max-h-[calc(100dvh-4.5rem)] touch-pan-y overflow-y-auto overscroll-contain border-t border-border bg-background px-4 pb-24 pt-3 [webkit-overflow-scrolling:touch] xl:hidden" aria-label="Mobile navigation">
         {!currentUser && <div className="mb-4 grid grid-cols-2 gap-3">
-          <Link to="/auth" onClick={() => setOpen(false)} className="flex h-12 items-center justify-center rounded-xl bg-emerald-600 font-bold text-white">{t("nav.login")}</Link>
+          <Link to="/auth" onClick={() => setOpen(false)} className="col-span-2 flex h-12 items-center justify-center rounded-xl bg-emerald-700 font-bold text-white">{t("nav.login")}</Link>
           <Link to="/auth" search={{ next: "register" }} onClick={() => setOpen(false)} className="flex h-12 items-center justify-center rounded-xl border border-primary px-2 text-center text-sm font-bold text-primary">I’m looking for work</Link><Link to="/auth" search={{ welcome: "employer" }} onClick={() => setOpen(false)} className="flex h-12 items-center justify-center rounded-xl bg-primary px-2 text-center text-sm font-bold text-primary-foreground">I’m hiring</Link>
         </div>}
         <div className="mb-3"><LanguageSelect mobile /></div>
