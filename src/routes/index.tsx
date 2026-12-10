@@ -155,17 +155,23 @@ function Index() {
           <SectionHeading eyebrow="Explore HomeStaff" title="One platform. Six ways to get things done." description="Find the people, services, places and products you need across Zimbabwe." />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {[
-              { title: "Workers", description: "Find household staff", href: "/workers", icon: Users, image: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=700&q=80", position: "center" },
-              { title: "Jobs", description: "Discover opportunities", href: "/jobs", icon: Search, image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=700&q=80", position: "center" },
-              { title: "Property", description: "Buy, rent or sell", href: "/rentals", icon: House, image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=700&q=80", position: "center" },
-              { title: "Accommodation", description: "Hotels and lodges", href: "/accommodation", icon: BedDouble, image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=700&q=80", position: "center" },
-              { title: "Buy & Sell", description: "Shop and advertise", href: "/marketplace", icon: ShoppingBag, image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80", position: "center" },
-              { title: "Home Services", description: "Find local professionals", href: "/home-services", icon: Wrench, image: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=700&q=80", position: "center" },
-            ].map((item) => <Link key={item.title} to={item.href} style={{ backgroundImage: `linear-gradient(180deg, rgb(5 20 16 / 0.04) 5%, rgb(5 20 16 / 0.18) 38%, rgb(5 20 16 / 0.88) 100%), url("${item.image}")`, backgroundPosition: item.position }} className="live-tile group relative isolate flex h-[180px] min-h-0 flex-col justify-end overflow-hidden rounded-2xl bg-cover bg-center p-3 text-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-[190px] sm:p-4">
-              <span className="absolute left-3 top-3 grid size-9 place-items-center rounded-xl border border-white/30 bg-black/20 text-white shadow-sm"><item.icon className="size-5" strokeWidth={2.1} /></span>
-              <span className="text-sm font-extrabold tracking-wide sm:text-base">{item.title}</span>
-              <span className="mt-0.5 text-xs leading-4 text-white/90">{item.description}</span>
-              <span className="absolute bottom-3 right-3 grid size-7 place-items-center rounded-full border border-white/35 bg-white/15 transition group-hover:translate-x-0.5 group-hover:bg-white/25"><ArrowRight className="size-4" /></span>
+              { title: "Workers", description: "Find household staff", href: "/workers", icon: Users, tone: "from-emerald-600 via-emerald-700 to-teal-950", glow: "bg-emerald-300" },
+              { title: "Jobs", description: "Discover opportunities", href: "/jobs", icon: BriefcaseBusiness, tone: "from-blue-600 via-indigo-700 to-blue-950", glow: "bg-sky-300" },
+              { title: "Property", description: "Buy, rent or sell", href: "/rentals", icon: Building2, tone: "from-amber-500 via-orange-600 to-rose-900", glow: "bg-amber-200" },
+              { title: "Accommodation", description: "Hotels and lodges", href: "/accommodation", icon: BedDouble, tone: "from-violet-600 via-purple-700 to-indigo-950", glow: "bg-violet-300" },
+              { title: "Buy & Sell", description: "Shop and advertise", href: "/marketplace", icon: ShoppingBag, tone: "from-orange-500 via-red-600 to-rose-950", glow: "bg-orange-200" },
+              { title: "Home Services", description: "Find local professionals", href: "/home-services", icon: Wrench, tone: "from-cyan-600 via-teal-700 to-slate-950", glow: "bg-cyan-200" },
+            ].map((item) => <Link key={item.title} to={item.href} className={`live-tile group relative isolate flex h-[180px] min-h-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br ${item.tone} p-3.5 text-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-[190px] sm:p-4`}>
+              <span className={`pointer-events-none absolute -right-7 -top-7 size-28 rounded-full ${item.glow} opacity-20 blur-2xl`} />
+              <item.icon className="pointer-events-none absolute -bottom-3 -right-3 size-28 rotate-[-12deg] text-white/[0.10] transition duration-500 group-hover:rotate-0 group-hover:scale-110" strokeWidth={1.2} aria-hidden="true" />
+              <span className="relative grid size-12 place-items-center rounded-2xl border border-white/30 bg-white/15 shadow-lg ring-1 ring-white/10">
+                <item.icon className="size-6 text-white drop-shadow-sm" strokeWidth={2} aria-hidden="true" />
+              </span>
+              <span className="relative block pr-7">
+                <span className="block text-sm font-extrabold tracking-wide sm:text-base">{item.title}</span>
+                <span className="mt-0.5 block text-xs leading-4 text-white/85">{item.description}</span>
+              </span>
+              <span className="absolute bottom-3.5 right-3.5 grid size-7 place-items-center rounded-full border border-white/30 bg-white/10 transition group-hover:translate-x-0.5 group-hover:bg-white/20"><ArrowRight className="size-4" /></span>
             </Link>)}
           </div>
         </div>
