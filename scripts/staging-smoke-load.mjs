@@ -10,8 +10,10 @@ const intervalMs = 1_000;
 const samples = [];
 const warmupSamples = [];
 const failures = [];
+const securityHeaderFailures = [];
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const requiredSecurityHeaders = ["x-content-type-options", "x-frame-options", "referrer-policy", "permissions-policy"];
 
 async function requestRoute(route, phase, target) {
   const started = performance.now();
@@ -21,6 +23,12 @@ async function requestRoute(route, phase, target) {
     headers: { "user-agent": "HomeStaff-Staging-SmokeTest/1.0" },
   });
   const sample = { route, status: response.status, ms: performance.now() - started, phase };
+  for (const header of requiredSecurityHeaders) {
+    if (!response.headers.get(header)) securityHeaderFailures.push({ route, phase, missing: header });
+  }
+  if (new URL(base).protocol === "https:" && !response.headers.get("strict-transport-security")) {
+    securityHeaderFailures.push({ route, phase, missing: "strict-transport-security" });
+  }
   await response.arrayBuffer();
   target.push(sample);
   if (!response.ok) failures.push({ phase, route, status: response.status });
@@ -84,9 +92,10 @@ const summary = {
   serverErrors5xx: samples.filter((sample) => sample.status >= 500).length,
   routeMetrics,
   failedRequests: failures.length,
+  securityHeaderFailures,
 };
 console.log(JSON.stringify(summary, null, 2));
-if (samples.length === 0 || failures.length > 0 || summary.serverErrors5xx > 0 || (summary.p95Ms ?? Infinity) > 5_000) {
-  console.error("Staging traffic test did not meet the basic availability/latency threshold.", failures.slice(0, 10));
+if (samples.length === 0 || failures.length > 0 || securityHeaderFailures.length > 0 || summary.serverErrors5xx > 0 || (summary.p95Ms ?? Infinity) > 5_000) {
+  console.error("Staging traffic test did not meet availability, security-header or latency checks.", { failures: failures.slice(0, 10), securityHeaderFailures: securityHeaderFailures.slice(0, 10) });
   process.exitCode = 1;
 }

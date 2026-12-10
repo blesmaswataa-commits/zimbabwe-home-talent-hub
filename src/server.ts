@@ -44,6 +44,20 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   });
 }
 
+function withSecurityHeaders(response: Response, request: Request): Response {
+  const headers = new Headers(response.headers);
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("X-Frame-Options", "DENY");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)");
+  headers.set("X-Permitted-Cross-Domain-Policies", "none");
+  if (new URL(request.url).protocol === "https:") {
+    headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+  const body = [204, 205, 304].includes(response.status) ? null : response.body;
+  return new Response(body, { status: response.status, statusText: response.statusText, headers });
+}
+
 function isH3SwallowedErrorBody(body: string): boolean {
   try {
     const payload = JSON.parse(body) as { unhandled?: unknown; message?: unknown };
@@ -303,18 +317,18 @@ export default {
     const runtimeEnv = (env && typeof env === "object" ? env : {}) as DoctorEnv;
     const url = new URL(request.url);
     if (url.pathname === "/api/uptimeio/webhook") {
-      return handleUptimeIoWebhook(request, runtimeEnv);
+      return withSecurityHeaders(await handleUptimeIoWebhook(request, runtimeEnv), request);
     }
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, runtimeEnv, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return withSecurityHeaders(await normalizeCatastrophicSsrResponse(response), request);
     } catch (error) {
       console.error(error);
-      return new Response(renderErrorPage(), {
+      return withSecurityHeaders(new Response(renderErrorPage(), {
         status: 500,
         headers: { "content-type": "text/html; charset=utf-8" },
-      });
+      }), request);
     }
   },
   scheduled(controller: ScheduledController, env: DoctorEnv, ctx: ScheduledContext) {

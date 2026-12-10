@@ -38,6 +38,8 @@ Measure route JavaScript, image transfer sizes and loading priority, font loadin
 
 ## Recent safeguards already reviewed
 
+- All staging Worker responses now receive `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and HTTPS-only HSTS headers. The staging traffic test asserts their presence on every warmed and measured route. A strict CSP is intentionally not enabled until script/style nonce compatibility is verified.
+
 - Worker CV and other private registration files use a private storage bucket and short-lived signed URLs; public profile media is stored separately.
 - The isolated staging database now has a private `service-listing-media` bucket with a 5 MB limit and JPG/PNG/WebP MIME allow-list. Production already had the same private bucket; it was not modified.
 - Authenticated direct write privileges were removed from the staging AI operations log, job-view records, and private service-listing contacts. Claimants retain only the insert/read permissions needed for their own profile claim requests; administrator decisions remain RPC-guarded.
