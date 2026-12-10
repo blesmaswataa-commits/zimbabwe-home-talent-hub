@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Bot, MessageCircle, Send, X } from "lucide-react";
+import { Bot, Home, MessageCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { askHomeStaffAI, askHomeStaffAdminAI, confirmHomeStaffAIAction } from "@/lib/home-staff-ai.functions";
 
@@ -43,6 +43,13 @@ export function HomeStaffAI({
   const confirmAIAction = useServerFn(confirmHomeStaffAIAction);
   const [proposal, setProposal] = useState<ActionProposal | null>(null);
   const [actionBusy, setActionBusy] = useState(false);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+
+  // Keep the newest message visible after sending or receiving a reply.
+  useEffect(() => {
+    const container = messagesContainerRef.current;
+    if (container) container.scrollTop = container.scrollHeight;
+  }, [messages, busy, proposal]);
 
   async function confirmProposal() {
     if (!proposal || actionBusy) return;
@@ -154,6 +161,12 @@ export function HomeStaffAI({
                 <p className="text-xs opacity-90">{mode === "admin" ? "Private admin copilot" : "Customer care"}</p>
               </div>
             </div>
+            {mode === "public" && (
+              <a href="/" aria-label="Go to Home" title="Go to Home" className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-primary-foreground hover:bg-white/15">
+                <Home className="size-4" />
+                <span>Home</span>
+              </a>
+            )}
             {(mode === "public" || mode === "admin") && (
               <Button size="icon" variant="ghost" onClick={() => setOpen(false)} aria-label="Close chat" className="text-primary-foreground hover:bg-white/15">
                 <X className="size-5" />
@@ -172,7 +185,7 @@ export function HomeStaffAI({
               </div>
             </div>
           )}
-          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
+          <div ref={messagesContainerRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
             {messages.map((message, index) => (
               <div key={index} className={`max-w-[90%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm leading-6 ${message.role === "user" ? "ml-auto bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>
                 {message.content}
