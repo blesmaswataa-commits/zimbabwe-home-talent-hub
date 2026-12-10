@@ -393,6 +393,23 @@ main {
   }
 }
 
+/* Independent welcome-message animations: headline lines and marketplace tagline each have their own motion. */
+@keyframes homestaff-welcome-line {
+  0%, 100% { opacity: .82; transform: translate3d(0, 0, 0); text-shadow: 0 0 0 rgb(255 255 255 / 0); }
+  50% { opacity: 1; transform: translate3d(0, -5px, 0); text-shadow: 0 8px 28px rgb(255 255 255 / .18); }
+}
+@keyframes homestaff-welcome-tagline {
+  0%, 100% { opacity: .78; transform: translate3d(0, 7px, 0); }
+  50% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.homestaff-hero-title-line { animation: homestaff-welcome-line 3.6s ease-in-out infinite; }
+.homestaff-hero-title-two { animation-delay: .45s; }
+.homestaff-hero-title-three { animation-delay: .9s; }
+.homestaff-hero-tagline { animation: homestaff-welcome-tagline 4.2s ease-in-out infinite; animation-delay: .35s; }
+@media (prefers-reduced-motion: reduce) {
+  .homestaff-hero-title-line, .homestaff-hero-tagline { animation: none !important; opacity: 1; transform: none; }
+}
+
 /* The homepage hero gets a living glow and gently moving decorative rings. */
 @keyframes homestaff-hero-glow {
   0%, 100% { opacity: .22; transform: translate3d(-2%, 0, 0) scale(1); }
