@@ -140,6 +140,43 @@ export const registerWorker = createServerFn({ method: "POST" })
       throw e;
     }
   });
+
+
+export const getMyWorkerCvStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
+    const worker = await client.from("workers").select("id").eq("auth_user_id", context.userId).maybeSingle();
+    if (worker.error) throw new Error("Could not load your worker profile.");
+    if (!worker.data) return { hasWorkerProfile: false, hasCv: false };
+    const privateRow = await client.from("worker_private").select("cv_path").eq("worker_id", worker.data.id).maybeSingle();
+    if (privateRow.error) throw new Error("Could not check your CV status.");
+    return { hasWorkerProfile: true, hasCv: Boolean(privateRow.data?.cv_path) };
+  });
+
+export const uploadMyWorkerCv = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: FormData) => {
+    if (!(input instanceof FormData)) throw new Error("Invalid CV upload.");
+    return input;
+  })
+  .handler(async ({ data, context }) => {
+    const cv = await validFile(data.get("cv"), false);
+    if (!cv) throw new Error("Choose a PDF CV to upload.");
+    const { supabaseAdmin: client } = await import("@/integrations/supabase/client.server");
+    const worker = await client.from("workers").select("id").eq("auth_user_id", context.userId).maybeSingle();
+    if (worker.error || !worker.data) throw new Error("Create your worker registration first. You can upload your CV here afterwards.");
+    const path = `${worker.data.id}/cv.pdf`;
+    const uploaded = await client.storage.from("worker-files").upload(path, cv.bytes, { upsert: true, contentType: "application/pdf" });
+    check(uploaded.error);
+    const updated = await client.from("worker_private").update({ cv_path: path }).eq("worker_id", worker.data.id);
+    if (updated.error) {
+      await client.storage.from("worker-files").remove([path]);
+      throw new Error("Your CV could not be linked to your worker profile. Please try again.");
+    }
+    return { ok: true };
+  });
+
 export const submitMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => messageSchema.parse(data))
@@ -315,6 +352,9 @@ export const adminAction = createServerFn({ method: "POST" })
         const candidate = await client.from("workers").select("intro").eq("id", data.id).maybeSingle();
         check(candidate.error);
         if (!candidate.data) throw new Error("Worker profile not found.");
+        const privateCv = await client.from("worker_private").select("cv_path").eq("worker_id", data.id).maybeSingle();
+        check(privateCv.error);
+        if (!privateCv.data?.cv_path) throw new Error("A CV is required before approving this worker. The worker can upload it later from My HomeStaff profile.");
         const profileQuality = registrationSchema.shape.intro.safeParse(candidate.data.intro);
         if (!profileQuality.success) {
           throw new Error("This profile cannot be approved yet: " + (profileQuality.error.issues[0]?.message ?? "Please improve the introduction."));
