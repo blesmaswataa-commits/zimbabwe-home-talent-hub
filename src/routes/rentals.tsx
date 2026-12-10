@@ -73,7 +73,7 @@ function PropertyMarketplace() {
 
     <section id="property-results" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">Property marketplace</p><h2 className="mt-2 text-2xl font-extrabold text-navy md:text-3xl">Properties across Zimbabwe</h2><p className="mt-2 text-sm text-muted-foreground">{listings.length === 0 ? "Coming soon" : `${visible.length} approved listing(s)`}</p></div>
+        <div><p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">Property marketplace</p><h2 className="mt-2 text-2xl font-extrabold text-navy md:text-3xl">Properties across Zimbabwe</h2><p className="mt-2 text-sm text-muted-foreground">{listings.length === 0 ? "Coming soon" : `${visible.length} visible advert(s)`}</p></div>
         <Link to="/list" className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-extrabold text-white">Advertise property <ArrowRight className="size-4"/></Link>
       </div>
       {isLoading ? <p className="py-12 text-center text-sm text-muted-foreground">Loading properties...</p> : error ? <p role="alert" className="py-12 text-center text-sm text-destructive">Properties could not be loaded. Please refresh and try again.</p> : visible.length === 0 ? (
