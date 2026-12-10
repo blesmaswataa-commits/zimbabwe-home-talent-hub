@@ -13,6 +13,7 @@ export default defineConfig({
   },
   nitro: {
     cloudflare: {
+      // @ts-expect-error The pinned Nitro Cloudflare preset consumes this extension to generate the deployed Worker manifest; its public type omits the supported key.
       wrangler: {
         name: "homestaff-staging",
         vars: {

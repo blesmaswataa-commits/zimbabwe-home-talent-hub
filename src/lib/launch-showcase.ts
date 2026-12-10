@@ -145,7 +145,7 @@ const serviceExamples = [
     };
   }),
   ...marketplaceExamples.map((item, index) => {
-    const [city, suburb] = showcaseLocations[(index + 2) % showcaseLocations.length];
+    const [city, suburb] = showcaseLocations[(index + 2) % showcaseLocations.length] ?? ["Harare", "Avondale"];
     return {
       id: `showcase-marketplace-${index + 1}`, listing_type: "marketplace" as const,
       title: `Launch example — ${item.title}`, city, suburb, price_label: item.price,
