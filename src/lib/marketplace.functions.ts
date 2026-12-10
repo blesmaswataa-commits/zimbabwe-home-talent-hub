@@ -547,7 +547,7 @@ export const getWorkerProfileClaims = createServerFn({ method: "GET" })
       .select("id,worker_id,claimant_id,contact_phone,verification_note,status,admin_note,created_at,workers(name,phone,city,suburb)")
       .eq("status", "pending").order("created_at", { ascending: true });
     if (result.error) throw new Error("Could not load worker profile claim requests.");
-    return (result.data ?? []).map((row: any) => ({
+    return (result.data ?? []).map((row) => ({
       id: row.id, worker_id: row.worker_id, claimant_id: row.claimant_id,
       contact_phone: row.contact_phone, verification_note: row.verification_note,
       status: row.status, admin_note: row.admin_note, created_at: row.created_at,
@@ -611,7 +611,7 @@ export const startConversation = createServerFn({ method: "POST" })
       subject = `Enquiry: ${result.data.title}`;
     }
     if (!recipientId || recipientId === context.userId) throw new Error("You cannot start a conversation with your own account.");
-    let existingQuery = client.from("message_threads").select("id").eq("context_type", contextType).eq("context_id", data.targetId).or(`and(created_by.eq.${context.userId},recipient_id.eq.${recipientId}),and(created_by.eq.${recipientId},recipient_id.eq.${context.userId})`).order("last_message_at", { ascending: false }).limit(1);
+    const existingQuery = client.from("message_threads").select("id").eq("context_type", contextType).eq("context_id", data.targetId).or(`and(created_by.eq.${context.userId},recipient_id.eq.${recipientId}),and(created_by.eq.${recipientId},recipient_id.eq.${context.userId})`).order("last_message_at", { ascending: false }).limit(1);
     const existing = await existingQuery.maybeSingle();
     if (existing.error) throw new Error("Could not check existing conversations.");
     if (existing.data?.id) return { threadId: existing.data.id };
