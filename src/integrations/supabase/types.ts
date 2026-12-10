@@ -139,16 +139,59 @@ export type Database = {
           },
         ]
       }
+      homestaff_ai_operations_log: {
+        Row: {
+          action_taken: string
+          actor_id: string | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          id: string
+          operation_type: string
+          reasons: NonNullable<Json>
+          recommendation: string
+          run_id: string
+          severity: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_taken?: string
+          actor_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type: string
+          id?: string
+          operation_type: string
+          reasons?: NonNullable<Json>
+          recommendation: string
+          run_id: string
+          severity: string
+        }
+        Update: {
+          action_taken?: string
+          actor_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string
+          id?: string
+          operation_type?: string
+          reasons?: NonNullable<Json>
+          recommendation?: string
+          run_id?: string
+          severity?: string
+        }
+        Relationships: []
+      }
       homestaff_profiles: {
         Row: {
           account_types: string[]
-          is_public: boolean
           business_description: string | null
           business_logo_path: string | null
           business_name: string | null
           city: string | null
           created_at: string
           display_name: string
+          is_public: boolean
           phone: string | null
           profile_photo_path: string | null
           suburb: string | null
@@ -158,13 +201,13 @@ export type Database = {
         ComputedFields: never
         Insert: {
           account_types?: string[]
-          is_public?: boolean
           business_description?: string | null
           business_logo_path?: string | null
           business_name?: string | null
           city?: string | null
           created_at?: string
           display_name?: string
+          is_public?: boolean
           phone?: string | null
           profile_photo_path?: string | null
           suburb?: string | null
@@ -173,48 +216,18 @@ export type Database = {
         }
         Update: {
           account_types?: string[]
-          is_public?: boolean
           business_description?: string | null
           business_logo_path?: string | null
           business_name?: string | null
           city?: string | null
           created_at?: string
           display_name?: string
+          is_public?: boolean
           phone?: string | null
           profile_photo_path?: string | null
           suburb?: string | null
           updated_at?: string
           user_id?: string
-        }
-        Relationships: []
-      }
-      worker_moderation_events: {
-        Row: {
-          admin_id: string
-          created_at: string
-          id: string
-          new_status: string
-          note: string
-          previous_status: string
-          worker_id: string
-        }
-        Insert: {
-          admin_id: string
-          created_at?: string
-          id?: string
-          new_status: string
-          note?: string
-          previous_status: string
-          worker_id: string
-        }
-        Update: {
-          admin_id?: string
-          created_at?: string
-          id?: string
-          new_status?: string
-          note?: string
-          previous_status?: string
-          worker_id?: string
         }
         Relationships: []
       }
@@ -1217,6 +1230,37 @@ export type Database = {
         }
         Relationships: []
       }
+      worker_moderation_events: {
+        Row: {
+          admin_id: string
+          created_at: string
+          id: string
+          new_status: string
+          note: string
+          previous_status: string
+          worker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id: string
+          created_at?: string
+          id?: string
+          new_status: string
+          note?: string
+          previous_status: string
+          worker_id: string
+        }
+        Update: {
+          admin_id?: string
+          created_at?: string
+          id?: string
+          new_status?: string
+          note?: string
+          previous_status?: string
+          worker_id?: string
+        }
+        Relationships: []
+      }
       worker_private: {
         Row: {
           consent_at: string
@@ -1248,6 +1292,54 @@ export type Database = {
             foreignKeyName: "worker_private_worker_id_fkey"
             columns: ["worker_id"]
             isOneToOne: true
+            referencedRelation: "workers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      worker_profile_claim_requests: {
+        Row: {
+          admin_note: string
+          claimant_id: string
+          contact_phone: string
+          created_at: string
+          id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          verification_note: string
+          worker_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_note?: string
+          claimant_id: string
+          contact_phone: string
+          created_at?: string
+          id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          verification_note: string
+          worker_id: string
+        }
+        Update: {
+          admin_note?: string
+          claimant_id?: string
+          contact_phone?: string
+          created_at?: string
+          id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          verification_note?: string
+          worker_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_profile_claim_requests_worker_id_fkey"
+            columns: ["worker_id"]
+            isOneToOne: false
             referencedRelation: "workers"
             referencedColumns: ["id"]
           },
@@ -1358,13 +1450,13 @@ export type Database = {
       }
     }
     Functions: {
-      admin_moderate_worker: {
-        Args: { _worker_id: string; _new_status: string; _note: string }
-        Returns: string
-      }
       admin_legacy_interview_status: {
         Args: { _admin: string; _id: string; _status: string }
         Returns: undefined
+      }
+      admin_moderate_worker: {
+        Args: { _new_status: string; _note: string; _worker_id: string }
+        Returns: string
       }
       apply_interview_action: {
         Args: {
@@ -1493,6 +1585,10 @@ export type Database = {
       homestaff_record_job_view: {
         Args: { _job_id: string; _viewer_key: string }
         Returns: boolean
+      }
+      homestaff_review_worker_profile_claim: {
+        Args: { _admin_note?: string; _claim_id: string; _decision: string }
+        Returns: undefined
       }
       homestaff_submit_job_application: {
         Args: {
