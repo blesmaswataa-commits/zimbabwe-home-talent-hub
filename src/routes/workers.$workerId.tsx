@@ -30,9 +30,14 @@ export const Route = createFileRoute("/workers/$workerId")({
     const metadata = meta(title, worker?.intro ?? "Household worker profile on HomeStaff Zimbabwe.");
     return { meta: [...metadata.meta, ...(worker?.photoUrl?.startsWith("https://") ? [{ property: "og:image", content: worker.photoUrl }, { name: "twitter:image", content: worker.photoUrl }] : [])] };
   },
-  notFoundComponent: () => <div className="mx-auto max-w-md px-4 py-20 text-center"><h1 className="text-xl font-bold text-navy">{t("profile.notFound")}</h1><p className="mt-2 text-muted-foreground">{t("profile.notApproved")}</p><Link to="/workers" className="mt-6 inline-block font-semibold text-primary">{t("profile.back")}</Link></div>,
+  notFoundComponent: ProfileNotFound,
   component: Profile,
 });
+
+function ProfileNotFound() {
+  const { t } = useLanguage();
+  return <div className="mx-auto max-w-md px-4 py-20 text-center"><h1 className="text-xl font-bold text-navy">{t("profile.notFound")}</h1><p className="mt-2 text-muted-foreground">{t("profile.notApproved")}</p><Link to="/workers" className="mt-6 inline-block font-semibold text-primary">{t("profile.back")}</Link></div>;
+}
 
 function Profile() {
   const { t } = useLanguage();
