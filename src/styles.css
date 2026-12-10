@@ -393,21 +393,28 @@ main {
   }
 }
 
-/* Independent welcome-message animations: headline lines and marketplace tagline each have their own motion. */
+/* Smooth, understated welcome-message motion: gentle fade and a tiny lift, with staggered lines. */
 @keyframes homestaff-welcome-line {
-  0%, 100% { opacity: .82; transform: translate3d(0, 0, 0); text-shadow: 0 0 0 rgb(255 255 255 / 0); }
-  50% { opacity: 1; transform: translate3d(0, -5px, 0); text-shadow: 0 8px 28px rgb(255 255 255 / .18); }
+  0%, 100% { opacity: .94; transform: translate3d(0, 0, 0); }
+  50% { opacity: 1; transform: translate3d(0, -2px, 0); }
 }
 @keyframes homestaff-welcome-tagline {
-  0%, 100% { opacity: .78; transform: translate3d(0, 7px, 0); }
+  0%, 100% { opacity: .9; transform: translate3d(0, 2px, 0); }
   50% { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-.homestaff-hero-title-line { animation: homestaff-welcome-line 3.6s ease-in-out infinite; }
-.homestaff-hero-title-two { animation-delay: .45s; }
-.homestaff-hero-title-three { animation-delay: .9s; }
-.homestaff-hero-tagline { animation: homestaff-welcome-tagline 4.2s ease-in-out infinite; animation-delay: .35s; }
+.homestaff-hero-title-line {
+  animation: homestaff-welcome-line 6.4s cubic-bezier(.45, 0, .55, 1) infinite;
+  will-change: transform, opacity;
+}
+.homestaff-hero-title-two { animation-delay: .35s; }
+.homestaff-hero-title-three { animation-delay: .7s; }
+.homestaff-hero-tagline {
+  animation: homestaff-welcome-tagline 7.2s cubic-bezier(.45, 0, .55, 1) infinite;
+  animation-delay: .5s;
+  will-change: transform, opacity;
+}
 @media (prefers-reduced-motion: reduce) {
-  .homestaff-hero-title-line, .homestaff-hero-tagline { animation: none !important; opacity: 1; transform: none; }
+  .homestaff-hero-title-line, .homestaff-hero-tagline { animation: none !important; opacity: 1; transform: none; will-change: auto; }
 }
 
 /* The homepage hero gets a living glow and gently moving decorative rings. */
