@@ -154,7 +154,7 @@ const serviceExamples = [
     };
   }),
   ...homeServiceExamples.map((type, index) => {
-    const [city, suburb] = showcaseLocations[(index + 1) % showcaseLocations.length];
+    const [city, suburb] = showcaseLocations[(index + 1) % showcaseLocations.length] ?? ["Harare", "Avondale"];
     return {
       id: `showcase-home-service-${index + 1}`, listing_type: "home_service" as const,
       title: `Launch example — ${type}`, city, suburb, price_label: "Illustrative: Price on enquiry",
