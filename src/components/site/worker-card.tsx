@@ -13,8 +13,8 @@ export function WorkerCard({ worker }: { worker: Worker }) {
   const saved = ids.includes(worker.id);
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-lg">
-      <div className="flex flex-1 flex-col p-5">
+    <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border/90 bg-card shadow-card transition-[border-color,box-shadow] duration-200 hover:border-primary/45 hover:shadow-lg focus-within:border-primary/50">
+      <div className="flex flex-1 flex-col p-5 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           {worker.isShowcase ? (
             <div className="flex min-w-0 items-center gap-3.5">
@@ -23,7 +23,7 @@ export function WorkerCard({ worker }: { worker: Worker }) {
             </div>
           ) : (
             <Link to="/workers/$workerId" params={{ workerId: worker.id }} className="flex min-w-0 items-center gap-3.5">
-              {worker.photoUrl ? <img src={worker.photoUrl} alt={worker.name} loading="lazy" className="size-16 shrink-0 rounded-2xl object-cover ring-4 ring-primary-soft" /> : <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-primary-soft text-xl font-extrabold text-primary ring-4 ring-primary-soft/50">{initials(worker.name)}</span>}
+              {worker.photoUrl ? <img src={worker.photoUrl} alt={worker.name} loading="lazy" className="size-16 shrink-0 rounded-2xl object-cover ring-2 ring-primary-soft" /> : <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-primary-soft text-xl font-extrabold text-primary ring-4 ring-primary-soft/50">{initials(worker.name)}</span>}
               <span className="min-w-0"><span className="block break-words text-base font-extrabold text-navy transition group-hover:text-primary">{worker.name}</span><span className="mt-1 block text-sm font-semibold text-primary">{categoryLabel(worker.category)}</span></span>
             </Link>
           )}
@@ -51,7 +51,7 @@ export function WorkerCard({ worker }: { worker: Worker }) {
           </div>
         </div>
       </div>
-      <div className="flex items-center justify-between gap-2 border-t border-border bg-surface px-4 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-t border-border/80 bg-surface-muted px-4 py-3">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
           {worker.isShowcase ? <ShieldCheck className="size-3.5 text-amber-700" /> : worker.verified ? <BadgeCheck className="size-3.5 text-primary" /> : <ShieldCheck className="size-3.5 text-primary" />}
           {worker.isShowcase ? "Illustrative advert — not a real profile" : worker.verified ? "Identity checked" : "Profile reviewed"}
