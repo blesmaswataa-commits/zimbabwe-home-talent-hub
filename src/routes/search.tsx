@@ -18,6 +18,7 @@ type SearchResult = {
   kind: "Worker" | "Job" | "Property" | "Accommodation" | "Buy & Sell" | "Home Service";
   categoryHref: "/workers" | "/jobs" | CategoryHref;
   icon: typeof Users;
+  isShowcase?: boolean;
 };
 
 const RESULT_GROUPS = [
@@ -31,8 +32,8 @@ const RESULT_GROUPS = [
 
 export const Route = createFileRoute("/search")({
   validateSearch: (search: Record<string, unknown>): SearchParams => ({
-    ...(typeof search.q === "string" ? { q: search.q } : {}),
-    ...(typeof search.location === "string" ? { location: search.location } : {}),
+    ...(typeof search["q"] === "string" ? { q: search["q"] } : {}),
+    ...(typeof search["location"] === "string" ? { location: search["location"] } : {}),
   }),
   loader: ({ context }) => Promise.all([
     context.queryClient.ensureQueryData(marketplaceQuery),
@@ -96,6 +97,7 @@ function UniversalSearchPage() {
           home_service: { kind: "Home Service", href: "/home-services", icon: Wrench },
         };
         const category = categories[listing.listing_type];
+        if (!category) return null;
         return {
           id: listing.id,
           title: listing.title,
@@ -104,7 +106,7 @@ function UniversalSearchPage() {
           categoryHref: category.href,
           icon: category.icon,
         };
-      });
+      }).filter((item): item is SearchResult => item !== null);
 
     return [...workerResults, ...jobResults, ...listingResults];
   }, [marketplace.workers, jobs, listingsQuery.data, term, location]);
@@ -169,7 +171,7 @@ function UniversalSearchPage() {
                       {item.kind === "Worker" ? (
                         item.isShowcase ? <span className="mt-4 inline-flex text-xs font-bold text-amber-800">Launch showcase — not a real profile</span> : <Link to="/workers/$workerId" params={{ workerId: item.id }} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary">View profile <ArrowRight className="size-4" /></Link>
                       ) : item.kind === "Job" ? (
-                        item.isShowcase ? <span className="mt-4 inline-flex text-xs font-bold text-amber-800">Launch showcase — applications disabled</span> : <Link to="/vacancy" search={{ jobId: item.id }} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary">View vacancy <ArrowRight className="size-4" /></Link>
+                        item.isShowcase ? <span className="mt-4 inline-flex text-xs font-bold text-amber-800">Launch showcase — applications disabled</span> : <Link to="/vacancy" search={{ jobId: item.id, intent: undefined }} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary">View vacancy <ArrowRight className="size-4" /></Link>
                       ) : (
                         <Link to={item.categoryHref} className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary">Browse category <ArrowRight className="size-4" /></Link>
                       )}
