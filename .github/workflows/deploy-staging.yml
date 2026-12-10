@@ -68,3 +68,9 @@ jobs:
       - name: Deploy the generated Nitro Worker configuration
         if: ${{ github.event_name == 'push' || inputs.confirm_staging_deploy == true }}
         run: bunx wrangler@4 deploy --config .output/server/wrangler.json
+
+      - name: Run controlled staging traffic test
+        if: ${{ github.event_name == 'push' || inputs.confirm_staging_deploy == true }}
+        run: node scripts/staging-smoke-load.mjs
+        env:
+          STAGING_BASE_URL: https://homestaff-staging.blesmaswataa.workers.dev
