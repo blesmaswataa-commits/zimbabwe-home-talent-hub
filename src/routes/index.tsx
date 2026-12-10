@@ -234,17 +234,32 @@ function Index() {
         {jobs.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {jobs.slice(0, 3).map((job) => (
-              <article key={job.id} className="rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40 hover:shadow-card">
-                <p className="text-xs font-bold uppercase tracking-wide text-primary">{job.category.replaceAll("_", " ")}</p>
-                <h3 className="mt-2 text-lg font-extrabold text-navy">{job.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{job.suburb ? job.suburb + ", " : ""}{job.city}</p>
-                <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">{job.description}</p>
-                <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-navy">
-                  <span className="rounded-lg bg-surface-muted px-2.5 py-1.5 capitalize">{job.employment_type.replaceAll("_", " ")}</span>
-                  <span className="rounded-lg bg-primary-soft px-2.5 py-1.5">{job.salary_min == null && job.salary_max == null ? "Salary negotiable" : job.salary_min != null && job.salary_max != null ? `${job.salary_currency} ${job.salary_min}–${job.salary_max}` : job.salary_min != null ? `${job.salary_currency} ${job.salary_min}+` : `Up to ${job.salary_currency} ${job.salary_max}`}</span>
+              <article key={job.id} className="group relative isolate flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent" />
+                <div className="flex items-center justify-between gap-3 px-5 pt-5">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary-soft px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wide text-primary">
+                    <BriefcaseBusiness className="size-3.5" aria-hidden="true" /> {job.category.replaceAll("_", " ")}
+                  </span>
+                  <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-bold text-emerald-700">
+                    <span className="size-1.5 rounded-full bg-emerald-500" /> Reviewed listing
+                  </span>
                 </div>
-                <div className="mt-5 border-t border-border pt-4">
-                  <Link to="/vacancy" search={{ jobId: job.id }} className="inline-flex items-center gap-1 text-sm font-bold text-primary">View vacancy <ArrowRight className="size-4" /></Link>
+                <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
+                  <h3 className="text-xl font-extrabold tracking-tight text-navy transition group-hover:text-primary">{job.title}</h3>
+                  <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+                    <span className="grid size-7 place-items-center rounded-lg bg-surface-muted text-primary"><Building2 className="size-3.5" aria-hidden="true" /></span>
+                    {job.suburb ? job.suburb + ", " : ""}{job.city}
+                  </p>
+                  <p className="mt-4 line-clamp-3 text-sm leading-6 text-muted-foreground">{job.description}</p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    <span className="inline-flex items-center rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold capitalize text-navy">{job.employment_type.replaceAll("_", " ")}</span>
+                    <span className="inline-flex items-center rounded-full bg-primary-soft px-3 py-1.5 text-xs font-extrabold text-primary">{job.salary_min == null && job.salary_max == null ? "Salary negotiable" : job.salary_min != null && job.salary_max != null ? `${job.salary_currency} ${job.salary_min}–${job.salary_max}` : job.salary_min != null ? `${job.salary_currency} ${job.salary_min}+` : `Up to ${job.salary_currency} ${job.salary_max}`}</span>
+                  </div>
+                  <div className="mt-auto pt-6">
+                    <Link to="/vacancy" search={{ jobId: job.id }} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-extrabold text-primary-foreground shadow-sm transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                      View vacancy <ArrowRight className="size-4 transition group-hover:translate-x-1" />
+                    </Link>
+                  </div>
                 </div>
               </article>
             ))}
