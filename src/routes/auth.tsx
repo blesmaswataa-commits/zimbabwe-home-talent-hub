@@ -114,6 +114,11 @@ function Auth() {
           },
         });
         if (r.error) throw r.error;
+        // Supabase intentionally returns an obfuscated user with no identities for an existing email
+        // when email confirmation is enabled. Do not send that user to an OTP screen: no new code was sent.
+        if (r.data.user && Array.isArray(r.data.user.identities) && r.data.user.identities.length === 0) {
+          throw new Error("We couldn't create a new account with these details. If you already have a HomeStaff account, sign in or use Forgot password. If this is a new email address, check it and try again.");
+        }
         if (r.data.session) await destination(next === "register" || accountTypes.includes("worker") ? "register" : "account");
         else { setMode("verify-signup"); setInfo("A verification code has been sent to your email. Enter it here to confirm your address and continue to your HomeStaff profile."); }
       } else if (mode === "verify-signup") {
