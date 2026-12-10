@@ -164,14 +164,14 @@ function Index() {
             ].map((item) => <Link key={item.title} to={item.href} className={`live-tile group relative isolate flex h-[180px] min-h-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br ${item.tone} p-3.5 text-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-[190px] sm:p-4`}>
               <span className={`pointer-events-none absolute -right-7 -top-7 size-28 rounded-full ${item.glow} opacity-20 blur-2xl`} />
               <item.icon className="pointer-events-none absolute -bottom-3 -right-3 size-28 rotate-[-12deg] text-white/[0.10] transition duration-500 group-hover:rotate-0 group-hover:scale-110" strokeWidth={1.2} aria-hidden="true" />
-              <span className="relative grid size-12 place-items-center rounded-2xl border border-white/30 bg-white/15 shadow-lg ring-1 ring-white/10">
-                <item.icon className="size-6 text-white drop-shadow-sm" strokeWidth={2} aria-hidden="true" />
+              <span className="relative grid size-16 place-items-center rounded-2xl border border-white/35 bg-white/15 shadow-lg ring-1 ring-white/10 sm:size-[72px]">
+                <item.icon className="size-9 text-white drop-shadow-sm sm:size-10" strokeWidth={2} aria-hidden="true" />
               </span>
-              <span className="relative block pr-7">
+              <span className="relative block pr-1">
                 <span className="block text-sm font-extrabold tracking-wide sm:text-base">{item.title}</span>
                 <span className="mt-0.5 block text-xs leading-4 text-white/85">{item.description}</span>
               </span>
-              <span className="absolute bottom-3.5 right-3.5 grid size-7 place-items-center rounded-full border border-white/30 bg-white/10 transition group-hover:translate-x-0.5 group-hover:bg-white/20"><ArrowRight className="size-4" /></span>
+              <span className="absolute right-3.5 top-3.5 grid size-7 place-items-center rounded-full border border-white/30 bg-white/10 transition group-hover:translate-x-0.5 group-hover:bg-white/20"><ArrowRight className="size-4" /></span>
             </Link>)}
           </div>
         </div>
