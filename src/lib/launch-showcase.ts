@@ -104,15 +104,100 @@ export const SHOWCASE_JOBS = [
   },
 ] as const;
 
+const showcaseLocations = [
+  ["Harare", "Avondale"], ["Bulawayo", "Hillside"], ["Chitungwiza", "St Marys"],
+  ["Mutare", "Vumba"], ["Gweru", "Mkoba"], ["Victoria Falls", "Town Centre"],
+  ["Masvingo", "Rhodesville"], ["Kwekwe", "Newtown"], ["Kadoma", "Rimuka"],
+  ["Marondera", "Northridge"],
+] as const;
+
+const propertyExamples = [
+  { type: "House", title: "Family home", price: "Illustrative: $450 / month", details: { transaction_type: "rent", bedrooms: 3, bathrooms: 2 } },
+  { type: "Flat / apartment", title: "Modern apartment", price: "Illustrative: $380 / month", details: { transaction_type: "rent", bedrooms: 2, bathrooms: 1 } },
+  { type: "Cottage", title: "Garden cottage", price: "Illustrative: $260 / month", details: { transaction_type: "rent", bedrooms: 1, bathrooms: 1 } },
+  { type: "Room", title: "Single room", price: "Illustrative: $90 / month", details: { transaction_type: "rent", bedrooms: 1 } },
+  { type: "Residential stand / land", title: "Residential stand", price: "Illustrative: $18,000", details: { transaction_type: "sale" } },
+  { type: "Commercial building", title: "Commercial premises", price: "Illustrative: $1,200 / month", details: { transaction_type: "rent" } },
+  { type: "Office", title: "Office suite", price: "Illustrative: $500 / month", details: { transaction_type: "rent" } },
+  { type: "Shop", title: "Retail shop", price: "Illustrative: $650 / month", details: { transaction_type: "rent" } },
+  { type: "Warehouse", title: "Storage warehouse", price: "Illustrative: $900 / month", details: { transaction_type: "rent" } },
+  { type: "Farm / agricultural land", title: "Agricultural property", price: "Illustrative: $35,000", details: { transaction_type: "sale" } },
+  { type: "Lodge / guest house", title: "Guest lodge property", price: "Illustrative: $1,500 / month", details: { transaction_type: "rent" } },
+  { type: "Industrial property", title: "Industrial unit", price: "Illustrative: $1,100 / month", details: { transaction_type: "rent" } },
+] as const;
+
+const accommodationExamples = [
+  { type: "Hotel", title: "City hotel room", price: "Illustrative: $75 / night", guests: 2 },
+  { type: "Lodge", title: "Nature lodge stay", price: "Illustrative: $95 / night", guests: 4 },
+  { type: "Guesthouse", title: "Guesthouse stay", price: "Illustrative: $55 / night", guests: 2 },
+  { type: "Bed and breakfast", title: "Bed and breakfast room", price: "Illustrative: $48 / night", guests: 2 },
+  { type: "Self-catering", title: "Self-catering cottage", price: "Illustrative: $80 / night", guests: 4 },
+  { type: "Holiday home", title: "Family holiday home", price: "Illustrative: $120 / night", guests: 6 },
+  { type: "Camping / caravan site", title: "Camping pitch", price: "Illustrative: $20 / night", guests: 4 },
+  { type: "Backpacker / hostel", title: "Backpacker dorm bed", price: "Illustrative: $18 / night", guests: 1 },
+] as const;
+
+const marketplaceExamples = [
+  { type: "Furniture", title: "Lounge suite", price: "Illustrative: $280" },
+  { type: "Appliances", title: "Refrigerator", price: "Illustrative: $220" },
+  { type: "Electronics", title: "Television", price: "Illustrative: $160" },
+  { type: "Kitchen equipment", title: "Kitchen appliance set", price: "Illustrative: $95" },
+  { type: "Home décor", title: "Home décor bundle", price: "Illustrative: $45" },
+  { type: "Bedding and linen", title: "Bedding set", price: "Illustrative: $35" },
+  { type: "Tools and hardware", title: "Household tool kit", price: "Illustrative: $60" },
+  { type: "Garden equipment", title: "Garden equipment set", price: "Illustrative: $75" },
+  { type: "Baby and children", title: "Children's furniture set", price: "Illustrative: $85" },
+  { type: "Other household goods", title: "Household essentials bundle", price: "Illustrative: $30" },
+] as const;
+
+const homeServiceExamples = [
+  "Builders and building contractors", "Bricklayers", "Architects", "Quantity surveyors",
+  "Civil and structural engineers", "Carpenters", "Roofers", "Cleaning", "Laundry",
+  "Gardening", "Plumbing", "Electrical", "Painting", "Tilers",
+  "Plasterers and ceiling installers", "Welders and metal fabricators",
+  "Hardware stores and building suppliers", "Cement, bricks and roofing suppliers",
+  "Paint and tile shops", "Solar installers", "Borehole drilling", "Fencing and gates",
+  "Security systems", "Handyman / repairs", "Pest control", "Moving / removals",
+  "Pool maintenance", "Appliance repair", "Other",
+] as const;
+
 const serviceExamples = [
-  { id: "showcase-property-1", listing_type: "property", title: "Launch example — Family home for rent", city: "Harare", suburb: "Waterfalls", price_label: "Illustrative: $450 / month", description: "Sample property advert for previewing location, pricing and property-card layouts. Not an available property.", details: { property_type: "House", transaction_type: "rent", bedrooms: 3, bathrooms: 2 }, },
-  { id: "showcase-property-2", listing_type: "property", title: "Launch example — Residential stand", city: "Gweru", suburb: "Southview", price_label: "Illustrative: $18,000", description: "Sample property advert demonstrating a land listing. Not an available property.", details: { property_type: "Stand", transaction_type: "sale" }, },
-  { id: "showcase-accommodation-1", listing_type: "accommodation", title: "Launch example — Guesthouse stay", city: "Victoria Falls", suburb: "Town Centre", price_label: "Illustrative: $55 / night", description: "Sample accommodation advert for previewing stay cards and guest filters. Not a real booking offer.", details: { accommodation_type: "Guesthouse", max_guests: 2, room_type: "double", amenities: ["Wi-Fi", "Parking"] }, },
-  { id: "showcase-accommodation-2", listing_type: "accommodation", title: "Launch example — Self-catering cottage", city: "Mutare", suburb: "Vumba", price_label: "Illustrative: $80 / night", description: "Sample accommodation advert demonstrating a family stay layout. Not a real booking offer.", details: { accommodation_type: "Self-catering", max_guests: 4, room_type: "cottage", amenities: ["Kitchen", "Garden"] }, },
-  { id: "showcase-marketplace-1", listing_type: "marketplace", title: "Launch example — Lounge suite", city: "Harare", suburb: "Mbare", price_label: "Illustrative: $280", description: "Sample household item advert for previewing product cards and filters. This item is not for sale.", details: { marketplace_category: "Furniture", condition: "Used" }, },
-  { id: "showcase-marketplace-2", listing_type: "marketplace", title: "Launch example — Refrigerator", city: "Bulawayo", suburb: "Suburbs", price_label: "Illustrative: $220", description: "Sample appliance advert demonstrating the Buy & Sell layout. This item is not for sale.", details: { marketplace_category: "Appliances", condition: "Used" }, },
-  { id: "showcase-home-service-1", listing_type: "home_service", title: "Launch example — Plumbing service", city: "Harare", suburb: "Greendale", price_label: "Illustrative: From $25", description: "Sample plumbing service advert for previewing provider cards and service filters. No service is being offered through this example.", details: { service_type: "Plumbing", areas_served: "Harare" }, },
-  { id: "showcase-home-service-2", listing_type: "home_service", title: "Launch example — Home cleaning", city: "Chitungwiza", suburb: "St Marys", price_label: "Illustrative: From $15", description: "Sample cleaning service advert demonstrating the home-services page. No service is being offered through this example.", details: { service_type: "Cleaning", areas_served: "Chitungwiza" }, },
+  ...propertyExamples.map((item, index) => {
+    const [city, suburb] = showcaseLocations[index % showcaseLocations.length];
+    return {
+      id: `showcase-property-${index + 1}`, listing_type: "property" as const,
+      title: `Launch example — ${item.title}`, city, suburb, price_label: item.price,
+      description: `Illustrative ${item.type.toLowerCase()} advert for previewing HomeStaff property search, filters and listing cards. This is not an available property.`,
+      details: { property_type: item.type, ...item.details },
+    };
+  }),
+  ...accommodationExamples.map((item, index) => {
+    const [city, suburb] = showcaseLocations[(index + 4) % showcaseLocations.length];
+    return {
+      id: `showcase-accommodation-${index + 1}`, listing_type: "accommodation" as const,
+      title: `Launch example — ${item.title}`, city, suburb, price_label: item.price,
+      description: `Illustrative ${item.type.toLowerCase()} advert for previewing accommodation search and guest filters. This is not a real booking offer.`,
+      details: { accommodation_type: item.type, max_guests: item.guests, amenities: ["Wi-Fi", "Parking"] },
+    };
+  }),
+  ...marketplaceExamples.map((item, index) => {
+    const [city, suburb] = showcaseLocations[(index + 2) % showcaseLocations.length];
+    return {
+      id: `showcase-marketplace-${index + 1}`, listing_type: "marketplace" as const,
+      title: `Launch example — ${item.title}`, city, suburb, price_label: item.price,
+      description: `Illustrative ${item.type.toLowerCase()} advert for previewing the Buy & Sell category and product filters. This item is not for sale.`,
+      details: { marketplace_category: item.type, condition: index % 2 === 0 ? "Used" : "New" },
+    };
+  }),
+  ...homeServiceExamples.map((type, index) => {
+    const [city, suburb] = showcaseLocations[(index + 1) % showcaseLocations.length];
+    return {
+      id: `showcase-home-service-${index + 1}`, listing_type: "home_service" as const,
+      title: `Launch example — ${type}`, city, suburb, price_label: "Illustrative: Price on enquiry",
+      description: `Illustrative ${type.toLowerCase()} advert for previewing provider cards and service filters. No service is being offered through this example.`,
+      details: { service_type: type, areas_served: city },
+    };
+  }),
 ] as const;
 
 export function buildShowcaseServiceListings() {
