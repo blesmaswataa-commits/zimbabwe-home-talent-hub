@@ -99,7 +99,7 @@ function Index() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-hero-gradient text-navy-foreground">
+      <section className="homestaff-hero-motion relative isolate overflow-hidden bg-hero-gradient text-navy-foreground">
         {HERO_PHOTO && (
           <>
             <ImageSlot photo={HERO_PHOTO} width={1600} height={900} priority className="!absolute inset-0 z-0 size-full" captionClassName="bottom-3 right-3" />
@@ -107,8 +107,8 @@ function Index() {
           </>
         )}
         <div className="absolute inset-x-0 top-0 h-1 bg-gold" aria-hidden="true" />
-        <div className="pointer-events-none absolute -right-28 top-12 z-10 size-80 rounded-full border border-white/10" aria-hidden="true" />
-        <div className="pointer-events-none absolute -right-12 top-28 z-10 size-48 rounded-full border border-white/10" aria-hidden="true" />
+        <div className="homestaff-hero-ring pointer-events-none absolute -right-28 top-12 z-10 size-80 rounded-full border border-white/10" aria-hidden="true" />
+        <div className="homestaff-hero-ring pointer-events-none absolute -right-12 top-28 z-10 size-48 rounded-full border border-white/10" aria-hidden="true" />
         <div className="relative z-20 mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:px-8 lg:py-24">
           <div className="max-w-2xl animate-fade-up">
             <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/10 px-3.5 py-2 text-xs font-bold tracking-wide text-gold shadow-sm backdrop-blur-sm">
