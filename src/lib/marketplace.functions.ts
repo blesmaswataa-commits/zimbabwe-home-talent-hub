@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { buildShowcaseWorkers } from "@/lib/launch-showcase";
+import { isLaunchShowcaseActive } from "@/lib/launch-showcase.server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
@@ -50,7 +52,8 @@ export const getMarketplace = createServerFn({ method: "GET" }).handler(async ()
   check(promotions.error);
   const promotedIds = new Set((promotions.data ?? []).map((promotion) => promotion.target_id));
   const visibleWorkers = profiles.map((worker) => promotedIds.has(worker.id) ? { ...worker, listing: "featured" as const } : worker);
-  return { workers: visibleWorkers, settings: settings.data };
+  const showcaseWorkers = await isLaunchShowcaseActive() ? buildShowcaseWorkers() : [];
+  return { workers: [...visibleWorkers, ...showcaseWorkers], settings: settings.data };
 });
 const workerContactSchema = z.object({ workerId: z.string().uuid() });
 export const getWorkerContact = createServerFn({ method: "POST" })
