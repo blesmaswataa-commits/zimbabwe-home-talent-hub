@@ -155,8 +155,8 @@ function AdminAIShortcut() {
   }, []);
   if (!isAdmin) return <HomeStaffAI mode="public" />;
   return (
-    <div className="fixed bottom-4 right-3 z-40">
-      <Button asChild className="size-16 rounded-full p-0 shadow-lg">
+    <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+1rem)] right-3 z-40">
+      <Button asChild className="size-14 rounded-full p-0 shadow-lg sm:size-16">
         <Link
           to="/admin"
           search={{ ai: "1" }}
