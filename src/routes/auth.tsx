@@ -6,6 +6,7 @@ import { inputClass, Field, FormError, errorMessage } from "@/components/site/fo
 import { meta } from "@/components/site/page";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/lib/language";
+import { checkPasswordExposure } from "@/lib/password-security.functions";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { recovery?: boolean; welcome?: "employer"; next?: "interviews" | "register" | "profile" | "post-job" | "shortlist" | "applications" | "saved-jobs" | "my-vacancies" | "account" | "list" | "billing" | "requests"; jobId?: string; intent?: "message" } => ({
@@ -18,6 +19,16 @@ export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [...meta("Secure sign in — HomeStaff Zimbabwe", "Sign in to manage your HomeStaff account.").meta, { name: "robots", content: "noindex" }] }),
   component: Auth,
 });
+
+
+async function verifyPasswordNotCompromised(candidate: string) {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(candidate)));
+  const hash = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+  const result = await checkPasswordExposure({ data: { prefix: hash.slice(0, 5), suffix: hash.slice(5) } });
+  if (result.compromised) {
+    throw new Error(`This password has appeared in known data breaches (${result.count.toLocaleString()} times). Please choose a different password.`);
+  }
+}
 
 function Auth() {
   const { t } = useLanguage();
@@ -93,6 +104,7 @@ function Auth() {
         await destination();
       } else if (mode === "signup") {
         if (password !== confirmPassword) throw new Error("Your passwords do not match. Please enter them again.");
+        await verifyPasswordNotCompromised(password);
         const r = await supabase.auth.signUp({
           email: email.trim(), password,
           options: {
@@ -110,6 +122,7 @@ function Auth() {
       } else {
         const { data } = await supabase.auth.getUser();
         if (!data.user) throw new Error(t("auth.freshLink"));
+        await verifyPasswordNotCompromised(password);
         const r = await supabase.auth.updateUser({ password });
         if (r.error) throw r.error;
         setInfo(t("auth.updated"));
