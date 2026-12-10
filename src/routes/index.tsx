@@ -241,7 +241,7 @@ function Index() {
                     <BriefcaseBusiness className="size-3.5" aria-hidden="true" /> {job.category.replaceAll("_", " ")}
                   </span>
                   <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-bold text-emerald-700">
-                    <span className="size-1.5 rounded-full bg-emerald-500" /> Reviewed listing
+                    <span className="size-1.5 rounded-full bg-emerald-500" /> {job.isShowcase ? "Launch showcase — illustrative" : "Reviewed listing"}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
@@ -256,9 +256,7 @@ function Index() {
                     <span className="inline-flex items-center rounded-full bg-primary-soft px-3 py-1.5 text-xs font-extrabold text-primary">{job.salary_min == null && job.salary_max == null ? "Salary negotiable" : job.salary_min != null && job.salary_max != null ? `${job.salary_currency} ${job.salary_min}–${job.salary_max}` : job.salary_min != null ? `${job.salary_currency} ${job.salary_min}+` : `Up to ${job.salary_currency} ${job.salary_max}`}</span>
                   </div>
                   <div className="mt-auto pt-6">
-                    <Link to="/vacancy" search={{ jobId: job.id }} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-extrabold text-primary-foreground shadow-sm transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                      View vacancy <ArrowRight className="size-4 transition group-hover:translate-x-1" />
-                    </Link>
+                    {job.isShowcase ? <span className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-amber-100 px-4 py-2.5 text-sm font-bold text-amber-900">Sample advert — applications disabled</span> : <Link to="/vacancy" search={{ jobId: job.id }} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-extrabold text-primary-foreground shadow-sm transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">View vacancy <ArrowRight className="size-4 transition group-hover:translate-x-1" /></Link>}
                   </div>
                 </div>
               </article>
