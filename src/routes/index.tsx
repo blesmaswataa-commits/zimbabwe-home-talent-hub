@@ -227,7 +227,7 @@ function Index() {
       {featured.length > 0 && <section className="border-y border-border bg-surface-muted py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading eyebrow={t("featured.eyebrow")} title={t("featured.title")} description={t("featured.description")} action={<Link to="/workers" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">{t("featured.viewAll")} <ArrowRight className="size-4" /></Link>} />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{featured.map((worker) => <WorkerCard key={worker.id} worker={worker} />)}</div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{featured.map((worker) => <WorkerCard key={worker.id} worker={worker} motion />)}</div>
         </div>
       </section>}
 
@@ -236,7 +236,7 @@ function Index() {
         {jobs.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {jobs.slice(0, 3).map((job) => (
-              <article key={job.id} className="group relative isolate flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl">
+              <article key={job.id} className="live-card group relative isolate flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition duration-300 hover:border-primary/40 hover:shadow-xl">
                 <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent" />
                 <div className="flex items-center justify-between gap-3 px-5 pt-5">
                   <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary-soft px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wide text-primary">
@@ -286,7 +286,7 @@ function Index() {
               { title: "Build a quotation", text: "Prepare a clear itemised quote for a customer.", href: "/quote-builder", icon: ClipboardCheck },
               { title: "Compare quotations", text: "Review up to five offers side by side.", href: "/quote-compare", icon: Search },
               { title: "Deal Adviser", text: "Check costs, terms, deposits and questions to ask.", href: "/deal-adviser", icon: ShieldCheck },
-            ].map((tool) => <Link key={tool.href} to={tool.href} className="rounded-2xl border border-border bg-card p-5 transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card">
+            ].map((tool) => <Link key={tool.href} to={tool.href} className="live-card rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40 hover:shadow-card">
               <tool.icon className="size-6 text-primary" /><h3 className="mt-3 font-extrabold text-navy">{tool.title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{tool.text}</p><span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary">Open tool <ArrowRight className="size-4" /></span>
             </Link>)}
           </div>
