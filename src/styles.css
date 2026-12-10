@@ -227,9 +227,8 @@
 }
 
 
-/* HomeStaff mobile usability and motion polish */
+/* HomeStaff mobile usability refinements — keep native scrolling responsive. */
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 5.5rem;
   -webkit-text-size-adjust: 100%;
 }
@@ -237,7 +236,6 @@ html {
 body {
   min-width: 320px;
   overflow-x: clip;
-  overscroll-behavior-y: auto;
 }
 
 main {
@@ -258,8 +256,7 @@ main {
 }
 
 @media (max-width: 767px) {
-  /* Avoid scroll-linked transforms that can feel like the page is dragging
-     or moving at a different speed on mobile browsers. */
+  /* Keep native touch scrolling; avoid scroll-linked transforms on phones. */
   .reveal {
     animation: none !important;
     opacity: 1 !important;
@@ -273,25 +270,4 @@ main {
   [id] {
     scroll-margin-top: 5rem;
   }
-
-  body {
-    touch-action: pan-y;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .bg-hero-gradient {
-    background-size: 140% 140%;
-    animation: hs-gradient-drift 18s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes hs-gradient-drift {
-  from { background-position: 0% 0%; }
-  to { background-position: 100% 100%; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .bg-hero-gradient { animation: none !important; }
 }
