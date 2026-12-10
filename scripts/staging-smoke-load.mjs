@@ -76,6 +76,37 @@ for (let index = 0; index < routes.length; index += 4) {
   }));
 }
 
+async function probeWebhook(method, expectedStatus) {
+  try {
+    const response = await fetch(new URL("/api/uptimeio/webhook", base), {
+      method,
+      headers: method === "POST" ? { "content-type": "application/json" } : undefined,
+      body: method === "POST" ? "{}" : undefined,
+      signal: AbortSignal.timeout(10_000),
+      redirect: "follow",
+    });
+    await response.arrayBuffer();
+    if (response.status !== expectedStatus) {
+      failures.push({ phase: "webhook-auth", method, expectedStatus, actualStatus: response.status });
+    }
+    for (const header of requiredSecurityHeaders) {
+      if (!response.headers.get(header)) securityHeaderFailures.push({ route: "/api/uptimeio/webhook", phase: "webhook-auth", missing: header });
+    }
+    if (new URL(base).protocol === "https:" && !response.headers.get("strict-transport-security")) {
+      securityHeaderFailures.push({ route: "/api/uptimeio/webhook", phase: "webhook-auth", missing: "strict-transport-security" });
+    }
+    return { method, status: response.status, expectedStatus };
+  } catch (error) {
+    failures.push({ phase: "webhook-auth", method, error: String(error) });
+    return { method, error: String(error) };
+  }
+}
+
+const webhookProbe = await Promise.all([
+  probeWebhook("GET", 405),
+  probeWebhook("POST", 401),
+]);
+
 const deadline = Date.now() + durationMs;
 await Promise.all(Array.from({ length: concurrency }, (_, user) => virtualUser(user, deadline)));
 const routeMetrics = routes.map((route) => ({
@@ -93,9 +124,10 @@ const summary = {
   routeMetrics,
   failedRequests: failures.length,
   securityHeaderFailures,
+  webhookProbe,
 };
 console.log(JSON.stringify(summary, null, 2));
-if (samples.length === 0 || failures.length > 0 || securityHeaderFailures.length > 0 || summary.serverErrors5xx > 0 || (summary.p95Ms ?? Infinity) > 5_000) {
+if (samples.length === 0 || failures.length > 0 || securityHeaderFailures.length > 0 || summary.serverErrors5xx > 0 || webhookProbe.some((probe) => probe.status !== probe.expectedStatus) || (summary.p95Ms ?? Infinity) > 5_000) {
   console.error("Staging traffic test did not meet availability, security-header or latency checks.", { failures: failures.slice(0, 10), securityHeaderFailures: securityHeaderFailures.slice(0, 10) });
   process.exitCode = 1;
 }
