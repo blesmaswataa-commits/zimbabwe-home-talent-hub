@@ -5,14 +5,14 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 // Build targets are selected only by the deployment environment. Staging keeps
 // safe defaults; the production release workflow supplies its own public values.
 const supabaseUrl =
-  env.SUPABASE_URL ??
-  env.VITE_SUPABASE_URL ??
+  env["SUPABASE_URL"] ??
+  env["VITE_SUPABASE_URL"] ??
   "https://ulcggdlxtrykvldoaong.supabase.co";
 const supabasePublishableKey =
-  env.SUPABASE_PUBLISHABLE_KEY ??
-  env.VITE_SUPABASE_PUBLISHABLE_KEY ??
+  env["SUPABASE_PUBLISHABLE_KEY"] ??
+  env["VITE_SUPABASE_PUBLISHABLE_KEY"] ??
   "sb_publishable_cFj0i9XTr7AdtalcuvIlqQ_Y7MwCRGw";
-const workerName = env.HOMESTAFF_WORKER_NAME ?? "homestaff-staging";
+const workerName = env["HOMESTAFF_WORKER_NAME"] ?? "homestaff-staging";
 
 export default defineConfig({
   tanstackStart: {
