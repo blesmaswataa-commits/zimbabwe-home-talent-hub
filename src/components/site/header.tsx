@@ -32,7 +32,7 @@ export function SiteHeader() {
 
   useEffect(() => {
     let active = true;
-    async function loadUser(user: { id: string; email?: string }) {
+    async function loadUser(user: { id: string; email?: string | undefined }) {
       const role = await supabase.rpc("has_role", { _user_id: user.id, _role: "admin" });
       if (active) setCurrentUser({ email: user.email ?? "", isAdmin: !role.error && !!role.data });
     }
