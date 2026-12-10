@@ -162,10 +162,10 @@ export function HomeStaffAI({
               </div>
             </div>
             {mode === "public" && (
-              <a href="/" aria-label="Go to Home" title="Go to Home" className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-primary-foreground hover:bg-white/15">
+              <button type="button" onClick={() => { setOpen(false); window.location.assign("/"); }} aria-label="Go to Home" title="Go to Home" className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium text-primary-foreground hover:bg-white/15">
                 <Home className="size-4" />
                 <span>Home</span>
-              </a>
+              </button>
             )}
             {(mode === "public" || mode === "admin") && (
               <Button size="icon" variant="ghost" onClick={() => setOpen(false)} aria-label="Close chat" className="text-primary-foreground hover:bg-white/15">
