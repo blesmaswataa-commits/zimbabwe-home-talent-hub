@@ -15,11 +15,11 @@ export const Route = createFileRoute("/jobs")({
 
 function JobsPage() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  if (pathname.startsWith("/jobs/")) return <Outlet />;
   const { data: jobs } = useSuspenseQuery(publicJobPostsQuery);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [city, setCity] = useState("");
+  if (pathname.startsWith("/jobs/")) return <Outlet />;
   const filtered = jobs.filter((job) =>
     (!category || job.category === category) &&
     (!city || job.city === city) &&
