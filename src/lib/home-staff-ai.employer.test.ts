@@ -32,7 +32,7 @@ describe("HomeStaff AI employer guidance regression suite", () => {
   it("describes worker discovery and profile-based contact accurately", () => {
     expect(publicSystem).toContain("/workers");
     expect(workerProfile).toContain("Message privately");
-    expect(workerProfile).toContain("Request interview");
+    expect(workerProfile).toContain("t(\"profile.requestInterview\")");
     expect(workerProfile).toContain("getWorkerContact");
   });
 
