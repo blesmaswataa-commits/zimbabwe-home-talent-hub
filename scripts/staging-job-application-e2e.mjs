@@ -118,11 +118,13 @@ try {
     key: "sb-ulcggdlxtrykvldoaong-auth-token", value: employerSession,
   });
   await page.goto(`${baseUrl}/applications`, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => undefined);
   const applicationCard = page.locator("article").filter({ hasText: title });
   await applicationCard.waitFor({ state: "visible", timeout: 30000 });
   await applicationCard.locator('select[name="status"]').selectOption("shortlisted");
   await applicationCard.locator('textarea[name="employer_note"]').fill("Thank you. We would like to shortlist your application for the next stage.");
   await applicationCard.getByRole("button", { name: "Save update" }).click();
+  await applicationCard.getByRole("status").filter({ hasText: /applicant update saved/i }).waitFor({ state: "visible", timeout: 30000 });
 
   const updated = await api(`/rest/v1/job_applications?id=eq.${applicationId}&select=status,employer_note`);
   if (!Array.isArray(updated) || updated[0]?.status !== "shortlisted" || !updated[0]?.employer_note?.includes("shortlist")) {
