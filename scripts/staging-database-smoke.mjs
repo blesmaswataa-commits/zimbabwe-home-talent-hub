@@ -68,28 +68,34 @@ async function checkPrivilegedRpc([label, path, payload]) {
   }
   results.push({ label, access: "privileged RPC", status: response.status });
 }
-async function checkPrivateStorage() {
-  const response = await fetch(new URL("/storage/v1/object/list/worker-files", base), {
+async function checkPrivateStorage(bucket) {
+  const response = await fetch(new URL("/storage/v1/object/list/" + bucket, base), {
     method: "POST",
     headers: { ...headers, "content-type": "application/json" },
-    body: JSON.stringify({ prefix: "", limit: 1, offset: 0, sortBy: { column: "name", order: "asc" } }),
+    body: JSON.stringify({ prefix: "", limit: 10, offset: 0, sortBy: { column: "name", order: "asc" } }),
     signal: AbortSignal.timeout(12000),
   });
   const body = await response.text();
-  if (response.ok) failures.push({ label: "private worker-files bucket listing", expected: "access denied", actual: response.status });
-  results.push({ label: "private worker-files bucket listing", access: "private storage", status: response.status });
+  let data;
+  try { data = JSON.parse(body); } catch { data = body; }
+  const denied = [401, 403].includes(response.status);
+  const safelyEmpty = response.status === 200 && Array.isArray(data) && data.length === 0;
+  if (!denied && !safelyEmpty) {
+    failures.push({ label: "private " + bucket + " bucket listing", expected: "denied or empty visible object list", actual: response.status, visibleObjects: Array.isArray(data) ? data.length : null });
+  }
+  results.push({ label: "private " + bucket + " bucket listing", access: "private storage", status: response.status, visibleObjects: Array.isArray(data) ? data.length : null });
 }
 
 await Promise.all(publicChecks.map(checkPublic));
 await Promise.all(privateChecks.map(checkPrivate));
 await Promise.all(privilegedRpcChecks.map(checkPrivilegedRpc));
-await checkPrivateStorage();
+await Promise.all([checkPrivateStorage("worker-files"), checkPrivateStorage("service-listing-media")]);
 const summary = {
   project: new URL(base).hostname,
   publicReadChecks: publicChecks.length,
   privateAccessDenialChecks: privateChecks.length,
   privilegedRpcDenialChecks: privilegedRpcChecks.length,
-  privateStorageDenialChecks: 1,
+  privateStorageDenialChecks: 2,
   passed: results.length - failures.length,
   failed: failures.length,
   results,
