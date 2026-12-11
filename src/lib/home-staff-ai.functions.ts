@@ -68,8 +68,8 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
     let vacancyContext = "Live vacancy lookup is currently unavailable. Do not invent current vacancies.";
     let serviceListingContext = "Live HomeStaff service listing lookup is currently unavailable. Do not invent current listings.";
     let workerContext = "Live approved worker lookup is currently unavailable. Do not invent current worker profiles.";
-    let verifiedWorkerCards: Array<{ id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string; description: string }> = [];
-    let verifiedVacancyCards: Array<{ id: string; name: string; role: string; photoUrl: null; href: string; city: string; suburb: string }> = [];
+    let verifiedWorkerCards: Array<{ kind: "worker"; id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string; description: string }> = [];
+    let verifiedVacancyCards: Array<{ kind: "vacancy"; id: string; name: string; role: string; photoUrl: null; href: string; city: string; suburb: string }> = [];
     if (!publicJobsResult.error) {
       const payload = publicJobsResult.data as unknown;
       const rows = Array.isArray(payload)
@@ -96,7 +96,7 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
       verifiedVacancyCards = vacancies.filter((job) =>
         typeof job.id === "string" && typeof job.title === "string" && typeof job.category === "string"
       ).map((job) => ({
-        id: String(job.id), name: String(job.title), role: String(job.category).replaceAll("_", " "),
+        kind: "vacancy", id: String(job.id), name: String(job.title), role: String(job.category).replaceAll("_", " "),
         photoUrl: null, href: "/jobs/" + String(job.id), city: String(job.city ?? ""), suburb: String(job.suburb ?? ""),
       }));
       vacancyContext = vacancies.length
