@@ -123,10 +123,10 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
           city: listing.city, suburb: listing.suburb ?? "" };
       }));
       verifiedServiceCounts = {
-        property: publicListingsResults[0].count ?? (publicListingsResults[0].data?.length ?? 0),
-        accommodation: publicListingsResults[1].count ?? (publicListingsResults[1].data?.length ?? 0),
-        marketplace: publicListingsResults[2].count ?? (publicListingsResults[2].data?.length ?? 0),
-        home_service: publicListingsResults[3].count ?? (publicListingsResults[3].data?.length ?? 0),
+        property: publicListingsResults[0]?.count ?? (publicListingsResults[0]?.data?.length ?? 0),
+        accommodation: publicListingsResults[1]?.count ?? (publicListingsResults[1]?.data?.length ?? 0),
+        marketplace: publicListingsResults[2]?.count ?? (publicListingsResults[2]?.data?.length ?? 0),
+        home_service: publicListingsResults[3]?.count ?? (publicListingsResults[3]?.data?.length ?? 0),
       };
       const exactCounts = Object.entries(verifiedServiceCounts).map(([listing_type, approved_count]) => ({ listing_type, approved_count }));
       serviceListingContext = listings.length
