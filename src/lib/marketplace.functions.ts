@@ -36,7 +36,7 @@ export const getMarketplace = createServerFn({ method: "GET" }).handler(async ()
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const profiles = await Promise.all(
     (workers.data ?? [])
-      .filter((w) => w.status === "approved" && registrationSchema.shape.intro.safeParse(w.intro).success)
+      .filter((w) => w.status === "approved")
       .map(async (w) => toWorker({ ...w, age: null, phone: "", auth_user_id: null, boost_expires_at: null } as import("./marketplace").WorkerRow, await signedFile(supabaseAdmin, w.photo_path))),
   );
   const workerIds = profiles.map((worker) => worker.id);
