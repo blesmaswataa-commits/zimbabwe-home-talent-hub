@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { chromium } from "playwright";
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
 
 const baseUrl = "https://homestaff-staging.blesmaswataa.workers.dev";
 const supabaseUrl = "https://ulcggdlxtrykvldoaong.supabase.co";
