@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { Link } from "@tanstack/react-router";
 import { Bot, Home, MessageCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { askHomeStaffAI, askHomeStaffAdminAI, confirmHomeStaffAIAction } from "@/lib/home-staff-ai.functions";
 
-type ResultCard = { id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string; description?: string };
+type ResultCard = { kind: "worker" | "vacancy"; id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string; description?: string };
 type Message = { role: "user" | "assistant"; content: string; cards?: ResultCard[] };
 type ReviewItem = { id: string; kind: "worker" | "vacancy" | "service-listing" | "profile-claim" | "support" | "report"; label: string; detail: string };
 type ReviewTarget = (kind: ReviewItem["kind"], id: string) => void;
@@ -206,9 +207,10 @@ export function HomeStaffAI({
                 {message.role === "assistant" && message.cards && message.cards.length > 0 && (
                   <div className="mt-2 space-y-1.5">
                     {message.cards.map((card) => (
-                      <a
+                      <Link
                         key={card.id}
-                        href={card.href}
+                        to={card.kind === "vacancy" ? "/jobs/$jobId" : "/workers/$workerId"}
+                        params={card.kind === "vacancy" ? { jobId: card.id } : { workerId: card.id }}
                         className="flex items-center gap-2.5 rounded-lg border border-border bg-card p-2 text-foreground no-underline transition hover:border-primary/50"
                       >
                         {card.photoUrl ? (
@@ -224,7 +226,7 @@ export function HomeStaffAI({
                           {card.description && <span className="block truncate text-[10px] leading-4 text-muted-foreground">{card.description}</span>}
                         </span>
                         <span className="shrink-0 text-[11px] font-bold text-primary">View profile <span aria-hidden="true">›</span></span>
-                      </a>
+                      </Link>
                     ))}
                   </div>
                 )}
