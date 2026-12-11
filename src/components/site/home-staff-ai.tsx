@@ -227,7 +227,7 @@ export function HomeStaffAI({
                           <span className="block truncate text-xs capitalize text-muted-foreground">{card.role}{[card.suburb, card.city].filter(Boolean).length ? ` · ${[card.suburb, card.city].filter(Boolean).join(", ")}` : ""}</span>
                           {card.description && <span className="block truncate text-[10px] leading-4 text-muted-foreground">{card.description}</span>}
                         </span>
-                        <span className="shrink-0 text-[11px] font-bold text-primary">View profile <span aria-hidden="true">›</span></span>
+                        <span className="shrink-0 text-[11px] font-bold text-primary">{card.kind === "vacancy" ? "View vacancy" : "View profile"} <span aria-hidden="true">›</span></span>
                       </a>
                     ))}
                   </div>
