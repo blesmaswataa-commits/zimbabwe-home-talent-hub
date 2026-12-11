@@ -113,7 +113,7 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
       }));
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       verifiedServiceCards = await Promise.all(allListings.map(async (listing) => {
-        const photoUrl = listing.photo_paths[0] ? await signedFile(supabaseAdmin, listing.photo_paths[0]) : null;
+        const photoUrl = listing.photo_paths?.[0] ? await signedFile(supabaseAdmin, listing.photo_paths[0]) : null;
         const routes = { property: "/rentals", accommodation: "/accommodation", marketplace: "/marketplace", home_service: "/home-services" } as const;
         const labels = { property: "Property", accommodation: "Accommodation", marketplace: "Household item", home_service: "Home service" } as const;
         const listingType = listing.listing_type as keyof typeof routes;
@@ -542,7 +542,7 @@ function redactSupportMessage(message: string) {
 async function runHomeStaffAI(
   data: z.infer<typeof inputSchema>,
   system: string,
-): Promise<{ reply: string; cards?: Array<{ kind: "worker" | "vacancy"; id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string }> }> {
+): Promise<{ reply: string; cards?: Array<{ kind: "worker" | "vacancy" | "service-listing"; id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string }> }> {
   const accountId = process.env["CLOUDFLARE_ACCOUNT_ID"] || "d3ff2bccf5b94b4dbde03d7daa3c5cfe";
   const token = process.env["CLOUDFLARE_AI_TOKEN"];
   if (!accountId || !token) {
