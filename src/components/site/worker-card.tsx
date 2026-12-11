@@ -8,7 +8,7 @@ export function initials(name: string) {
   return name.split(" ").map((part) => part[0] ?? "").join("").slice(0, 2).toUpperCase();
 }
 
-export function WorkerCard({ worker, motion = false, green = false }: { worker: Worker; motion?: boolean; green?: boolean }) {
+export function WorkerCard({ worker, motion = false, green = true }: { worker: Worker; motion?: boolean; green?: boolean }) {
   const { ids, toggle } = useShortlist();
   const saved = ids.includes(worker.id);
 
@@ -24,7 +24,7 @@ export function WorkerCard({ worker, motion = false, green = false }: { worker: 
           ) : (
             <Link to="/workers/$workerId" params={{ workerId: worker.id }} className="flex min-w-0 items-center gap-3.5">
               {worker.photoUrl ? <img src={worker.photoUrl} alt={worker.name} loading="lazy" className="size-16 shrink-0 rounded-2xl object-cover ring-2 ring-primary-soft" /> : <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-primary-soft text-xl font-extrabold text-primary ring-4 ring-primary-soft/50">{initials(worker.name)}</span>}
-              <span className="min-w-0"><span className="block break-words text-base font-extrabold text-navy transition group-hover:text-primary">{worker.name}</span><span className="mt-1 block text-sm font-semibold text-primary">{categoryLabel(worker.category)}</span></span>
+              <span className="min-w-0"><span className={`block break-words text-base font-extrabold transition ${green ? "text-white group-hover:text-emerald-100" : "text-navy group-hover:text-primary"}`}>{worker.name}</span><span className={`mt-1 block text-sm font-semibold ${green ? "text-emerald-100" : "text-primary"}`}>{categoryLabel(worker.category)}</span></span>
             </Link>
           )}
           {worker.isShowcase && <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-extrabold uppercase text-amber-900">Launch showcase</span>}
@@ -57,8 +57,8 @@ export function WorkerCard({ worker, motion = false, green = false }: { worker: 
           {worker.isShowcase ? "Illustrative advert — not a real profile" : worker.verified ? "Identity checked" : "Profile reviewed"}
         </span>
         {!worker.isShowcase && <div className="flex items-center gap-1">
-          <Button variant="ghost" size="sm" onClick={() => toggle(worker.id)} aria-pressed={saved} aria-label="Toggle shortlist" className="px-2 text-xs">
-            <Bookmark className={saved ? "fill-primary text-primary" : ""} />
+          <Button variant="ghost" size="sm" onClick={() => toggle(worker.id)} aria-pressed={saved} aria-label="Toggle shortlist" className={`px-2 text-xs ${green ? "text-white hover:bg-white/15 hover:text-white" : ""}`}>
+            <Bookmark className={saved ? (green ? "fill-white text-white" : "fill-primary text-primary") : ""} />
             <span className="hidden sm:inline">{saved ? "Saved" : "Shortlist"}</span>
           </Button>
           <Link to="/workers/$workerId" params={{ workerId: worker.id }} className={`inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-xs font-bold ${green ? "text-white hover:bg-white/15" : "text-primary hover:bg-primary-soft"} transition`}>View Profile <ArrowUpRight className="size-3.5" aria-hidden="true" /></Link>
