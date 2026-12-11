@@ -4,7 +4,8 @@ import { Bot, Home, MessageCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { askHomeStaffAI, askHomeStaffAdminAI, confirmHomeStaffAIAction } from "@/lib/home-staff-ai.functions";
 
-type Message = { role: "user" | "assistant"; content: string };
+type ResultCard = { id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string };
+type Message = { role: "user" | "assistant"; content: string; cards?: ResultCard[] };
 type ReviewItem = { id: string; kind: "worker" | "vacancy" | "service-listing" | "profile-claim" | "support" | "report"; label: string; detail: string };
 type ReviewTarget = (kind: ReviewItem["kind"], id: string) => void;
 type ActionProposal = { runId: string; kind: ReviewItem["kind"]; id: string; status: "approved" | "rejected" | "resolved"; label: string };
@@ -119,7 +120,7 @@ export function HomeStaffAI({
       const result = mode === "admin"
         ? await askAdmin({ data: args })
         : await askPublic({ data: { ...args, mode: "public" } });
-      setMessages((current) => [...current, { role: "assistant", content: result.reply }]);
+      setMessages((current) => [...current, { role: "assistant", content: result.reply, ...(mode === "public" ? { cards: result.cards } : {}) }]);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to reach HomeStaff AI.");
     } finally {
@@ -202,6 +203,31 @@ export function HomeStaffAI({
             {messages.map((message, index) => (
               <div key={index} className={`max-w-[90%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm leading-6 ${message.role === "user" ? "ml-auto bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}>
                 {message.content}
+                {message.role === "assistant" && message.cards && message.cards.length > 0 && (
+                  <div className="mt-3 space-y-2">
+                    {message.cards.map((card) => (
+                      <a
+                        key={card.id}
+                        href={card.href}
+                        className="flex items-center gap-3 rounded-xl border border-border bg-card p-2.5 text-foreground no-underline shadow-sm transition hover:border-primary/50 hover:shadow-md"
+                      >
+                        {card.photoUrl ? (
+                          <img src={card.photoUrl} alt={card.name} loading="lazy" className="size-14 shrink-0 rounded-lg object-cover" />
+                        ) : (
+                          <div aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-lg bg-primary-soft text-lg font-bold text-primary">
+                            {card.role.slice(0, 1).toUpperCase()}
+                          </div>
+                        )}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-bold">{card.name}</span>
+                          <span className="block truncate text-xs capitalize text-muted-foreground">{card.role}</span>
+                          <span className="block truncate text-[11px] text-muted-foreground">{[card.suburb, card.city].filter(Boolean).join(", ")}</span>
+                        </span>
+                        <span className="shrink-0 text-xs font-bold text-primary">View <span aria-hidden="true">›</span></span>
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
             {busy && <p className="text-xs text-muted-foreground">HomeStaff AI is thinking…</p>}
