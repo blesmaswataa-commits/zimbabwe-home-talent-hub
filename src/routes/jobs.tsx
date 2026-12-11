@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, BriefcaseBusiness, Eye, Heart, SearchX } from "lucide-react";
 import { useState } from "react";
@@ -14,6 +14,8 @@ export const Route = createFileRoute("/jobs")({
 });
 
 function JobsPage() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  if (pathname.startsWith("/jobs/")) return <Outlet />;
   const { data: jobs } = useSuspenseQuery(publicJobPostsQuery);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
