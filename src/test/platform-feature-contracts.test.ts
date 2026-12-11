@@ -7,7 +7,7 @@ const read = (path: string) => readFileSync(resolve(root, path), "utf8");
 const exists = (path: string) => expect(existsSync(resolve(root, path)), path).toBe(true);
 
 function serverFunction(source: string, name: string) {
-  const start = source.indexOf(`export const ${name} = createServerFn`);
+  const start = source.search(new RegExp(`export\\s+const\\s+${name}\\s*=\\s*createServerFn`));
   expect(start, `server function ${name} exists`).toBeGreaterThanOrEqual(0);
   const next = source.indexOf("\nexport const ", start + 1);
   return source.slice(start, next < 0 ? source.length : next);
@@ -130,7 +130,7 @@ describe("HomeStaff feature and route coverage contracts", () => {
   it("protects admin-only operational review, exports and AI controls", () => {
     const operations = read("src/lib/home-staff-operations.functions.ts");
     expectAuthenticated(operations, ["runHomeStaffOperations"]);
-    expect(operations).toContain('"_role": "admin"');
+    expect(operations).toContain('_role: "admin"');
     const marketplace = read("src/lib/marketplace.functions.ts");
     expectAuthenticated(marketplace, ["getAdminData", "adminAction", "exportAdminCsv"]);
     expect(marketplace).toContain("has_role");
@@ -201,7 +201,7 @@ describe("HomeStaff feature and route coverage contracts", () => {
     expect(pricing).toContain("Business subscriptions");
     const csv = read("src/lib/csv.ts");
     expect(csv).toContain("FEFF");
-    expect(csv).toContain("SUM");
+    expect(csv).toMatch(/\\^\\[=+\\\\-@\\\\t\\\\r\\]/);
   });
 
   it("requires baseline security headers and staging-only traffic checks in CI", () => {
