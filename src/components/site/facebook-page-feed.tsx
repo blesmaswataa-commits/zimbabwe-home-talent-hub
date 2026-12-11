@@ -6,9 +6,9 @@ const FACEBOOK_PLUGIN_URL = `https://www.facebook.com/plugins/page.php?href=${en
 
 export function FacebookPageFeed() {
   return (
-    <section className="border-y border-border bg-card py-12 md:py-16" aria-labelledby="facebook-feed-heading">
+    <section className="border-y border-border bg-card py-12 md:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-start gap-8 md:grid-cols-[1fr_ minmax(0,500px)] md:items-center">
+        <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,500px)] md:items-center">
           <div>
             <SectionHeading eyebrow="Follow our community" title="HomeStaff on Facebook" description="Keep up with new opportunities, household services, community updates and announcements from HomeStaff Zimbabwe." />
             <a href={FACEBOOK_PAGE_URL} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition hover:bg-primary/90">
