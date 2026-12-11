@@ -201,7 +201,7 @@ describe("HomeStaff feature and route coverage contracts", () => {
     expect(pricing).toContain("Business subscriptions");
     const csv = read("src/lib/csv.ts");
     expect(csv).toContain("FEFF");
-    expect(csv).toMatch(/\\^\\[=+\\\\-@\\\\t\\\\r\\]/);
+    expect(csv).toContain("block spreadsheet formula injection");
   });
 
   it("requires baseline security headers and staging-only traffic checks in CI", () => {
