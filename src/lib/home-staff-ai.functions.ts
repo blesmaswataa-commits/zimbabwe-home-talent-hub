@@ -119,12 +119,16 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
         : "There are currently no approved public service listings. Do not claim that any are available.";
     }
     if (!publicWorkersResult.error) {
-      const publicWorkerRows = (publicWorkersResult.data ?? []).filter((worker) =>
-        worker.status === "approved" && typeof worker.id === "string" &&
-        typeof worker.name === "string" && typeof worker.category === "string" &&
-        typeof worker.city === "string" && typeof worker.intro === "string" &&
-        worker.intro.length >= 40
-      );
+      const publicWorkerRows = (publicWorkersResult.data ?? [])
+        .filter((worker) =>
+          worker.status === "approved" && typeof worker.id === "string" &&
+          typeof worker.name === "string" && typeof worker.category === "string" &&
+          typeof worker.city === "string"
+        )
+        .map((worker) => ({
+          ...worker,
+          intro: typeof worker.intro === "string" ? worker.intro : "",
+        }));
       const workers = publicWorkerRows.map((worker) => ({
         id: worker.id, name: worker.name, category: worker.category, city: worker.city,
         suburb: worker.suburb, experience: worker.experience, salary: worker.salary,
