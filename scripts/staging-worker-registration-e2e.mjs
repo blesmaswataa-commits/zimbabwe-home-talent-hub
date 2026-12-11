@@ -72,7 +72,7 @@ try {
     name: "homestaff-test.png", mimeType: "image/png", buffer: png,
   });
   await page.locator('input[name="consent"]').check();
-  await page.getByRole("button", { name: /submit|register|create profile/i }).click();
+  await page.getByRole("button", { name: "Submit registration" }).click();
 
   const privateLink = page.getByLabel("Private management link");
   await privateLink.waitFor({ state: "visible", timeout: 45000 });
