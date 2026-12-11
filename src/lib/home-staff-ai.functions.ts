@@ -69,6 +69,7 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
     let serviceListingContext = "Live HomeStaff service listing lookup is currently unavailable. Do not invent current listings.";
     let workerContext = "Live approved worker lookup is currently unavailable. Do not invent current worker profiles.";
     let verifiedServiceCards: Array<{ kind: "service-listing"; listingType: "property" | "accommodation" | "marketplace" | "home_service"; id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string }> = [];
+    let verifiedServiceCounts: Record<"property" | "accommodation" | "marketplace" | "home_service", number> | null = null;
     let verifiedWorkerCards: Array<{ kind: "worker"; id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string; description: string }> = [];
     let verifiedVacancyCards: Array<{ kind: "vacancy"; id: string; name: string; role: string; photoUrl: null; href: string; city: string; suburb: string }> = [];
     if (!publicJobsResult.error) {
@@ -121,10 +122,13 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
           role: labels[listingType], photoUrl, href: routes[listingType] + "#listing-" + listing.id,
           city: listing.city, suburb: listing.suburb ?? "" };
       }));
-      const exactCounts = publicListingsResults.map((item, index) => ({
-        listing_type: (["property", "accommodation", "marketplace", "home_service"] as const)[index],
-        approved_count: item.count ?? (item.data?.length ?? 0),
-      }));
+      verifiedServiceCounts = {
+        property: publicListingsResults[0].count ?? (publicListingsResults[0].data?.length ?? 0),
+        accommodation: publicListingsResults[1].count ?? (publicListingsResults[1].data?.length ?? 0),
+        marketplace: publicListingsResults[2].count ?? (publicListingsResults[2].data?.length ?? 0),
+        home_service: publicListingsResults[3].count ?? (publicListingsResults[3].data?.length ?? 0),
+      };
+      const exactCounts = Object.entries(verifiedServiceCounts).map(([listing_type, approved_count]) => ({ listing_type, approved_count }));
       serviceListingContext = listings.length
         ? "Approved public service listings returned by category (maximum 12 per category; exact counts supplied separately; no owner contact details): " + JSON.stringify({ exactCounts, listings })
         : "There are currently no approved public service listings. Do not claim that any are available.";
@@ -229,11 +233,22 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
             ? workerMatches.slice(0, 6)
             : [...workerMatches, ...vacancyMatches].slice(0, 6))
       : [];
+    const listingSections = {
+      property: { label: "property rental", plural: "property rentals", link: "[Property Rentals](/rentals)", path: "/rentals" },
+      accommodation: { label: "accommodation", plural: "accommodation", link: "[Accommodation](/accommodation)", path: "/accommodation" },
+      marketplace: { label: "marketplace item", plural: "marketplace items", link: "[Marketplace](/marketplace)", path: "/marketplace" },
+      home_service: { label: "home service", plural: "home services", link: "[Home Services](/home-services)", path: "/home-services" },
+    } as const;
+    const noListingReply = listingIntent && listingType && serviceMatches.length === 0 && verifiedServiceCounts
+      ? verifiedServiceCounts[listingType] === 0
+        ? `There are currently no approved public ${listingSections[listingType].plural}${requestedCity ? ` in ${requestedCity}` : " on HomeStaff"} . You can browse the ${listingSections[listingType].link} section and check again later.`
+        : `I couldn't find an approved public ${listingSections[listingType].label}${requestedCity ? ` in ${requestedCity}` : ""} matching that search. Browse the ${listingSections[listingType].link} section to see available listings.`
+      : null;
     return {
       ...result,
       reply: cards.length
         ? `I found ${cards.length} matching ${cards[0]?.kind === "worker" ? (cards.length === 1 ? "worker profile" : "worker profiles") : cards[0]?.kind === "vacancy" ? (cards.length === 1 ? "vacancy" : "vacancies") : (cards.length === 1 ? "listing" : "listings")}. Open a card to view the full listing.`
-        : result.reply,
+        : noListingReply ?? result.reply,
       cards,
     };
   });
