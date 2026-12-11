@@ -4,7 +4,7 @@ import { Bot, Home, MessageCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { askHomeStaffAI, askHomeStaffAdminAI, confirmHomeStaffAIAction } from "@/lib/home-staff-ai.functions";
 
-type ResultCard = { kind: "worker" | "vacancy"; id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string; description?: string };
+type ResultCard = { kind: "worker" | "vacancy" | "service-listing"; id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string; description?: string };
 type Message = { role: "user" | "assistant"; content: string; cards?: ResultCard[] };
 type ReviewItem = { id: string; kind: "worker" | "vacancy" | "service-listing" | "profile-claim" | "support" | "report"; label: string; detail: string };
 type ReviewTarget = (kind: ReviewItem["kind"], id: string) => void;
@@ -227,7 +227,7 @@ export function HomeStaffAI({
                           <span className="block truncate text-xs capitalize text-muted-foreground">{card.role}{[card.suburb, card.city].filter(Boolean).length ? ` · ${[card.suburb, card.city].filter(Boolean).join(", ")}` : ""}</span>
                           {card.description && <span className="block truncate text-[10px] leading-4 text-muted-foreground">{card.description}</span>}
                         </span>
-                        <span className="shrink-0 text-[11px] font-bold text-primary">{card.kind === "vacancy" ? "View vacancy" : "View profile"} <span aria-hidden="true">›</span></span>
+                        <span className="shrink-0 text-[11px] font-bold text-primary">{card.kind === "vacancy" ? "View vacancy" : card.kind === "service-listing" ? "View listing" : "View profile"} <span aria-hidden="true">›</span></span>
                       </a>
                     ))}
                   </div>
