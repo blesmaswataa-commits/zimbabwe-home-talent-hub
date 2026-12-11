@@ -213,11 +213,11 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
       (requestedCategories.length === 0 || requestedCategories.includes(item.role)) &&
       (!requestedCity || item.city.toLowerCase() === requestedCity.toLowerCase())
     );
-    const listingIntent = /\\b(property|properties|house for rent|rentals?|accommodation|hotel|lodge|guesthouse|guest house|marketplace|furniture|appliance|item for sale|home services?|service providers?|home repair)\\b/.test(question);
-    const listingType = /\\b(property|properties|house for rent|rentals?)\\b/.test(question) ? "property"
-      : /\\b(accommodation|hotel|lodge|guesthouse|guest house|place to stay)\\b/.test(question) ? "accommodation"
-      : /\\b(marketplace|furniture|appliance|item for sale|buy|sell)\\b/.test(question) ? "marketplace"
-      : /\\b(home services?|service providers?|home repair)\\b/.test(question) ? "home_service" : null;
+    const listingIntent = /\b(property|properties|house for rent|rentals?|accommodation|hotel|lodge|guesthouse|guest house|marketplace|furniture|appliance|item for sale|home services?|service providers?|home repair)\b/.test(question);
+    const listingType = /\b(property|properties|house for rent|rentals?)\b/.test(question) ? "property"
+      : /\b(accommodation|hotel|lodge|guesthouse|guest house|place to stay)\b/.test(question) ? "accommodation"
+      : /\b(marketplace|furniture|appliance|item for sale|buy|sell)\b/.test(question) ? "marketplace"
+      : /\b(home services?|service providers?|home repair)\b/.test(question) ? "home_service" : null;
     const serviceMatches = verifiedServiceCards.filter((item) =>
       (!listingType || item.listingType === listingType) &&
       (!requestedCity || item.city.toLowerCase() === requestedCity.toLowerCase())
