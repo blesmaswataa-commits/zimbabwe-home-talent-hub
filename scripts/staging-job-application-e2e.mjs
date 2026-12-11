@@ -82,6 +82,11 @@ try {
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
   page.setDefaultTimeout(25000);
+  const browserDiagnostics = [];
+  page.on("console", (message) => { if (message.type() === "error") browserDiagnostics.push(`console: ${message.text()}`); });
+  page.on("pageerror", (error) => browserDiagnostics.push(`pageerror: ${error.message}`));
+  page.on("requestfailed", (request) => browserDiagnostics.push(`requestfailed: ${request.method()} ${request.url()} ${request.failure()?.errorText ?? ""}`));
+  page.on("response", (response) => { if (response.status() >= 400) browserDiagnostics.push(`http ${response.status()}: ${response.request().method()} ${response.url()}`); });
   await page.addInitScript(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), {
     key: "sb-ulcggdlxtrykvldoaong-auth-token", value: workerSession,
   });
