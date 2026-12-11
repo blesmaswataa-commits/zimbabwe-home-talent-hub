@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Menu, X, LogOut, LayoutDashboard, Activity, Settings, MessageSquare, ChevronDown, BriefcaseBusiness, Heart, Bookmark, CalendarDays, Facebook } from "lucide-react";
+import { Menu, X, LogOut, LayoutDashboard, Activity, Settings, MessageSquare, ChevronDown, BriefcaseBusiness, Heart, Bookmark, CalendarDays, Facebook, Megaphone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/language";
@@ -65,6 +65,7 @@ export function SiteHeader() {
         </Link>
         <nav className="hidden items-center gap-3 xl:flex 2xl:gap-4" aria-label="Main navigation">
           {NAV.map((item) => <Link key={item.to} to={item.to} className="whitespace-nowrap text-xs font-semibold text-muted-foreground transition-colors hover:text-primary 2xl:text-sm" activeProps={{ className: "text-navy" }}>{t(item.label)}</Link>)}
+          <Link to="/pricing" className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-primary/30 bg-primary/5 px-2.5 py-2 text-xs font-extrabold text-primary transition hover:bg-primary/10 2xl:text-sm"><Megaphone className="size-3.5" /> Promote</Link>
         </nav>
         <div className="hidden items-center gap-1.5 xl:flex">
           <LanguageSelect />
@@ -78,6 +79,7 @@ export function SiteHeader() {
               <div className="absolute right-0 top-full z-[90] mt-2 w-64 rounded-2xl border border-border bg-card p-2 shadow-xl">
                 <p className="truncate px-3 py-2 text-xs text-muted-foreground" title={currentUser.email}>{currentUser.email}</p>
                 <Link to={dashboardPath} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-navy hover:bg-muted"><LayoutDashboard className="size-4" />{accountLabel}</Link>
+                <Link to="/billing" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-extrabold text-primary hover:bg-primary/5"><Megaphone className="size-4" />Promote / Boost</Link>
                 <Link to="/inbox" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-navy hover:bg-muted"><MessageSquare className="size-4" />Inbox</Link>
                 <Link to="/shortlist" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-navy hover:bg-muted"><Heart className="size-4" />Shortlist</Link>
                 <Link to="/applications" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-navy hover:bg-muted"><BriefcaseBusiness className="size-4" />Applications</Link>
@@ -106,6 +108,7 @@ export function SiteHeader() {
         <div className="mb-3"><LanguageSelect mobile /></div>
         {NAV.map((item) => <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t(item.label)}</Link>)}
         <Link to="/explore" onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-primary">Explore all HomeStaff</Link>
+        <Link to="/pricing" onClick={() => setOpen(false)} className="flex items-center gap-2 border-b border-border py-3.5 text-base font-extrabold text-primary"><Megaphone className="size-5" /> Promote / Advertise with HomeStaff</Link>
         <a href="https://www.facebook.com/profile.php?id=61597445427932" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 border-b border-border py-3.5 text-base font-semibold text-primary"><Facebook className="size-5" /> Follow HomeStaff on Facebook</a>
         <Link to="/list" onClick={() => setOpen(false)} className="mt-3 flex h-12 items-center justify-center rounded-xl bg-gold font-extrabold text-forest-deep">Post a listing</Link>
         {currentUser && <section className="mt-5 rounded-2xl border border-primary/20 bg-primary-soft/40 p-3" aria-label="Your account">
@@ -113,6 +116,7 @@ export function SiteHeader() {
           <p className="mb-2 truncate px-1 text-xs text-muted-foreground">{currentUser.email}</p>
           <div className="grid gap-1">
             <Link to={dashboardPath} onClick={() => setOpen(false)} className="rounded-xl bg-primary px-3 py-3 font-bold text-primary-foreground">{accountLabel}</Link>
+            <Link to="/billing" onClick={() => setOpen(false)} className="rounded-xl bg-primary/10 px-3 py-3 text-sm font-extrabold text-primary">Promote / Boost your listing</Link>
             <Link to="/inbox" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-navy hover:bg-background">Inbox</Link>
             <Link to="/shortlist" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-navy hover:bg-background">Shortlist</Link>
             <Link to="/applications" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-navy hover:bg-background">Applications</Link>
