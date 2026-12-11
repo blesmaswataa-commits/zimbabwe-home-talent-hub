@@ -522,7 +522,7 @@ function redactSupportMessage(message: string) {
 async function runHomeStaffAI(
   data: z.infer<typeof inputSchema>,
   system: string,
-): Promise<{ reply: string; cards?: Array<{ id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string }> }> {
+): Promise<{ reply: string; cards?: Array<{ kind: "worker" | "vacancy"; id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string }> }> {
   const accountId = process.env["CLOUDFLARE_ACCOUNT_ID"] || "d3ff2bccf5b94b4dbde03d7daa3c5cfe";
   const token = process.env["CLOUDFLARE_AI_TOKEN"];
   if (!accountId || !token) {
