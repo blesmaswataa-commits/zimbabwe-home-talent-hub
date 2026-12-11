@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Menu, X, LogOut, LayoutDashboard, Activity, Settings, MessageSquare, ChevronDown, BriefcaseBusiness, Heart, Bookmark, CalendarDays } from "lucide-react";
+import { Menu, X, LogOut, LayoutDashboard, Activity, Settings, MessageSquare, ChevronDown, BriefcaseBusiness, Heart, Bookmark, CalendarDays, Facebook } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/language";
@@ -68,6 +68,7 @@ export function SiteHeader() {
         </nav>
         <div className="hidden items-center gap-1.5 xl:flex">
           <LanguageSelect />
+          <a href="https://www.facebook.com/profile.php?id=61597445427932" target="_blank" rel="noopener noreferrer" aria-label="HomeStaff Zimbabwe on Facebook" title="Follow HomeStaff on Facebook" className="grid size-10 place-items-center rounded-xl text-primary transition hover:bg-primary-soft"><Facebook className="size-5" /></a>
           <Link to="/list" className="inline-flex h-10 items-center rounded-xl bg-gold px-2.5 text-xs font-extrabold text-forest-deep transition hover:brightness-95">Post a listing</Link>
           {currentUser ? (
             <details className="group relative">
@@ -105,6 +106,7 @@ export function SiteHeader() {
         <div className="mb-3"><LanguageSelect mobile /></div>
         {NAV.map((item) => <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-navy">{t(item.label)}</Link>)}
         <Link to="/explore" onClick={() => setOpen(false)} className="block border-b border-border py-3.5 text-base font-semibold text-primary">Explore all HomeStaff</Link>
+        <a href="https://www.facebook.com/profile.php?id=61597445427932" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 border-b border-border py-3.5 text-base font-semibold text-primary"><Facebook className="size-5" /> Follow HomeStaff on Facebook</a>
         <Link to="/list" onClick={() => setOpen(false)} className="mt-3 flex h-12 items-center justify-center rounded-xl bg-gold font-extrabold text-forest-deep">Post a listing</Link>
         {currentUser && <section className="mt-5 rounded-2xl border border-primary/20 bg-primary-soft/40 p-3" aria-label="Your account">
           <p className="mb-2 px-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-muted-foreground">Your account</p>
