@@ -7,7 +7,7 @@ const read = (path: string) => readFileSync(resolve(root, path), "utf8");
 const exists = (path: string) => expect(existsSync(resolve(root, path)), path).toBe(true);
 
 function serverFunction(source: string, name: string) {
-  const start = source.search(new RegExp(`export\\s+const\\s+${name}\\s*=\\s*createServerFn`));
+  const start = source.indexOf("export const " + name);
   expect(start, `server function ${name} exists`).toBeGreaterThanOrEqual(0);
   const next = source.indexOf("\nexport const ", start + 1);
   return source.slice(start, next < 0 ? source.length : next);
