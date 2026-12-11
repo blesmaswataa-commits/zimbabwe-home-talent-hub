@@ -98,8 +98,11 @@ try {
   const submissionOutcome = await Promise.race([
     page.getByRole("status").filter({ hasText: /application has been submitted/i }).waitFor({ state: "visible", timeout: 30000 }).then(() => "success"),
     page.getByRole("alert").waitFor({ state: "visible", timeout: 30000 }).then(async () => "error: " + (await page.getByRole("alert").allTextContents()).join(" ").trim()),
-  ]);
-  if (submissionOutcome !== "success") throw new Error(`Worker application submission failed: ${submissionOutcome}`);
+  ]).catch(async (error) => {
+    const body = (await page.locator("body").innerText().catch(() => "")).slice(-5000);
+    throw new Error(`Worker application submission outcome timed out: ${error.message}; body=${body}; diagnostics=${browserDiagnostics.join(" | ")}`);
+  });
+  if (submissionOutcome !== "success") throw new Error(`Worker application submission failed: ${submissionOutcome}; diagnostics=${browserDiagnostics.join(" | ")}`);
 
   const applications = await api(`/rest/v1/job_applications?job_id=eq.${jobId}&applicant_id=eq.${workerId}&select=id,status,cover_message`);
   if (!Array.isArray(applications) || applications.length !== 1 || applications[0].status !== "submitted") {
