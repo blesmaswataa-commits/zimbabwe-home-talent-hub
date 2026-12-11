@@ -92,6 +92,8 @@ try {
   });
   await page.goto(`${baseUrl}/vacancy?jobId=${jobId}`, { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: title }).waitFor({ state: "visible", timeout: 30000 });
+  await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => undefined);
+  await page.getByRole("button", { name: "Submit application" }).waitFor({ state: "visible", timeout: 15000 });
   await page.getByPlaceholder(/Introduce yourself and briefly explain why you are suitable/i)
     .fill("I am applying for this household role and have relevant cleaning experience, reliable references and immediate availability.");
   await page.getByRole("button", { name: "Submit application" }).click();
