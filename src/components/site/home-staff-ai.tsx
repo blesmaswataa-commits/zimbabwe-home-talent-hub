@@ -4,7 +4,7 @@ import { Bot, Home, MessageCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { askHomeStaffAI, askHomeStaffAdminAI, confirmHomeStaffAIAction } from "@/lib/home-staff-ai.functions";
 
-type ResultCard = { id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string; description?: string };
+type ResultCard = { kind: "worker" | "vacancy"; id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string; description?: string };
 type Message = { role: "user" | "assistant"; content: string; cards?: ResultCard[] };
 type ReviewItem = { id: string; kind: "worker" | "vacancy" | "service-listing" | "profile-claim" | "support" | "report"; label: string; detail: string };
 type ReviewTarget = (kind: ReviewItem["kind"], id: string) => void;
