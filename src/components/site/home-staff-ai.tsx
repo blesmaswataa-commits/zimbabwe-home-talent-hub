@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Link } from "@tanstack/react-router";
 import { Bot, Home, MessageCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { askHomeStaffAI, askHomeStaffAdminAI, confirmHomeStaffAIAction } from "@/lib/home-staff-ai.functions";
@@ -207,11 +206,14 @@ export function HomeStaffAI({
                 {message.role === "assistant" && message.cards && message.cards.length > 0 && (
                   <div className="mt-2 space-y-1.5">
                     {message.cards.map((card) => (
-                      <Link
+                      <a
                         key={card.id}
-                        to={card.href.startsWith("/jobs/") ? "/jobs/$jobId" : "/workers/$workerId"}
-                        params={card.href.startsWith("/jobs/") ? { jobId: card.id } : { workerId: card.id }}
-                        className="flex items-center gap-2.5 rounded-lg border border-border bg-card p-2 text-foreground no-underline transition hover:border-primary/50"
+                        href={card.href}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          window.location.assign(card.href);
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-lg border border-border bg-card p-2 text-left text-foreground no-underline transition hover:border-primary/50"
                       >
                         {card.photoUrl ? (
                           <img src={card.photoUrl} alt={card.name} loading="lazy" className="size-11 shrink-0 rounded-md object-cover" />
@@ -226,7 +228,7 @@ export function HomeStaffAI({
                           {card.description && <span className="block truncate text-[10px] leading-4 text-muted-foreground">{card.description}</span>}
                         </span>
                         <span className="shrink-0 text-[11px] font-bold text-primary">View profile <span aria-hidden="true">›</span></span>
-                      </Link>
+                      </a>
                     ))}
                   </div>
                 )}
