@@ -99,7 +99,7 @@ try {
   const row = page.locator("div.flex.items-center.gap-3.py-4").filter({ hasText: workerName });
   await row.getByRole("button", { name: "Review" }).click();
   const panel = page.locator("#worker-review-panel");
-  await panel.getByRole("button", { name: "View private CV" }).waitFor({ state: "visible" });
+  await panel.getByRole("link", { name: "View private CV" }).waitFor({ state: "visible" });
   await panel.getByRole("button", { name: "Approve" }).click();
   await page.getByRole("status").filter({ hasText: /saved|updated/i }).waitFor({ state: "visible", timeout: 30000 });
 
