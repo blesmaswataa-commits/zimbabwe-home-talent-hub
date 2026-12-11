@@ -240,29 +240,29 @@ function Index() {
         {jobs.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {jobs.slice(0, 3).map((job) => (
-              <article key={job.id} className="live-card group relative isolate flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition duration-300 hover:border-primary/40 hover:shadow-xl">
-                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent" />
+              <article key={job.id} className="live-card group relative isolate flex h-full flex-col overflow-hidden rounded-3xl border border-emerald-800 bg-emerald-700 text-white shadow-sm transition duration-300 hover:border-emerald-900 hover:bg-emerald-800 hover:shadow-xl">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-br from-white/15 via-white/5 to-transparent" />
                 <div className="flex items-center justify-between gap-3 px-5 pt-5">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary-soft px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wide text-primary">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wide text-white">
                     <BriefcaseBusiness className="size-3.5" aria-hidden="true" /> {job.category.replaceAll("_", " ")}
                   </span>
-                  <span className={job.isShowcase ? "inline-flex shrink-0 items-center rounded-full bg-amber-100 px-2.5 py-1.5 text-[10px] font-extrabold text-amber-900" : "inline-flex shrink-0 items-center gap-1.5 text-[11px] font-bold text-emerald-700"}>
+                  <span className={job.isShowcase ? "inline-flex shrink-0 items-center rounded-full bg-amber-100 px-2.5 py-1.5 text-[10px] font-extrabold text-amber-900" : "inline-flex shrink-0 items-center gap-1.5 text-[11px] font-bold text-emerald-100"}>
                     {job.isShowcase ? "Launch showcase — illustrative" : <><span className="size-1.5 rounded-full bg-emerald-500" /> Reviewed listing</>}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
-                  <h3 className="text-xl font-extrabold tracking-tight text-navy transition group-hover:text-primary">{job.title}</h3>
-                  <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-                    <span className="grid size-7 place-items-center rounded-lg bg-surface-muted text-primary"><Building2 className="size-3.5" aria-hidden="true" /></span>
+                  <h3 className="text-xl font-extrabold tracking-tight text-white transition group-hover:text-emerald-100">{job.title}</h3>
+                  <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-100">
+                    <span className="grid size-7 place-items-center rounded-lg bg-white/15 text-white"><Building2 className="size-3.5" aria-hidden="true" /></span>
                     {job.suburb ? job.suburb + ", " : ""}{job.city}
                   </p>
-                  <p className="mt-4 line-clamp-3 text-sm leading-6 text-muted-foreground">{job.description}</p>
+                  <p className="mt-4 line-clamp-3 text-sm leading-6 text-emerald-50">{job.description}</p>
                   <div className="mt-5 flex flex-wrap gap-2">
-                    <span className="inline-flex items-center rounded-full border border-border bg-background px-3 py-1.5 text-xs font-bold capitalize text-navy">{job.employment_type.replaceAll("_", " ")}</span>
-                    <span className="inline-flex items-center rounded-full bg-primary-soft px-3 py-1.5 text-xs font-extrabold text-primary">{job.salary_min == null && job.salary_max == null ? "Salary negotiable" : job.salary_min != null && job.salary_max != null ? `${job.salary_currency} ${job.salary_min}–${job.salary_max}` : job.salary_min != null ? `${job.salary_currency} ${job.salary_min}+` : `Up to ${job.salary_currency} ${job.salary_max}`}</span>
+                    <span className="inline-flex items-center rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold capitalize text-white">{job.employment_type.replaceAll("_", " ")}</span>
+                    <span className="inline-flex items-center rounded-full bg-white/15 px-3 py-1.5 text-xs font-extrabold text-white">{job.salary_min == null && job.salary_max == null ? "Salary negotiable" : job.salary_min != null && job.salary_max != null ? `${job.salary_currency} ${job.salary_min}–${job.salary_max}` : job.salary_min != null ? `${job.salary_currency} ${job.salary_min}+` : `Up to ${job.salary_currency} ${job.salary_max}`}</span>
                   </div>
                   <div className="mt-auto pt-6">
-                    {job.isShowcase ? <span className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-amber-100 px-4 py-2.5 text-sm font-bold text-amber-900">Sample advert — applications disabled</span> : <Link to="/vacancy" search={{ jobId: job.id, intent: undefined }} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-extrabold text-primary-foreground shadow-sm transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">View vacancy <ArrowRight className="size-4 transition group-hover:translate-x-1" /></Link>}
+                    {job.isShowcase ? <span className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-amber-100 px-4 py-2.5 text-sm font-bold text-amber-900">Sample advert — applications disabled</span> : <Link to="/vacancy" search={{ jobId: job.id, intent: undefined }} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-emerald-800 shadow-sm transition hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">View vacancy <ArrowRight className="size-4 transition group-hover:translate-x-1" /></Link>}
                   </div>
                 </div>
               </article>
@@ -278,7 +278,7 @@ function Index() {
       <section className="border-y border-border bg-surface-muted py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading eyebrow={t("recent.eyebrow")} title={t("recent.title")} description={t("recent.description")} action={<Link to="/workers" className="inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline">View all <ArrowRight className="size-4" /></Link>} />
-          {recent.length > 0 ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{recent.map((worker) => <WorkerCard key={worker.id} worker={worker} />)}</div> : <EmptyState icon={Users} title="Your profile could be next"><p>Registration is free. Submit your details and our team will review your profile before it appears publicly.</p><Link to="/register" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-bold text-navy hover:border-primary">{t("cta.button")} <ArrowRight className="size-4" /></Link></EmptyState>}
+          {recent.length > 0 ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{recent.map((worker) => <WorkerCard key={worker.id} worker={worker} green />)}</div> : <EmptyState icon={Users} title="Your profile could be next"><p>Registration is free. Submit your details and our team will review your profile before it appears publicly.</p><Link to="/register" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-bold text-navy hover:border-primary">{t("cta.button")} <ArrowRight className="size-4" /></Link></EmptyState>}
         </div>
       </section>
 
@@ -290,8 +290,8 @@ function Index() {
               { title: "Build a quotation", text: "Prepare a clear itemised quote for a customer.", href: "/quote-builder", icon: ClipboardCheck },
               { title: "Compare quotations", text: "Review up to five offers side by side.", href: "/quote-compare", icon: Search },
               { title: "Deal Adviser", text: "Check costs, terms, deposits and questions to ask.", href: "/deal-adviser", icon: ShieldCheck },
-            ].map((tool) => <Link key={tool.href} to={tool.href} className="live-card rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40 hover:shadow-card">
-              <tool.icon className="size-6 text-primary" /><h3 className="mt-3 font-extrabold text-navy">{tool.title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{tool.text}</p><span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-primary">Open tool <ArrowRight className="size-4" /></span>
+            ].map((tool) => <Link key={tool.href} to={tool.href} className="live-card rounded-2xl border border-emerald-800 bg-emerald-700 p-5 text-white shadow-sm transition hover:bg-emerald-800 hover:shadow-card">
+              <tool.icon className="size-6 text-emerald-100" /><h3 className="mt-3 font-extrabold text-white">{tool.title}</h3><p className="mt-2 text-sm leading-6 text-emerald-50">{tool.text}</p><span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-white">Open tool <ArrowRight className="size-4" /></span>
             </Link>)}
           </div>
         </div>
