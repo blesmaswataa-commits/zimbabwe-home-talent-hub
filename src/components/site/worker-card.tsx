@@ -37,7 +37,7 @@ export function WorkerCard({ worker, motion = false, green = false }: { worker: 
 
         <div className={`mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs ${green ? "text-emerald-100" : "text-muted-foreground"}`}>
           <span className="inline-flex items-center gap-1.5"><MapPin className={`size-3.5 ${green ? "text-emerald-100" : "text-primary"}`} aria-hidden="true" />{worker.suburb}, {worker.city}</span>
-          {worker.age !== null && <span className="inline-flex items-center gap-1.5">{worker.age} years old</span>}<span className="inline-flex items-center gap-1.5"><Briefcase className="size-3.5 ${green ? "text-emerald-100" : "text-primary"}" aria-hidden="true" />{worker.experience} {worker.experience === 1 ? "year" : "years"} experience</span>
+          {worker.age !== null && <span className="inline-flex items-center gap-1.5">{worker.age} years old</span>}<span className="inline-flex items-center gap-1.5"><Briefcase className={`size-3.5 ${green ? "text-emerald-100" : "text-primary"}`} aria-hidden="true" />{worker.experience} {worker.experience === 1 ? "year" : "years"} experience</span>
         </div>
         <p className={`mt-4 line-clamp-3 text-sm leading-6 ${green ? "text-emerald-50" : "text-muted-foreground"}`}>{worker.intro}</p>
 
