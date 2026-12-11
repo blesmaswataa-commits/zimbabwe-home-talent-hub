@@ -132,7 +132,7 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
       }));
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       verifiedWorkerCards = await Promise.all(publicWorkerRows.map(async (worker) => ({
-        id: worker.id, name: worker.name, role: worker.category.replaceAll("_", " "),
+        kind: "worker" as const, id: worker.id, name: worker.name, role: worker.category.replaceAll("_", " "),
         photoUrl: worker.photo_path ? await signedFile(supabaseAdmin, worker.photo_path) : null,
         href: "/workers/" + worker.id, city: worker.city, suburb: worker.suburb ?? "",
         description: worker.intro.replace(/\s+/g, " ").trim().slice(0, 88) + (worker.intro.trim().length > 88 ? "…" : ""),
