@@ -181,7 +181,7 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
       actionTaken: "none",
     });
     const question = data.message.toLowerCase();
-    const wantsResults = /\b(find|show|search|look for|list|browse|available|profiles?|workers?|maids?|nann(?:y|ies)|vacanc(?:y|ies)|jobs?)\b/.test(question);
+    const wantsResults = /\b(find|show|search|look for|list|browse|available|profiles?|workers?|maids?|nann(?:y|ies)|vacanc(?:y|ies)|jobs?|property|properties|rentals?|accommodation|hotels?|lodges?|guesthouses?|marketplace|furniture|appliances?|home services?|service providers?)\b/.test(question);
     const categoryOptions = ["maid","nanny","babysitter","cook","caregiver","house_manager","assistant","cleaner","driver","security_guard","gardener","handyman","electrician","plumber"];
     const categoryAliases: Record<string, string[]> = {
       maid: ["maid", "maids"],
@@ -213,11 +213,11 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
       (requestedCategories.length === 0 || requestedCategories.includes(item.role)) &&
       (!requestedCity || item.city.toLowerCase() === requestedCity.toLowerCase())
     );
-    const listingIntent = /\\b(property|properties|house for rent|rentals?|accommodation|hotel|lodge|guesthouse|guest house|marketplace|furniture|appliance|item for sale|home service|plumber|electrician|cleaner|gardener|handyman)\\b/.test(question);
+    const listingIntent = /\\b(property|properties|house for rent|rentals?|accommodation|hotel|lodge|guesthouse|guest house|marketplace|furniture|appliance|item for sale|home services?|service providers?|home repair)\\b/.test(question);
     const listingType = /\\b(property|properties|house for rent|rentals?)\\b/.test(question) ? "property"
       : /\\b(accommodation|hotel|lodge|guesthouse|guest house|place to stay)\\b/.test(question) ? "accommodation"
       : /\\b(marketplace|furniture|appliance|item for sale|buy|sell)\\b/.test(question) ? "marketplace"
-      : /\\b(home service|plumber|electrician|cleaner|gardener|handyman)\\b/.test(question) ? "home_service" : null;
+      : /\\b(home services?|service providers?|home repair)\\b/.test(question) ? "home_service" : null;
     const serviceMatches = verifiedServiceCards.filter((item) =>
       (!listingType || item.listingType === listingType) &&
       (!requestedCity || item.city.toLowerCase() === requestedCity.toLowerCase())
