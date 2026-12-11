@@ -68,7 +68,7 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
     let vacancyContext = "Live vacancy lookup is currently unavailable. Do not invent current vacancies.";
     let serviceListingContext = "Live HomeStaff service listing lookup is currently unavailable. Do not invent current listings.";
     let workerContext = "Live approved worker lookup is currently unavailable. Do not invent current worker profiles.";
-    let verifiedWorkerCards: Array<{ id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string }> = [];
+    let verifiedWorkerCards: Array<{ id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string; description: string }> = [];
     let verifiedVacancyCards: Array<{ id: string; name: string; role: string; photoUrl: null; href: string; city: string; suburb: string }> = [];
     if (!publicJobsResult.error) {
       const payload = publicJobsResult.data as unknown;
@@ -135,6 +135,7 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
         id: worker.id, name: worker.name, role: worker.category.replaceAll("_", " "),
         photoUrl: worker.photo_path ? await signedFile(supabaseAdmin, worker.photo_path) : null,
         href: "/workers/" + worker.id, city: worker.city, suburb: worker.suburb ?? "",
+        description: worker.intro.replace(/\\s+/g, " ").trim().slice(0, 88) + (worker.intro.trim().length > 88 ? "…" : ""),
       })));
       const exactApprovedWorkerCount = publicWorkersResult.count ?? workers.length;
       workerContext = exactApprovedWorkerCount > 0
@@ -186,7 +187,13 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
             ? workerMatches.slice(0, 6)
             : [...workerMatches, ...vacancyMatches].slice(0, 6))
       : [];
-    return { ...result, cards };
+    return {
+      ...result,
+      reply: cards.length
+        ? `I found ${cards.length} matching ${cards[0]?.role ?? "listing"} ${cards.length === 1 ? "result" : "results"}. Open a card to view the full listing.`
+        : result.reply,
+      cards,
+    };
   });
 
 export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
