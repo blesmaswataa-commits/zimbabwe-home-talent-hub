@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, BriefcaseBusiness, ClipboardList } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/site/empty-state";
@@ -34,18 +34,22 @@ function ApplicationsPage() {
   const update = useServerFn(updateJobApplicationStatus);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [clientReady, setClientReady] = useState(false);
+  const [savedApplicationId, setSavedApplicationId] = useState<string | null>(null);
+  useEffect(() => { setClientReady(true); }, []);
   const applicant = data.applicant as Application[];
   const employer = data.employer as Application[];
   async function change(event: FormEvent<HTMLFormElement>, item: Application) {
     event.preventDefault();
     const fd = new FormData(event.currentTarget);
-    setBusy(item.id); setError(null);
+    setBusy(item.id); setError(null); setSavedApplicationId(null);
     try {
       await update({ data: {
         application_id: item.id,
         status: String(fd.get("status")) as "under_review" | "shortlisted" | "interview" | "hired" | "unsuccessful",
         employer_note: String(fd.get("employer_note") ?? ""),
       } });
+      setSavedApplicationId(item.id);
       await qc.invalidateQueries({ queryKey: ["my-job-applications"] });
     } catch (e) { setError(errorMessage(e)); }
     finally { setBusy(null); }
@@ -86,7 +90,7 @@ function ApplicationsPage() {
               <form onSubmit={(event) => void change(event, item)} className="mt-4 grid gap-3 border-t border-border pt-4 sm:grid-cols-[200px_1fr_auto] sm:items-end">
                 <label className="block text-xs font-bold text-navy">Update status<select name="status" defaultValue={item.status === "submitted" ? "under_review" : item.status} className={inputClass + " mt-1"}><option value="under_review">Under review</option><option value="shortlisted">Shortlisted</option><option value="interview">Interview</option><option value="hired">Hired</option><option value="unsuccessful">Unsuccessful</option></select></label>
                 <label className="block text-xs font-bold text-navy">Note to applicant<textarea name="employer_note" defaultValue={item.employer_note ?? ""} maxLength={1500} rows={2} className={inputClass + " mt-1"} placeholder="Optional update or next steps" /></label>
-                <Button type="submit" disabled={busy === item.id}>{busy === item.id ? "Saving…" : "Save update"}</Button>
+                <div className="flex flex-col items-start gap-2"><Button type="submit" disabled={busy === item.id || !clientReady}>{!clientReady ? "Preparing…" : busy === item.id ? "Saving…" : "Save update"}</Button>{savedApplicationId === item.id && <p role="status" className="text-xs font-semibold text-primary">Applicant update saved.</p>}</div>
               </form>
             </article>)}
           </div>
