@@ -137,11 +137,14 @@ try {
   console.log("PASS: the owning employer cancelled the accepted interview.");
 } finally {
   if (interviewId) {
-    for (const table of ["interview_events", "interview_notifications", "interview_requests"]) {
+    for (const table of ["interview_events", "interview_notifications"]) {
       await request(`/rest/v1/${table}?interview_id=eq.${interviewId}`, {
         method: "DELETE", headers: { Prefer: "return=minimal" },
       }).catch(() => null);
     }
+    await request(`/rest/v1/interview_requests?id=eq.${interviewId}`, {
+      method: "DELETE", headers: { Prefer: "return=minimal" },
+    }).catch(() => null);
   }
   if (workerId) {
     await request(`/rest/v1/workers?auth_user_id=eq.${workerId}`, {
