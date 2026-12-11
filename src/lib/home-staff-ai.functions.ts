@@ -50,14 +50,14 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
       process.env["SUPABASE_PUBLISHABLE_KEY"] ?? "",
       { auth: { persistSession: false, autoRefreshToken: false } },
     );
-    const [publicJobsResult, publicListingsResult, publicWorkersResult] = await Promise.all([
+    const [publicJobsResult, publicListingsResults, publicWorkersResult] = await Promise.all([
       publicJobsDb.rpc("homestaff_public_job_posts"),
-      rateLimitClient
-        .from("service_listings")
-        .select("id,listing_type,title,city,suburb,price_label,description,details")
-        .eq("status", "approved")
-        .order("created_at", { ascending: false })
-        .limit(12),
+      Promise.all((["property", "accommodation", "marketplace", "home_service"] as const).map((listingType) =>
+        rateLimitClient.from("service_listings")
+          .select("id,listing_type,title,city,suburb,price_label,description,details,photo_paths", { count: "exact" })
+          .eq("listing_type", listingType).eq("status", "approved")
+          .order("created_at", { ascending: false }).limit(12)
+      )),
       publicDataClient
         .from("workers")
         .select("id,name,category,city,suburb,experience,salary,arrangement,availability,intro,photo_path,status,listing,created_at", { count: "exact" })
@@ -68,6 +68,7 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
     let vacancyContext = "Live vacancy lookup is currently unavailable. Do not invent current vacancies.";
     let serviceListingContext = "Live HomeStaff service listing lookup is currently unavailable. Do not invent current listings.";
     let workerContext = "Live approved worker lookup is currently unavailable. Do not invent current worker profiles.";
+    let verifiedServiceCards: Array<{ kind: "service-listing"; listingType: "property" | "accommodation" | "marketplace" | "home_service"; id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string }> = [];
     let verifiedWorkerCards: Array<{ kind: "worker"; id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string; description: string }> = [];
     let verifiedVacancyCards: Array<{ kind: "vacancy"; id: string; name: string; role: string; photoUrl: null; href: string; city: string; suburb: string }> = [];
     if (!publicJobsResult.error) {
@@ -103,19 +104,29 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
         ? "Current public vacancies returned by the approved-listings RPC (maximum 12; these are public listing fields only): " + JSON.stringify(vacancies)
         : "The public vacancy lookup returned no live vacancies. Do not claim that any vacancy is currently available.";
     }
-    if (!publicListingsResult.error) {
-      const listings = (publicListingsResult.data ?? []).map((listing) => ({
-        id: listing.id,
-        listing_type: listing.listing_type,
-        title: listing.title,
-        city: listing.city,
-        suburb: listing.suburb,
-        price_label: listing.price_label,
-        description: listing.description,
-        details: listing.details,
+    if (publicListingsResults.every((item) => !item.error)) {
+      const allListings = publicListingsResults.flatMap((item) => item.data ?? []);
+      const listings = allListings.map((listing) => ({
+        id: listing.id, listing_type: listing.listing_type, title: listing.title,
+        city: listing.city, suburb: listing.suburb, price_label: listing.price_label,
+        description: listing.description, details: listing.details,
+      }));
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      verifiedServiceCards = await Promise.all(allListings.map(async (listing) => {
+        const photoUrl = listing.photo_paths[0] ? await signedFile(supabaseAdmin, listing.photo_paths[0]) : null;
+        const routes = { property: "/rentals", accommodation: "/accommodation", marketplace: "/marketplace", home_service: "/home-services" } as const;
+        const labels = { property: "Property", accommodation: "Accommodation", marketplace: "Household item", home_service: "Home service" } as const;
+        const listingType = listing.listing_type as keyof typeof routes;
+        return { kind: "service-listing" as const, listingType, id: listing.id, name: listing.title,
+          role: labels[listingType], photoUrl, href: routes[listingType] + "#listing-" + listing.id,
+          city: listing.city, suburb: listing.suburb ?? "" };
+      }));
+      const exactCounts = publicListingsResults.map((item, index) => ({
+        listing_type: (["property", "accommodation", "marketplace", "home_service"] as const)[index],
+        approved_count: item.count ?? (item.data?.length ?? 0),
       }));
       serviceListingContext = listings.length
-        ? "Current approved public property, accommodation, marketplace and home-service listings (maximum 12; no owner contact details are included): " + JSON.stringify(listings)
+        ? "Approved public service listings returned by category (maximum 12 per category; exact counts supplied separately; no owner contact details): " + JSON.stringify({ exactCounts, listings })
         : "There are currently no approved public service listings. Do not claim that any are available.";
     }
     if (!publicWorkersResult.error) {
@@ -192,7 +203,7 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
     const requestedCategories = categoryOptions.filter((category) =>
       (categoryAliases[category] ?? [category.replaceAll("_", " ")]).some((alias) => question.includes(alias))
     ).map((category) => category.replaceAll("_", " "));
-    const allCities = [...new Set([...verifiedWorkerCards, ...verifiedVacancyCards].map((item) => item.city).filter(Boolean))];
+    const allCities = [...new Set([...verifiedWorkerCards, ...verifiedVacancyCards, ...verifiedServiceCards].map((item) => item.city).filter(Boolean))];
     const requestedCity = allCities.find((city) => question.includes(city.toLowerCase()));
     const workerMatches = verifiedWorkerCards.filter((item) =>
       (requestedCategories.length === 0 || requestedCategories.includes(item.role)) &&
@@ -202,10 +213,19 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
       (requestedCategories.length === 0 || requestedCategories.includes(item.role)) &&
       (!requestedCity || item.city.toLowerCase() === requestedCity.toLowerCase())
     );
+    const listingIntent = /\\b(property|properties|house for rent|rentals?|accommodation|hotel|lodge|guesthouse|guest house|marketplace|furniture|appliance|item for sale|home service|plumber|electrician|cleaner|gardener|handyman)\\b/.test(question);
+    const listingType = /\\b(property|properties|house for rent|rentals?)\\b/.test(question) ? "property"
+      : /\\b(accommodation|hotel|lodge|guesthouse|guest house|place to stay)\\b/.test(question) ? "accommodation"
+      : /\\b(marketplace|furniture|appliance|item for sale|buy|sell)\\b/.test(question) ? "marketplace"
+      : /\\b(home service|plumber|electrician|cleaner|gardener|handyman)\\b/.test(question) ? "home_service" : null;
+    const serviceMatches = verifiedServiceCards.filter((item) =>
+      (!listingType || item.listingType === listingType) &&
+      (!requestedCity || item.city.toLowerCase() === requestedCity.toLowerCase())
+    );
     const cards = wantsResults
-      ? (/\b(vacanc(?:y|ies)|jobs?)\b/.test(question)
-          ? vacancyMatches.slice(0, 6)
-          : /\b(worker|maid|nann(?:y|ies)|babysitter|cook|caregiver|cleaner|driver|gardener|handyman|electrician|plumber|profile)\b/.test(question)
+      ? (listingIntent ? serviceMatches.slice(0, 6)
+          : /\\b(vacanc(?:y|ies)|jobs?)\\b/.test(question) ? vacancyMatches.slice(0, 6)
+          : /\\b(worker|maid|nann(?:y|ies)|babysitter|cook|caregiver|cleaner|driver|gardener|handyman|electrician|plumber|profile)\\b/.test(question)
             ? workerMatches.slice(0, 6)
             : [...workerMatches, ...vacancyMatches].slice(0, 6))
       : [];
