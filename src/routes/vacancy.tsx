@@ -24,6 +24,7 @@ function JobDetailPage() {
   const navigate = useNavigate();
   const createConversation = useServerFn(startConversation);
   const [signedIn, setSignedIn] = useState(false);
+  const [clientReady, setClientReady] = useState(false);
   const [chatBusy, setChatBusy] = useState(false);
   const autoMessageStarted = useRef(false);
   const { data: jobs } = useSuspenseQuery(publicJobPostsQuery);
@@ -43,7 +44,13 @@ function JobDetailPage() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [interactionBusy, setInteractionBusy] = useState(false);
   const visibleJobId = job?.id;
-  useEffect(() => { void supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user)); }, []);
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getUser().then(({ data }) => { if (active) setSignedIn(!!data.user); });
+    // Keep the server-rendered form disabled until React has hydrated and attached its submit handler.
+    setClientReady(true);
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     if (!signedIn || intent !== "message" || !job || autoMessageStarted.current) return;
     autoMessageStarted.current = true;
@@ -120,7 +127,7 @@ function JobDetailPage() {
             }}>
               <textarea value={coverMessage} onChange={(event) => setCoverMessage(event.target.value)} maxLength={2000} rows={4} placeholder="Introduce yourself and briefly explain why you are suitable (optional)." className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" />
               {applicationError && <p role="alert" className="text-sm text-destructive">{applicationError} <Link to="/auth" search={{ jobId: job.id }} className="font-bold underline">Sign in</Link> and return to this vacancy to apply.</p>}
-              <Button type="submit" disabled={submitting}>{submitting ? "Submitting…" : "Submit application"} <ArrowRight className="size-4" /></Button>
+              <Button type="submit" disabled={submitting || !clientReady}>{!clientReady ? "Preparing…" : submitting ? "Submitting…" : "Submit application"} <ArrowRight className="size-4" /></Button>
             </form>
           </>}
         </div>
