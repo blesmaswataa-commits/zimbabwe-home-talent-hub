@@ -122,9 +122,12 @@ describe("HomeStaff feature and route coverage contracts", () => {
       "updateMonetizationProduct",
     ]);
     expect(source).toContain('payment_status: "submitted"');
-    expect(source).toContain('payment_status:"paid"');
+    expect(source).toContain('homestaff_admin_review_monetization_order');
     expect(source).toContain("has_role");
-    expect(source).toContain("verified_by");
+    const atomicReview = read("supabase/migrations/20261211130000_make_monetization_review_atomic.sql");
+    expect(atomicReview).toContain("for update");
+    expect(atomicReview).toContain("payment_status='paid'");
+    expect(atomicReview).toContain("verified_by=auth.uid()");
   });
 
   it("protects admin-only operational review, exports and AI controls", () => {
