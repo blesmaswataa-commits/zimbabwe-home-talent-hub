@@ -165,7 +165,7 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
       actionTaken: "none",
     });
     const question = data.message.toLowerCase();
-    const wantsResults = /\\b(find|show|search|look for|list|browse|available|profiles?|workers?|maids?|nann(?:y|ies)|vacanc(?:y|ies)|jobs?)\\b/.test(question);
+    const wantsResults = /\b(find|show|search|look for|list|browse|available|profiles?|workers?|maids?|nann(?:y|ies)|vacanc(?:y|ies)|jobs?)\b/.test(question);
     const requestedCategory = ["maid","nanny","babysitter","cook","caregiver","house_manager","assistant","cleaner","driver","security_guard","gardener","handyman","electrician","plumber"].find((category) =>
       question.includes(category.replaceAll("_", " ")) || question.includes(category)
     );
@@ -180,9 +180,9 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
       (!requestedCity || item.city.toLowerCase() === requestedCity.toLowerCase())
     );
     const cards = wantsResults
-      ? (/\\b(vacanc(?:y|ies)|jobs?)\\b/.test(question)
+      ? (/\b(vacanc(?:y|ies)|jobs?)\b/.test(question)
           ? vacancyMatches.slice(0, 6)
-          : /\\b(worker|maid|nann(?:y|ies)|babysitter|cook|caregiver|cleaner|driver|gardener|handyman|electrician|plumber|profile)\\b/.test(question)
+          : /\b(worker|maid|nann(?:y|ies)|babysitter|cook|caregiver|cleaner|driver|gardener|handyman|electrician|plumber|profile)\b/.test(question)
             ? workerMatches.slice(0, 6)
             : [...workerMatches, ...vacancyMatches].slice(0, 6))
       : [];
