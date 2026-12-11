@@ -90,7 +90,11 @@ try {
   await page.getByPlaceholder(/Introduce yourself and briefly explain why you are suitable/i)
     .fill("I am applying for this household role and have relevant cleaning experience, reliable references and immediate availability.");
   await page.getByRole("button", { name: "Submit application" }).click();
-  await page.getByRole("status").filter({ hasText: /application has been submitted/i }).waitFor({ state: "visible", timeout: 30000 });
+  const submissionOutcome = await Promise.race([
+    page.getByRole("status").filter({ hasText: /application has been submitted/i }).waitFor({ state: "visible", timeout: 30000 }).then(() => "success"),
+    page.getByRole("alert").waitFor({ state: "visible", timeout: 30000 }).then(async () => "error: " + (await page.getByRole("alert").allTextContents()).join(" ").trim()),
+  ]);
+  if (submissionOutcome !== "success") throw new Error(`Worker application submission failed: ${submissionOutcome}`);
 
   const applications = await api(`/rest/v1/job_applications?job_id=eq.${jobId}&applicant_id=eq.${workerId}&select=id,status,cover_message`);
   if (!Array.isArray(applications) || applications.length !== 1 || applications[0].status !== "submitted") {
