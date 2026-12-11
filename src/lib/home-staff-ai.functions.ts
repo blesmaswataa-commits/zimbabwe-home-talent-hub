@@ -135,7 +135,7 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
         id: worker.id, name: worker.name, role: worker.category.replaceAll("_", " "),
         photoUrl: worker.photo_path ? await signedFile(supabaseAdmin, worker.photo_path) : null,
         href: "/workers/" + worker.id, city: worker.city, suburb: worker.suburb ?? "",
-        description: worker.intro.replace(/\\s+/g, " ").trim().slice(0, 88) + (worker.intro.trim().length > 88 ? "…" : ""),
+        description: worker.intro.replace(/\s+/g, " ").trim().slice(0, 88) + (worker.intro.trim().length > 88 ? "…" : ""),
       })));
       const exactApprovedWorkerCount = publicWorkersResult.count ?? workers.length;
       workerContext = exactApprovedWorkerCount > 0
