@@ -90,7 +90,7 @@ try {
   });
 
   await page.goto(`${baseUrl}/admin`, { waitUntil: "domcontentloaded" });
-  await page.getByRole("heading", { name: /Admin dashboard/i }).waitFor({ state: "visible", timeout: 45000 });
+  await page.getByRole("heading", { name: "Dashboard" }).waitFor({ state: "visible", timeout: 45000 });
   await page.getByRole("tab", { name: "Vacancies" }).click();
   const article = page.locator("article").filter({ hasText: title });
   await article.waitFor({ state: "visible", timeout: 30000 });
