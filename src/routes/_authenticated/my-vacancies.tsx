@@ -26,7 +26,7 @@ function MyVacanciesPage() {
       <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-primary"><BriefcaseBusiness className="size-4" /> Employer dashboard</p>
       <h1 className="mt-2 text-3xl font-extrabold text-navy">My vacancies</h1>
       <p className="mt-2 text-sm text-muted-foreground">Track the review status of every vacancy you have submitted.</p>
-      <div className="mt-6 flex flex-wrap gap-3"><Button asChild><Link to="/post-job">Post another vacancy <ArrowRight className="size-4" /></Link></Button><Button asChild variant="outline"><Link to="/applications">View applicants</Link></Button></div>
+      <div className="mt-6 flex flex-wrap gap-3"><Button asChild><Link to="/post-job">Post another vacancy <ArrowRight className="size-4" /></Link></Button><Button asChild variant="outline"><Link to="/applications">View applicants</Link></Button><Button asChild variant="outline"><Link to="/billing">Promote / Boost a vacancy</Link></Button></div>
       {jobs.length === 0 ? <div className="mt-8"><EmptyState icon={BriefcaseBusiness} title="You have not posted a vacancy yet"><p>Submit your first vacancy. It will be reviewed before appearing publicly.</p></EmptyState></div> : (
         <div className="mt-8 space-y-4">
           {jobs.map((job) => <article key={job.id} className="rounded-2xl border border-border bg-card p-5">
