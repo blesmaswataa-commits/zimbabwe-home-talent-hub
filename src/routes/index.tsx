@@ -123,7 +123,10 @@ function Index() {
               {t("hero.description")}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link to="/explore" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-extrabold text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
+              <Link to="/list" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-extrabold text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
+                <ShoppingBag className="size-4" aria-hidden="true" /> Post a listing
+              </Link>
+              <Link to="/explore" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/10 px-6 py-3 text-sm font-extrabold text-white backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white/15">
                 <Search className="size-4" aria-hidden="true" /> Explore marketplace
               </Link>
               <Link to="/auth" search={{ next: "post-job" }} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/10 px-6 py-3 text-sm font-extrabold text-white backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white/15">
