@@ -5,7 +5,7 @@ import { Bot, Home, MessageCircle, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { askHomeStaffAI, askHomeStaffAdminAI, confirmHomeStaffAIAction } from "@/lib/home-staff-ai.functions";
 
-type ResultCard = { kind: "worker" | "vacancy"; id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string; description?: string };
+type ResultCard = { id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string; description?: string };
 type Message = { role: "user" | "assistant"; content: string; cards?: ResultCard[] };
 type ReviewItem = { id: string; kind: "worker" | "vacancy" | "service-listing" | "profile-claim" | "support" | "report"; label: string; detail: string };
 type ReviewTarget = (kind: ReviewItem["kind"], id: string) => void;
@@ -209,8 +209,8 @@ export function HomeStaffAI({
                     {message.cards.map((card) => (
                       <Link
                         key={card.id}
-                        to={card.kind === "vacancy" ? "/jobs/$jobId" : "/workers/$workerId"}
-                        params={card.kind === "vacancy" ? { jobId: card.id } : { workerId: card.id }}
+                        to={card.href.startsWith("/jobs/") ? "/jobs/$jobId" : "/workers/$workerId"}
+                        params={card.href.startsWith("/jobs/") ? { jobId: card.id } : { workerId: card.id }}
                         className="flex items-center gap-2.5 rounded-lg border border-border bg-card p-2 text-foreground no-underline transition hover:border-primary/50"
                       >
                         {card.photoUrl ? (
