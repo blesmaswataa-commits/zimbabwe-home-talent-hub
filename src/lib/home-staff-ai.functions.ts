@@ -167,17 +167,35 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
     });
     const question = data.message.toLowerCase();
     const wantsResults = /\b(find|show|search|look for|list|browse|available|profiles?|workers?|maids?|nann(?:y|ies)|vacanc(?:y|ies)|jobs?)\b/.test(question);
-    const requestedCategory = ["maid","nanny","babysitter","cook","caregiver","house_manager","assistant","cleaner","driver","security_guard","gardener","handyman","electrician","plumber"].find((category) =>
-      question.includes(category.replaceAll("_", " ")) || question.includes(category)
-    );
+    const categoryOptions = ["maid","nanny","babysitter","cook","caregiver","house_manager","assistant","cleaner","driver","security_guard","gardener","handyman","electrician","plumber"];
+    const categoryAliases: Record<string, string[]> = {
+      maid: ["maid", "maids"],
+      nanny: ["nanny", "nannies"],
+      babysitter: ["babysitter", "babysitters"],
+      cook: ["cook", "cooks"],
+      caregiver: ["caregiver", "caregivers"],
+      house_manager: ["house manager", "house managers"],
+      assistant: ["assistant", "assistants"],
+      cleaner: ["cleaner", "cleaners"],
+      driver: ["driver", "drivers"],
+      security_guard: ["security guard", "security guards"],
+      gardener: ["gardener", "gardeners"],
+      handyman: ["handyman", "handymen"],
+      electrician: ["electrician", "electricians"],
+      plumber: ["plumber", "plumbers"],
+    };
+    // Match every category the user mentions, not only the first one.
+    const requestedCategories = categoryOptions.filter((category) =>
+      (categoryAliases[category] ?? [category.replaceAll("_", " ")]).some((alias) => question.includes(alias))
+    ).map((category) => category.replaceAll("_", " "));
     const allCities = [...new Set([...verifiedWorkerCards, ...verifiedVacancyCards].map((item) => item.city).filter(Boolean))];
     const requestedCity = allCities.find((city) => question.includes(city.toLowerCase()));
     const workerMatches = verifiedWorkerCards.filter((item) =>
-      (!requestedCategory || item.role === requestedCategory.replaceAll("_", " ")) &&
+      (requestedCategories.length === 0 || requestedCategories.includes(item.role)) &&
       (!requestedCity || item.city.toLowerCase() === requestedCity.toLowerCase())
     );
     const vacancyMatches = verifiedVacancyCards.filter((item) =>
-      (!requestedCategory || item.role === requestedCategory.replaceAll("_", " ")) &&
+      (requestedCategories.length === 0 || requestedCategories.includes(item.role)) &&
       (!requestedCity || item.city.toLowerCase() === requestedCity.toLowerCase())
     );
     const cards = wantsResults
