@@ -234,14 +234,14 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
             : [...workerMatches, ...vacancyMatches].slice(0, 6))
       : [];
     const listingSections = {
-      property: { label: "property rental", plural: "property rentals", link: "[Property Rentals](/rentals)", path: "/rentals" },
-      accommodation: { label: "accommodation", plural: "accommodation", link: "[Accommodation](/accommodation)", path: "/accommodation" },
-      marketplace: { label: "marketplace item", plural: "marketplace items", link: "[Marketplace](/marketplace)", path: "/marketplace" },
-      home_service: { label: "home service", plural: "home services", link: "[Home Services](/home-services)", path: "/home-services" },
+      property: { label: "property rental", plural: "property rentals", link: "[Property Rentals](/rentals)" },
+      accommodation: { label: "accommodation listing", plural: "accommodation listings", link: "[Accommodation](/accommodation)" },
+      marketplace: { label: "marketplace item", plural: "marketplace items", link: "[Marketplace](/marketplace)" },
+      home_service: { label: "home-service listing", plural: "home-service listings", link: "[Home Services](/home-services)" },
     } as const;
     const noListingReply = listingIntent && listingType && serviceMatches.length === 0 && verifiedServiceCounts
       ? verifiedServiceCounts[listingType] === 0
-        ? `There are currently no approved public ${listingSections[listingType].plural}${requestedCity ? ` in ${requestedCity}` : " on HomeStaff"} . You can browse the ${listingSections[listingType].link} section and check again later.`
+        ? `There are currently no approved public ${listingSections[listingType].plural}${requestedCity ? ` in ${requestedCity}` : " on HomeStaff"}. You can browse the ${listingSections[listingType].link} section and check again later.`
         : `I couldn't find an approved public ${listingSections[listingType].label}${requestedCity ? ` in ${requestedCity}` : ""} matching that search. Browse the ${listingSections[listingType].link} section to see available listings.`
       : null;
     return {
