@@ -63,6 +63,8 @@ export type Database = {
         Row: {
           featured_price: number | null
           id: number
+          launch_date: string
+          launch_promo_enabled: boolean
           payment_instructions: string
           premium_price: number | null
           support_contact: string
@@ -71,6 +73,8 @@ export type Database = {
         Insert: {
           featured_price?: number | null
           id?: number
+          launch_date?: string
+          launch_promo_enabled?: boolean
           payment_instructions?: string
           premium_price?: number | null
           support_contact?: string
