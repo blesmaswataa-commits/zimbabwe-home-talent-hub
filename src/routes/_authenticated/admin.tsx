@@ -213,6 +213,8 @@ function Operations({ initialAIopen = false }: { initialAIopen?: boolean }) {
         payment_instructions: String(fd.get("payment_instructions") ?? ""),
         featured_price: fd.get("featured_price") ? Number(fd.get("featured_price")) : null,
         premium_price: fd.get("premium_price") ? Number(fd.get("premium_price")) : null,
+        launch_date: String(fd.get("launch_date") ?? "2026-12-13"),
+        launch_promo_enabled: fd.get("launch_promo_enabled") === "on",
       },
     });
   }
@@ -822,6 +824,17 @@ function Operations({ initialAIopen = false }: { initialAIopen?: boolean }) {
         {tab === "settings" && (
           <form onSubmit={saveSettings} className="max-w-2xl space-y-5">
             <h2 className="text-xl font-bold text-navy">Business settings</h2>
+            <section className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+              <h3 className="font-bold text-navy">Two-month launch promotion</h3>
+              <p className="mt-1 text-sm text-muted-foreground">The marketing promotion starts on the launch date below and ends two calendar months later. Paid features switch to their normal prices automatically after the promotion period.</p>
+              <Field label="Public launch date">
+                <input name="launch_date" type="date" required defaultValue={data.settings?.launch_date ?? "2026-12-13"} className={inputClass} />
+              </Field>
+              <label className="mt-3 flex items-center gap-2 text-sm font-medium text-navy">
+                <input name="launch_promo_enabled" type="checkbox" defaultChecked={data.settings?.launch_promo_enabled ?? true} className="size-4" />
+                Enable the launch promotion
+              </label>
+            </section>
             <Field label="Public support contacts" hint="One WhatsApp number or email per line.">
               <textarea
                 name="support_contact"
