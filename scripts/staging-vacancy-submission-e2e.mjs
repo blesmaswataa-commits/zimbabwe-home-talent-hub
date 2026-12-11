@@ -69,6 +69,7 @@ try {
   await page.getByRole("heading", { name: "Vacancy submitted for review" }).waitFor({ state: "visible", timeout: 45000 });
 
   const jobs = await api(`/rest/v1/job_posts?employer_id=eq.${userId}&title=eq.Staging%20Test%20Household%20Assistant&select=id,status,title`);
+  jobId = Array.isArray(jobs) && jobs.length === 1 ? jobs[0].id : undefined;
   if (!Array.isArray(jobs) || jobs.length !== 1 || jobs[0].status !== "pending") {
     throw new Error("Vacancy submission did not create exactly one pending employer-owned vacancy.");
   }
@@ -77,10 +78,13 @@ try {
   console.log("PASS: vacancy was saved as pending and linked to the signed-in employer.");
 } finally {
   if (browser) await browser.close();
-  if (jobId && userId) {
-    await api(`/rest/v1/job_posts?id=eq.${jobId}&employer_id=eq.${userId}`, {
-      method: "DELETE", headers: { Prefer: "return=minimal" },
-    });
+  if (userId) {
+    const ownedTestJobs = await api(`/rest/v1/job_posts?employer_id=eq.${userId}&title=eq.Staging%20Test%20Household%20Assistant&select=id`).catch(() => []);
+    for (const row of Array.isArray(ownedTestJobs) ? ownedTestJobs : []) {
+      await api(`/rest/v1/job_posts?id=eq.${row.id}&employer_id=eq.${userId}`, {
+        method: "DELETE", headers: { Prefer: "return=minimal" },
+      });
+    }
   }
   if (userId) {
     await api(`/rest/v1/homestaff_profiles?user_id=eq.${userId}`, {
