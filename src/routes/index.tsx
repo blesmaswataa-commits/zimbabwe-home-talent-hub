@@ -127,8 +127,11 @@ function Index() {
               <Link to="/explore" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gold px-6 py-3 text-sm font-extrabold text-forest-deep shadow-lg transition hover:-translate-y-0.5 hover:brightness-105">
                 <Search className="size-4" aria-hidden="true" /> Explore marketplace
               </Link>
-              <Link to="/auth" search={{ next: "profile" }} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white/15">
-                <Users className="size-4" aria-hidden="true" /> Create HomeStaff account
+              <Link to="/auth" search={{ next: "post-job" }} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/35 bg-white/10 px-6 py-3 text-sm font-extrabold text-white backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white/15">
+                <BriefcaseBusiness className="size-4" aria-hidden="true" /> Post a vacancy
+              </Link>
+              <Link to="/auth" search={{ next: "register" }} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 px-5 py-3 text-sm font-bold text-white/95 backdrop-blur-sm transition hover:bg-white/15">
+                <Users className="size-4" aria-hidden="true" /> Register as a worker
               </Link>
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-white/75">
