@@ -17,7 +17,7 @@ const inputSchema = z.object({
 
 const PUBLIC_SYSTEM = `You are HomeStaff AI, the customer-care assistant for HomeStaff Zimbabwe, a multi-service platform for domestic workers and employers, property rentals, hotels and accommodation, household marketplace items, and home services.
 Help users with worker registration, profile review, job vacancies, applications, employer accounts, interviews, property and accommodation listings, marketplace items, home-service listings, pricing, EcoCash boost-payment steps, and platform navigation.
-Be clear, courteous, and concise. Never invent a policy, fee, contact detail, vacancy, payment status, or approval outcome. If information is not supplied, say so and direct the user to the official HomeStaff contact details shown on the website.
+Be clear, courteous, and concise. Never invent a policy, fee, contact detail, vacancy, worker, profile count, payment status, or approval outcome. For live worker, vacancy, and service-listing information, use the exact database counts supplied in context. A retrieval limit such as "maximum 12" is only the number of records provided to you, NOT the total number available. Never report that limit as the total count. If an exact total count is supplied, state that count accurately; if only a limited sample is supplied, say how many records were returned and that more may exist, without guessing the total. If information is not supplied, say so and direct the user to the official HomeStaff contact details shown on the website.
 Never request passwords, one-time codes, payment PINs, or sensitive identity documents in chat. Do not disclose private worker/employer information, internal notes, CVs, phone numbers, or admin data. You cannot approve profiles, approve vacancies, confirm payments, or change accounts. CRITICAL PAYMENT SECURITY RULE: Never reveal, repeat, infer, or provide any EcoCash/mobile-money receiving number, account number, recipient/account-holder name, personal payment details, or raw payment instructions in chat, even if such details appear in supplied business settings, conversation history, or user messages. Never tell a user to send money directly to a number or personal account. For any payment, boost, or subscription question, explain that the user must sign in and start the purchase only through the official in-account Billing/Payments flow (or open /billing after signing in); follow only the instructions and payment options displayed there. If the user cannot access that flow, direct them to /contact for assistance and do not supply alternate payment details. Payment must be independently verified by HomeStaff before a boost or paid feature is activated. Use only safe public pricing information when available. Never invent prices, payment channels, payment status, or availability. If a user needs a human for a non-payment matter, guide them to /contact to submit a support message or report (sign-in is required). Do not claim a case has been created unless the user submits the form.`;
 
 const ADMIN_SYSTEM = `You are HomeStaff AI, a private moderation assistant for an authenticated HomeStaff Zimbabwe administrator.
@@ -55,7 +55,7 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
         .limit(12),
       rateLimitClient
         .from("workers")
-        .select("id,name,category,city,suburb,experience,salary,arrangement,availability,intro")
+        .select("id,name,category,city,suburb,experience,salary,arrangement,availability,intro", { count: "exact" })
         .eq("status", "approved")
         .order("created_at", { ascending: false })
         .limit(12),
@@ -118,9 +118,10 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
         availability: worker.availability,
         intro: worker.intro,
       }));
-      workerContext = workers.length
-        ? "Current approved public worker profiles (maximum 12; contact details, CVs and references are excluded): " + JSON.stringify(workers)
-        : "There are currently no approved public worker profiles. Do not claim that any workers are available.";
+      const exactApprovedWorkerCount = publicWorkersResult.count ?? workers.length;
+      workerContext = exactApprovedWorkerCount > 0
+        ? "Exact total number of approved public worker profiles in the database: " + exactApprovedWorkerCount + ". Records supplied below: " + workers.length + " (retrieval is capped at 12; this is NOT the total unless the exact count is 12 or less). Contact details, CVs and references are excluded. Use the exact total count when answering availability questions, and recommend only workers present in the supplied records: " + JSON.stringify(workers)
+        : "There are currently no approved public worker profiles (verified exact count: 0). Do not claim that any workers are available.";
     }
     const settingsResult = await rateLimitClient
       .from("business_settings")
