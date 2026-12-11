@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/site/empty-state";
 import { marketplaceQuery, publicJobPostsQuery } from "@/lib/marketplace.queries";
 import { useLanguage } from "@/lib/language";
 import { CATEGORIES, CATEGORY_GROUPS } from "@/lib/workers";
+import { FacebookPageFeed } from "@/components/site/facebook-page-feed";
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => Promise.all([context.queryClient.ensureQueryData(marketplaceQuery), context.queryClient.ensureQueryData(publicJobPostsQuery)]),
@@ -298,6 +299,7 @@ function Index() {
       </section>
 
       <HowItWorks />
+      <FacebookPageFeed />
       <Trust />
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
