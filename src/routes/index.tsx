@@ -212,9 +212,9 @@ function Index() {
                 </div>
                 <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {items.map((item) => (
-                    <Link key={item.id} to="/workers" search={{ category: item.id }} className="group/link flex min-h-11 items-center justify-between gap-2 rounded-xl border border-border/80 bg-background/85 px-3 py-2.5 text-xs font-bold text-navy shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-primary/40 hover:bg-background hover:text-primary hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:text-sm">
+                    <Link key={item.id} to="/workers" search={{ category: item.id }} className="group/link flex min-h-11 items-center justify-between gap-2 rounded-xl border border-emerald-700 bg-emerald-700 px-3 py-2.5 text-xs font-bold text-white shadow-[0_1px_2px_rgba(15,23,42,0.08)] transition hover:border-emerald-800 hover:bg-emerald-800 hover:text-white hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:text-sm">
                       <span>{item.label}</span>
-                      <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 group-hover/link:text-primary" aria-hidden="true" />
+                      <ArrowUpRight className="size-4 shrink-0 text-white/80 transition group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 group-hover/link:text-white" aria-hidden="true" />
                     </Link>
                   ))}
                 </div>
