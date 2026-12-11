@@ -212,7 +212,7 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
     return {
       ...result,
       reply: cards.length
-        ? `I found ${cards.length} matching ${cards[0]?.role ?? "listing"} ${cards.length === 1 ? "result" : "results"}. Open a card to view the full listing.`
+        ? `I found ${cards.length} matching ${cards[0]?.kind === "worker" ? "worker profile" : cards[0]?.kind === "vacancy" ? "vacancy" : "listing"}${cards.length === 1 ? "" : "s"}. Open a card to view the full listing.`
         : result.reply,
       cards,
     };
