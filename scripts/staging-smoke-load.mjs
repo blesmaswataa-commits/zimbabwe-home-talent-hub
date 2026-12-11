@@ -3,7 +3,18 @@ if (!base || !base.includes("homestaff-staging.blesmaswataa.workers.dev")) {
   throw new Error("Refusing to run traffic test: STAGING_BASE_URL must be the HomeStaff staging Worker URL.");
 }
 
-const routes = ["/", "/workers", "/jobs", "/rentals", "/accommodation", "/marketplace", "/home-services", "/search?q=maid"];
+const routes = [
+  "/", "/about", "/accommodation", "/auth", "/contact", "/deal-adviser", "/explore",
+  "/home-services", "/how-it-works", "/jobs", "/list", "/marketplace", "/pricing",
+  "/privacy", "/quote-builder", "/quote-compare", "/register", "/registration",
+  "/rentals", "/request", "/search?q=maid", "/shortlist", "/terms", "/vacancy", "/workers",
+  "/workers/14da0e7d-b5e0-4768-bb1e-cc5a99dfe496",
+  "/workers/9d5e122d-5207-4afb-b0b0-e31c4fb6fc81",
+  "/jobs/95efb02a-6c5f-4565-a194-43623b55f991",
+  "/jobs/c46ac2bd-a11b-4d65-ac0d-3f28769bf382",
+  "/vacancy/95efb02a-6c5f-4565-a194-43623b55f991",
+  "/vacancy/c46ac2bd-a11b-4d65-ac0d-3f28769bf382",
+];
 const concurrency = 5;
 const durationMs = 20_000;
 const intervalMs = 1_000;
