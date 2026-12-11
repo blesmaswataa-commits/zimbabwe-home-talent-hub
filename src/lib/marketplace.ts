@@ -15,7 +15,7 @@ export const messageSchema = z.object({ name: z.string().trim().min(2).max(100),
 export const interviewSchema = z.object({ worker_id: z.string().uuid(), employer_name: z.string().trim().min(2).max(100), contact: z.string().trim().min(5).max(150), preferred_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(v => { const date = new Date(`${v}T23:59:59Z`); return Number.isFinite(date.getTime()) && date.getTime() >= Date.now(); }, 'Choose today or a future date.'), message: z.string().trim().max(2000), website: z.string().max(0).default('') });
 export const managementSchema = z.object({ id: z.string().uuid(), token: z.string().uuid() });
 export const paymentSchema = managementSchema.extend({ plan: z.enum(['featured','premium']), reference: z.string().trim().min(3).max(200) });
-export const settingsSchema = z.object({ support_contact: z.string().trim().max(200), payment_instructions: z.string().trim().max(1000), featured_price: z.number().positive().max(10000).nullable(), premium_price: z.number().positive().max(10000).nullable() });
+export const settingsSchema = z.object({ support_contact: z.string().trim().max(200), payment_instructions: z.string().trim().max(1000), featured_price: z.number().positive().max(10000).nullable(), premium_price: z.number().positive().max(10000).nullable(), launch_date: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/), launch_promo_enabled: z.boolean() });
 export type WorkerRow = Database['public']['Tables']['workers']['Row'];
 export function activeListing(row: Pick<WorkerRow,'listing'|'boost_expires_at'|'status'>, now = Date.now()): Listing {
  if (row.status !== 'approved' || !row.boost_expires_at || Date.parse(row.boost_expires_at) <= now) return 'free';
