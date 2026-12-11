@@ -26,6 +26,14 @@ const privateChecks = [
   ["job applications", "/rest/v1/job_applications?select=id&limit=1"],
 ];
 
+const privilegedRpcChecks = [
+  ["worker moderation RPC", "/rest/v1/rpc/admin_moderate_worker", { _worker_id: "00000000-0000-4000-8000-000000000000", _new_status: "approved", _note: "Unauthorised staging security probe." }],
+  ["legacy payment decision RPC", "/rest/v1/rpc/decide_payment", { _id: "00000000-0000-4000-8000-000000000000", _confirm: false }],
+  ["boost termination RPC", "/rest/v1/rpc/end_boost", { _worker: "00000000-0000-4000-8000-000000000000" }],
+  ["worker profile claim review RPC", "/rest/v1/rpc/homestaff_review_worker_profile_claim", { _claim_id: "00000000-0000-4000-8000-000000000000", _decision: "rejected", _admin_note: "Unauthorised staging security probe." }],
+  ["role-check RPC", "/rest/v1/rpc/has_role", { _user_id: "00000000-0000-4000-8000-000000000000", _role: "admin" }],
+];
+
 const failures = [];
 const results = [];
 async function checkPublic([label, path]) {
@@ -47,12 +55,41 @@ async function checkPrivate([label, path]) {
   results.push({ label, access: "private", status: response.status });
 }
 
+async function checkPrivilegedRpc([label, path, payload]) {
+  const response = await fetch(new URL(path, base), {
+    method: "POST",
+    headers: { ...headers, "content-type": "application/json" },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(12000),
+  });
+  const body = await response.text();
+  if (![401, 403].includes(response.status)) {
+    failures.push({ label, expected: "HTTP 401 or 403", actual: response.status, body: body.slice(0, 160) });
+  }
+  results.push({ label, access: "privileged RPC", status: response.status });
+}
+async function checkPrivateStorage() {
+  const response = await fetch(new URL("/storage/v1/object/list/worker-files", base), {
+    method: "POST",
+    headers: { ...headers, "content-type": "application/json" },
+    body: JSON.stringify({ prefix: "", limit: 1, offset: 0, sortBy: { column: "name", order: "asc" } }),
+    signal: AbortSignal.timeout(12000),
+  });
+  const body = await response.text();
+  if (response.ok) failures.push({ label: "private worker-files bucket listing", expected: "access denied", actual: response.status });
+  results.push({ label: "private worker-files bucket listing", access: "private storage", status: response.status });
+}
+
 await Promise.all(publicChecks.map(checkPublic));
 await Promise.all(privateChecks.map(checkPrivate));
+await Promise.all(privilegedRpcChecks.map(checkPrivilegedRpc));
+await checkPrivateStorage();
 const summary = {
   project: new URL(base).hostname,
   publicReadChecks: publicChecks.length,
   privateAccessDenialChecks: privateChecks.length,
+  privilegedRpcDenialChecks: privilegedRpcChecks.length,
+  privateStorageDenialChecks: 1,
   passed: results.length - failures.length,
   failed: failures.length,
   results,
