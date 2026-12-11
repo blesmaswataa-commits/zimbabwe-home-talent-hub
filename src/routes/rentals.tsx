@@ -87,7 +87,7 @@ function PropertyMarketplace() {
             typeof details["bathrooms"] === "number" && details["bathrooms"] > 0 ? {label:String(details["bathrooms"]), icon:Bath, suffix:"baths"} : null,
             typeof details["land_size"] === "string" && details["land_size"] ? {label:details["land_size"], icon:Ruler, suffix:""} : null,
           ].filter(Boolean) as {label:string;icon:typeof BedDouble;suffix:string}[];
-          return <article key={listing.id} className={`group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-card ${listing.isPromoted ? "live-card" : ""}`}>
+          return <article id={`listing-${listing.id}`} key={listing.id} className={`group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-card ${listing.isPromoted ? "live-card" : ""}`}>
             <div className="relative">
               {listing.photoUrls[0] ? <img src={listing.photoUrls[0]} alt={listing.title} loading="lazy" className="aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-[1.02]"/> : <div className="grid aspect-[16/10] place-items-center bg-surface-muted"><Building2 className="size-10 text-primary/50"/></div>}
               <span className="absolute left-3 top-3 rounded-full bg-gold px-3 py-1.5 text-xs font-extrabold text-forest-deep">{transaction}</span>
