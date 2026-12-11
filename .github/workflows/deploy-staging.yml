@@ -74,6 +74,12 @@ jobs:
         run: node scripts/staging-smoke-load.mjs
         env:
           STAGING_BASE_URL: https://homestaff-staging.blesmaswataa.workers.dev
+      - name: Run live staging database permission tests
+        if: ${{ github.event_name == 'push' || inputs.confirm_staging_deploy == true }}
+        run: node scripts/staging-database-smoke.mjs
+        env:
+          SUPABASE_URL: https://ulcggdlxtrykvldoaong.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: ${{ env.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
   deploy-production:
     runs-on: ubuntu-latest
