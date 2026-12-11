@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { limit } from "@/lib/marketplace.server";
+import { limit, signedFile } from "@/lib/marketplace.server";
 
 const inputSchema = z.object({
   mode: z.enum(["public", "admin"]),
@@ -45,6 +45,11 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
     const publicJobsDb = rateLimitClient as unknown as {
       rpc: (name: string) => Promise<{ data: unknown; error: { message: string } | null }>;
     };
+    const publicDataClient = createClient<Database>(
+      process.env["SUPABASE_URL"],
+      process.env["SUPABASE_PUBLISHABLE_KEY"] ?? "",
+      { auth: { persistSession: false, autoRefreshToken: false } },
+    );
     const [publicJobsResult, publicListingsResult, publicWorkersResult] = await Promise.all([
       publicJobsDb.rpc("homestaff_public_job_posts"),
       rateLimitClient
@@ -53,9 +58,9 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
         .eq("status", "approved")
         .order("created_at", { ascending: false })
         .limit(12),
-      rateLimitClient
+      publicDataClient
         .from("workers")
-        .select("id,name,category,city,suburb,experience,salary,arrangement,availability,intro", { count: "exact" })
+        .select("id,name,category,city,suburb,experience,salary,arrangement,availability,intro,photo_path,status,listing,created_at", { count: "exact" })
         .eq("status", "approved")
         .order("created_at", { ascending: false })
         .limit(12),
@@ -63,6 +68,8 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
     let vacancyContext = "Live vacancy lookup is currently unavailable. Do not invent current vacancies.";
     let serviceListingContext = "Live HomeStaff service listing lookup is currently unavailable. Do not invent current listings.";
     let workerContext = "Live approved worker lookup is currently unavailable. Do not invent current worker profiles.";
+    let verifiedWorkerCards: Array<{ id: string; name: string; role: string; photoUrl: string | null; href: string; city: string; suburb: string }> = [];
+    let verifiedVacancyCards: Array<{ id: string; name: string; role: string; photoUrl: null; href: string; city: string; suburb: string }> = [];
     if (!publicJobsResult.error) {
       const payload = publicJobsResult.data as unknown;
       const rows = Array.isArray(payload)
@@ -86,6 +93,12 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
           application_deadline: job["application_deadline"],
         };
       });
+      verifiedVacancyCards = vacancies.filter((job) =>
+        typeof job.id === "string" && typeof job.title === "string" && typeof job.category === "string"
+      ).map((job) => ({
+        id: String(job.id), name: String(job.title), role: String(job.category).replaceAll("_", " "),
+        photoUrl: null, href: "/jobs/" + String(job.id), city: String(job.city ?? ""), suburb: String(job.suburb ?? ""),
+      }));
       vacancyContext = vacancies.length
         ? "Current public vacancies returned by the approved-listings RPC (maximum 12; these are public listing fields only): " + JSON.stringify(vacancies)
         : "The public vacancy lookup returned no live vacancies. Do not claim that any vacancy is currently available.";
@@ -106,18 +119,23 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
         : "There are currently no approved public service listings. Do not claim that any are available.";
     }
     if (!publicWorkersResult.error) {
-      const workers = (publicWorkersResult.data ?? []).map((worker) => ({
-        id: worker.id,
-        name: worker.name,
-        category: worker.category,
-        city: worker.city,
-        suburb: worker.suburb,
-        experience: worker.experience,
-        salary: worker.salary,
-        arrangement: worker.arrangement,
-        availability: worker.availability,
-        intro: worker.intro,
+      const publicWorkerRows = (publicWorkersResult.data ?? []).filter((worker) =>
+        worker.status === "approved" && typeof worker.id === "string" &&
+        typeof worker.name === "string" && typeof worker.category === "string" &&
+        typeof worker.city === "string" && typeof worker.intro === "string" &&
+        worker.intro.length >= 40
+      );
+      const workers = publicWorkerRows.map((worker) => ({
+        id: worker.id, name: worker.name, category: worker.category, city: worker.city,
+        suburb: worker.suburb, experience: worker.experience, salary: worker.salary,
+        arrangement: worker.arrangement, availability: worker.availability, intro: worker.intro,
       }));
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      verifiedWorkerCards = await Promise.all(publicWorkerRows.map(async (worker) => ({
+        id: worker.id, name: worker.name, role: worker.category.replaceAll("_", " "),
+        photoUrl: worker.photo_path ? await signedFile(supabaseAdmin, worker.photo_path) : null,
+        href: "/workers/" + worker.id, city: worker.city, suburb: worker.suburb ?? "",
+      })));
       const exactApprovedWorkerCount = publicWorkersResult.count ?? workers.length;
       workerContext = exactApprovedWorkerCount > 0
         ? "Exact total number of approved public worker profiles in the database: " + exactApprovedWorkerCount + ". Records supplied below: " + workers.length + " (retrieval is capped at 12; this is NOT the total unless the exact count is 12 or less). Contact details, CVs and references are excluded. Use the exact total count when answering availability questions, and recommend only workers present in the supplied records: " + JSON.stringify(workers)
@@ -146,7 +164,29 @@ export const askHomeStaffAI = createServerFn({ method: "POST" })
       reasons: ["Public HomeStaff AI response generated using approved public information."],
       actionTaken: "none",
     });
-    return result;
+    const question = data.message.toLowerCase();
+    const wantsResults = /\\b(find|show|search|look for|list|browse|available|profiles?|workers?|maids?|nann(?:y|ies)|vacanc(?:y|ies)|jobs?)\\b/.test(question);
+    const requestedCategory = ["maid","nanny","babysitter","cook","caregiver","house_manager","assistant","cleaner","driver","security_guard","gardener","handyman","electrician","plumber"].find((category) =>
+      question.includes(category.replaceAll("_", " ")) || question.includes(category)
+    );
+    const allCities = [...new Set([...verifiedWorkerCards, ...verifiedVacancyCards].map((item) => item.city).filter(Boolean))];
+    const requestedCity = allCities.find((city) => question.includes(city.toLowerCase()));
+    const workerMatches = verifiedWorkerCards.filter((item) =>
+      (!requestedCategory || item.role === requestedCategory.replaceAll("_", " ")) &&
+      (!requestedCity || item.city.toLowerCase() === requestedCity.toLowerCase())
+    );
+    const vacancyMatches = verifiedVacancyCards.filter((item) =>
+      (!requestedCategory || item.role === requestedCategory.replaceAll("_", " ")) &&
+      (!requestedCity || item.city.toLowerCase() === requestedCity.toLowerCase())
+    );
+    const cards = wantsResults
+      ? (/\\b(vacanc(?:y|ies)|jobs?)\\b/.test(question)
+          ? vacancyMatches.slice(0, 6)
+          : /\\b(worker|maid|nann(?:y|ies)|babysitter|cook|caregiver|cleaner|driver|gardener|handyman|electrician|plumber|profile)\\b/.test(question)
+            ? workerMatches.slice(0, 6)
+            : [...workerMatches, ...vacancyMatches].slice(0, 6))
+      : [];
+    return { ...result, cards };
   });
 
 export const askHomeStaffAdminAI = createServerFn({ method: "POST" })
