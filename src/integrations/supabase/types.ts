@@ -1516,6 +1516,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      homestaff_admin_review_monetization_order: {
+        Args: { _admin_note?: string; _decision: string; _order_id: string }
+        Returns: undefined
+      }
       homestaff_admin_job_posts: {
         Args: Record<PropertyKey, never>
         Returns: Json
