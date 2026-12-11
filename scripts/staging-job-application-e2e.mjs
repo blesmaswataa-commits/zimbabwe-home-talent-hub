@@ -110,14 +110,6 @@ try {
   await applicationCard.locator('textarea[name="employer_note"]').fill("Thank you. We would like to shortlist your application for the next stage.");
   await applicationCard.getByRole("button", { name: "Save update" }).click();
 
-  await page.waitForFunction(async ({ jobId, applicantId }) => {
-    const r = await fetch(`https://ulcggdlxtrykvldoaong.supabase.co/rest/v1/job_applications?job_id=eq.${jobId}&applicant_id=eq.${applicantId}&select=status`, {
-      headers: { apikey: "sb_publishable_cFj0i9XTr7AdtalcuvIlqQ_Y7MwCRGw" },
-    });
-    const rows = await r.json();
-    return Array.isArray(rows) && rows[0]?.status === "shortlisted";
-  }, { jobId, applicantId }, { timeout: 30000 }).catch(() => null);
-
   const updated = await api(`/rest/v1/job_applications?id=eq.${applicationId}&select=status,employer_note`);
   if (!Array.isArray(updated) || updated[0]?.status !== "shortlisted" || !updated[0]?.employer_note?.includes("shortlist")) {
     throw new Error("Employer applicant status or note was not saved.");
