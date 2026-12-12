@@ -47,7 +47,7 @@ export function SiteFooter() {
           <div className="mt-4 space-y-3 text-sm">
             <a href="https://wa.me/263777831863" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-semibold text-navy-foreground transition hover:text-gold"><MessageCircle className="size-4 text-gold" /> {t("footer.whatsapp")} <ArrowUpRight className="size-3.5" /></a>
             <a href="https://www.facebook.com/profile.php?id=61597445427932" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 font-semibold text-navy-foreground transition hover:text-gold"><Facebook className="size-4 text-gold" /> Follow us on Facebook <ArrowUpRight className="size-3.5" /></a>
-            <a href="mailto:homestaf@homestaffzimbabwe.co.zw" className="flex items-center gap-2 break-all text-navy-foreground/70 transition hover:text-navy-foreground"><Mail className="size-4 shrink-0 text-gold" /> homestaf@homestaffzimbabwe.co.zw</a>
+            <a href="mailto:homestaff@homestaffzimbabwe.co.zw" className="flex items-center gap-2 break-all text-navy-foreground/70 transition hover:text-navy-foreground"><Mail className="size-4 shrink-0 text-gold" /> homestaff@homestaffzimbabwe.co.zw</a>
           </div>
         </div>
       </div>
