@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, BadgeCheck, BedDouble, BriefcaseBusiness, Building2, ClipboardCheck, House, MessageCircle, Search, ShieldCheck, ShoppingBag, Sparkles, Sprout, Users, Wrench } from "lucide-react";
 import { ImageSlot } from "@/components/site/image-slot";
 import { CATEGORY_PHOTOS, HERO_PHOTO } from "@/lib/site-images";
+import { SeasonalCelebration } from "@/components/site/seasonal-celebration";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { SearchBar } from "@/components/site/search-bar";
 import { WorkerCard } from "@/components/site/worker-card";
@@ -106,23 +107,7 @@ function Index() {
             <div className="absolute inset-0 z-10 bg-gradient-to-br from-forest-deep/95 via-forest-deep/85 to-forest-deep/65" aria-hidden="true" />
           </>
         )}
-        <div className="absolute inset-x-0 top-0 h-1 bg-gold" aria-hidden="true" />
-        <div className="pointer-events-none absolute inset-x-0 top-2 z-30 flex justify-center px-4" aria-hidden="true">
-          <div className="relative flex w-full max-w-3xl items-center justify-around before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-white/45">
-            {["bg-red-400", "bg-amber-300", "bg-emerald-300", "bg-sky-300", "bg-red-400", "bg-amber-300", "bg-emerald-300", "bg-sky-300", "bg-red-400"].map((light, index) => (
-              <span key={index} className={`relative z-10 size-2.5 rounded-full border border-white/60 shadow-[0_0_10px_currentColor] motion-safe:animate-pulse ${light} ${index % 2 === 0 ? " [animation-delay:180ms]" : " [animation-delay:650ms]"}`} />
-            ))}
-          </div>
-        </div>
-        <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden="true">
-          {["left-[12%] top-16", "left-[28%] top-28", "left-[46%] top-12", "left-[62%] top-24", "left-[78%] top-14", "left-[91%] top-32"].map((position, index) => (
-            <span key={index} className={`absolute ${position} size-1.5 rounded-full bg-white/80 shadow-[0_0_8px_rgba(255,255,255,0.8)] motion-safe:animate-bounce ${index % 2 === 0 ? "[animation-duration:2.8s]" : "[animation-duration:3.6s]"} ${index * 150}ms`} />
-          ))}
-        </div>
-        <div className="pointer-events-none absolute right-4 top-12 z-20 flex flex-col items-center drop-shadow-[0_3px_8px_rgba(0,0,0,0.35)] sm:right-8" aria-hidden="true">
-          <span className="text-4xl leading-none sm:text-5xl">🎄</span>
-          <span className="mt-0.5 rounded-full border border-white/25 bg-white/15 px-2 py-0.5 text-[9px] font-bold tracking-wide text-white backdrop-blur-sm">Merry Christmas</span>
-        </div>
+              <SeasonalCelebration />
         <div className="homestaff-hero-ring pointer-events-none absolute -right-28 top-12 z-10 size-80 rounded-full border border-white/10" aria-hidden="true" />
         <div className="homestaff-hero-ring pointer-events-none absolute -right-12 top-28 z-10 size-48 rounded-full border border-white/10" aria-hidden="true" />
         <div className="relative z-20 mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:px-8 lg:py-24">
