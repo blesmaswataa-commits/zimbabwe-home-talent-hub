@@ -75,7 +75,7 @@ export function SeasonalCelebration() {
         </div>
       </div>
 
-      <div className="pointer-events-none absolute right-3 top-[12.25rem] z-20 size-[30vw] max-h-56 max-w-56 sm:right-10 sm:top-[13rem] sm:size-48 lg:right-[8%] lg:top-[13rem] lg:size-56" aria-hidden="true">
+      <div className="pointer-events-none absolute right-4 top-[10rem] z-20 size-[21vw] max-h-36 max-w-36 sm:right-10 sm:top-[10rem] sm:size-44 lg:right-[8%] lg:top-[10.5rem] lg:size-52" aria-hidden="true">
         <div className="absolute -inset-5 rounded-full bg-cyan-300/10 blur-2xl" />
         <div className="homestaff-earth-globe absolute inset-0 overflow-hidden rounded-full border border-[#d8e2d8]/45 shadow-[inset_-28px_-16px_38px_rgba(0,0,0,.72),inset_10px_7px_22px_rgba(255,255,255,.34),0_22px_48px_rgba(0,0,0,.52)]">
           <div className="homestaff-earth-map absolute inset-0" />
@@ -83,7 +83,6 @@ export function SeasonalCelebration() {
           <div className="absolute inset-y-0 left-0 w-[18%] rounded-l-full bg-gradient-to-r from-slate-950/45 to-transparent" />
         </div>
         {celebration?.key === "christmas" && <SantaHat />}
-        <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9px] font-bold tracking-[.22em] text-white/70 drop-shadow sm:text-[10px]">ONE WORLD. MANY POSSIBILITIES.</span>
       </div>
 
       {celebration && (
