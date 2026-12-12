@@ -92,7 +92,7 @@ export function SeasonalCelebration() {
             {Array.from({ length: 6 }, (_, i) => (
               <span key={i} className="absolute top-[-1rem] text-sm opacity-80 motion-safe:animate-[seasonal-fall_8s_linear_infinite]" style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 8) * -1.1}s`, animationDuration: `${6 + (i % 5)}s` }}>{celebration.particles[i % celebration.particles.length]}</span>
             ))}
-          </div>
+          </div>}
           <div className="pointer-events-none absolute bottom-4 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[10px] font-bold text-white shadow-lg backdrop-blur-sm sm:bottom-6 sm:text-xs" aria-hidden="true">{celebration.title}</div>
         </>
       )}
