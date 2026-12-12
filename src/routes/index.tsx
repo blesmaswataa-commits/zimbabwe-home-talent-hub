@@ -175,14 +175,13 @@ function Index() {
               { title: "Accommodation", description: "Hotels and lodges", href: "/accommodation", icon: BedDouble, photo: "accommodation" },
               { title: "Buy & Sell", description: "Shop and advertise", href: "/marketplace", icon: ShoppingBag, photo: "trade" },
               { title: "Home Services", description: "Local professionals", href: "/home-services", icon: Wrench, photo: "services" },
-            ].map((item) => <Link key={item.title} to={item.href} className="group relative isolate flex h-[176px] min-h-0 flex-col justify-end overflow-hidden rounded-2xl border border-white/20 bg-navy text-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-[190px]">
-              <ImageSlot photo={MARKETPLACE_PHOTOS[item.photo] ?? null} width={600} height={420} className="absolute inset-0 -z-20 size-full transition-transform duration-700 group-hover:scale-105" />
-              <span className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-slate-900/5 transition-colors duration-300 group-hover:from-slate-950/95 group-hover:via-slate-950/45" aria-hidden="true" />
-              <span className="absolute right-3 top-3 grid size-8 place-items-center rounded-full border border-white/40 bg-black/20 text-white shadow-sm backdrop-blur-sm transition group-hover:translate-x-0.5 group-hover:bg-white/20"><ArrowRight className="size-4" /></span>
-              <span className="relative block p-3.5 sm:p-4">
-                <span className="mb-2 inline-flex size-9 items-center justify-center rounded-xl border border-white/30 bg-white/15 text-white shadow-sm backdrop-blur-sm"><item.icon className="size-5" strokeWidth={2} aria-hidden="true" /></span>
-                <span className="block text-sm font-extrabold tracking-wide sm:text-base">{item.title}</span>
-                <span className="mt-0.5 block text-xs leading-4 text-white/85">{item.description}</span>
+            ].map((item) => <Link key={item.title} to={item.href} className="group relative isolate flex h-[176px] min-h-0 flex-col overflow-hidden rounded-2xl border border-emerald-900/10 bg-[#F1F7F2] text-[#12372B] shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-700/25 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-[190px]">
+              <ImageSlot photo={MARKETPLACE_PHOTOS[item.photo] ?? null} width={600} height={420} className="absolute inset-x-0 top-0 h-[38%] transition-transform duration-700 group-hover:scale-[1.03]" />
+              <span className="absolute right-3 top-3 grid size-8 place-items-center rounded-full border border-white/70 bg-slate-950/35 text-white shadow-sm backdrop-blur-sm transition group-hover:translate-x-0.5 group-hover:bg-slate-950/55"><ArrowRight className="size-4" /></span>
+              <span className="relative mt-auto flex min-h-[62%] w-full flex-col justify-center bg-gradient-to-br from-[#F4F8F4] to-[#E8F1EA] p-3.5 pt-3 sm:p-4">
+                <span className="mb-2 inline-flex size-9 items-center justify-center rounded-xl border border-emerald-900/10 bg-white text-emerald-800 shadow-sm"><item.icon className="size-5" strokeWidth={2} aria-hidden="true" /></span>
+                <span className="block text-sm font-extrabold tracking-wide text-[#12372B] sm:text-base">{item.title}</span>
+                <span className="mt-0.5 block text-xs leading-4 text-slate-600">{item.description}</span>
               </span>
             </Link>)}
           </div>
