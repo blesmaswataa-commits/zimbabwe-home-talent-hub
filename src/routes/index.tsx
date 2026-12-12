@@ -115,7 +115,7 @@ function Index() {
             <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/10 px-3.5 py-2 text-xs font-bold tracking-wide text-gold shadow-sm backdrop-blur-sm">
               <ShieldCheck className="size-4" aria-hidden="true" /> {t("hero.eyebrow")}
             </span>
-            <h1 className="mt-6 max-w-[calc(100%-7.5rem)] space-y-1 text-[2.15rem] font-extrabold leading-[1.08] tracking-tight sm:max-w-none sm:text-5xl lg:text-[3.65rem]">
+            <h1 className="mt-6 max-w-none space-y-1 text-[2.15rem] font-extrabold leading-[1.08] tracking-tight sm:max-w-none sm:text-5xl lg:text-[3.65rem]">
               <span className="homestaff-hero-title-line homestaff-hero-title-one block">{t("hero.title1")}</span>
               <span className="homestaff-hero-title-line homestaff-hero-title-two block">{t("hero.title2")}</span>
               <span className="homestaff-hero-title-line homestaff-hero-title-three block text-gold">{t("hero.title3")}</span>
