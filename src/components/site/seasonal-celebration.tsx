@@ -46,10 +46,10 @@ function getCelebration(now: Date): Celebration | null {
   if ((now.getMonth() === 11 && now.getDate() >= 30) || (now.getMonth() === 0 && now.getDate() <= 2)) {
     return { key: "new-year", title: "Happy New Year!", message: "Wishing you a bright year filled with new opportunities.", icon: "🎆", decoration: "new-year", particles: ["✨", "🎊", "⭐", "🎉"] };
   }
-  if (now.getMonth() === 11 && now.getDate() >= 22 && now.getDate() <= 26) {
+  if (now.getMonth() === 11 && now.getDate() >= 1 && now.getDate() <= 26) {
     return { key: "christmas", title: "Merry Christmas!", message: "Warm wishes for a joyful festive season from HomeStaff Zimbabwe.", icon: "🎄", decoration: "christmas", particles: ["❄️", "✨", "⭐", "❄️"] };
   }
-  if (today === goodFridayKey || today === easterKey || today === easterMondayKey) {
+  const easterSaturday = new Date(easter);\n  easterSaturday.setDate(easter.getDate() - 1);\n  const easterSaturdayKey = dateKey(easterSaturday);\n  if (today === goodFridayKey || today === easterSaturdayKey || today === easterKey || today === easterMondayKey) {
     return { key: "easter", title: "Happy Easter", message: "Wishing you peace, hope and a joyful Easter.", icon: "🐣", decoration: "easter", particles: ["🌸", "🌼", "🦋", "✨"] };
   }
   if (now.getMonth() === 1 && now.getDate() === 14) {
@@ -64,10 +64,10 @@ function getCelebration(now: Date): Celebration | null {
   if (now.getMonth() === 4 && now.getDate() === 25) {
     return { key: "africa-day", title: "Happy Africa Day", message: "Celebrating Africa's people, cultures and shared future.", icon: "🌍", decoration: "africa", particles: ["🌍", "✨", "🌱", "⭐"] };
   }
-  if (now.getMonth() === 7 && now.getDate() >= 10 && now.getDate() <= 17 && now.getDay() === 1) {
+  if (now.getMonth() === 7 && now.getDate() >= 8 && now.getDate() <= 14 && now.getDay() === 1) {
     return { key: "heroes-day", title: "Zimbabwe Heroes Day", message: "Remembering the courage and sacrifice that shaped our nation.", icon: "🇿🇼", decoration: "national", particles: ["🇿🇼", "⭐", "✨", "🇿🇼"] };
   }
-  if (now.getMonth() === 7 && now.getDate() >= 11 && now.getDate() <= 18 && now.getDay() === 2) {
+  if (now.getMonth() === 7 && now.getDate() >= 9 && now.getDate() <= 15 && now.getDay() === 2) {
     return { key: "defence-forces", title: "Zimbabwe Defence Forces Day", message: "Recognising service and dedication to the nation.", icon: "🇿🇼", decoration: "national", particles: ["🇿🇼", "⭐", "✨", "🇿🇼"] };
   }
   if (now.getMonth() === 11 && now.getDate() === 22) {
