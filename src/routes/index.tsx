@@ -175,18 +175,28 @@ function Index() {
               { title: "Accommodation", description: "Hotels and lodges", href: "/accommodation", icon: BedDouble, photo: "accommodation" },
               { title: "Buy & Sell", description: "Shop and advertise", href: "/marketplace", icon: ShoppingBag, photo: "trade" },
               { title: "Home Services", description: "Local professionals", href: "/home-services", icon: Wrench, photo: "services" },
-            ].map((item) => <Link key={item.title} to={item.href} className="group relative isolate flex h-[176px] min-h-0 flex-col overflow-hidden rounded-2xl border border-white/20 bg-navy text-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-[190px]">
-              <ImageSlot photo={MARKETPLACE_PHOTOS[item.photo] ?? null} width={600} height={420} className="absolute inset-x-0 top-0 h-[70%] transition-transform duration-700 group-hover:scale-[1.03]" />
-              <span className="absolute inset-x-0 top-[70%] h-[30%] bg-gradient-to-b from-[#0D1B38] to-[#071329]" aria-hidden="true" />
-              <span className="absolute right-3 top-3 grid size-8 place-items-center rounded-full border border-white/40 bg-black/25 text-white shadow-sm backdrop-blur-sm transition group-hover:translate-x-0.5 group-hover:bg-black/40"><ArrowRight className="size-4" /></span>
-              <span className="relative mt-auto flex h-[30%] min-h-0 w-full items-center gap-2.5 px-3 py-1.5 sm:px-4">
-                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-white/35 bg-white/10 text-white shadow-sm"><item.icon className="size-4" strokeWidth={2} aria-hidden="true" /></span>
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-extrabold tracking-wide text-white sm:text-base">{item.title}</span>
-                  <span className="block truncate text-xs leading-4 text-white/80">{item.description}</span>
+            ].map((item) => {
+              const cardTheme: Record<string, string> = {
+                workers: "from-emerald-600 via-emerald-700 to-teal-950",
+                jobs: "from-blue-600 via-indigo-700 to-violet-950",
+                property: "from-amber-500 via-orange-600 to-rose-800",
+                accommodation: "from-violet-600 via-purple-700 to-indigo-950",
+                trade: "from-orange-500 via-red-600 to-rose-950",
+                services: "from-cyan-600 via-teal-700 to-teal-950",
+              };
+              return <Link key={item.title} to={item.href} className="group relative isolate flex h-[176px] min-h-0 flex-col overflow-hidden rounded-2xl border border-white/20 bg-navy text-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-[190px]">
+                <ImageSlot photo={MARKETPLACE_PHOTOS[item.photo] ?? null} width={600} height={420} className="absolute inset-x-0 top-0 h-[70%] transition-transform duration-700 group-hover:scale-[1.03]" />
+                <span className={`absolute inset-x-0 top-[70%] h-[30%] bg-gradient-to-br ${cardTheme[item.photo] ?? "from-emerald-700 to-teal-950"}`} aria-hidden="true" />
+                <span className="absolute right-3 top-3 grid size-8 place-items-center rounded-full border border-white/40 bg-black/25 text-white shadow-sm backdrop-blur-sm transition group-hover:translate-x-0.5 group-hover:bg-black/40"><ArrowRight className="size-4" /></span>
+                <span className="relative mt-auto flex h-[30%] min-h-0 w-full items-center gap-2.5 px-3 py-1.5 sm:px-4">
+                  <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-white/35 bg-white/15 text-white shadow-sm backdrop-blur-sm"><item.icon className="size-4" strokeWidth={2} aria-hidden="true" /></span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-extrabold tracking-wide text-white sm:text-base">{item.title}</span>
+                    <span className="block truncate text-xs leading-4 text-white/85">{item.description}</span>
+                  </span>
                 </span>
-              </span>
-            </Link>)}
+              </Link>;
+            })}
           </div>
         </div>
       </section>
