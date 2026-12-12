@@ -20,7 +20,7 @@ function getCelebration(now: Date): Celebration | null {
   if ((now.getMonth() === 11 && now.getDate() >= 30) || (now.getMonth() === 0 && now.getDate() <= 2))
     return { key: "new-year", title: "Happy New Year!", particles: ["✨", "🎊", "⭐", "🎉"] };
   if (now.getMonth() === 11 && now.getDate() >= 1 && now.getDate() <= 26)
-    return { key: "christmas", title: "Merry Christmas!", particles: ["❄️", "✨", "⭐", "❄️"] };
+    return { key: "christmas", title: "Merry Christmas!", particles: [] };
   if ([key(goodFriday), key(saturday), key(easter), key(monday)].includes(today))
     return { key: "easter", title: "Happy Easter", particles: ["🌸", "🌼", "🦋", "✨"] };
   if (now.getMonth() === 1 && now.getDate() === 14)
@@ -75,7 +75,7 @@ export function SeasonalCelebration() {
         </div>
       </div>
 
-      <div className="pointer-events-none absolute right-4 top-[4.1rem] z-20 size-28 sm:right-10 sm:top-20 sm:size-48 lg:right-[8%] lg:top-24 lg:size-56" aria-hidden="true">
+      <div className="pointer-events-none absolute right-3 top-[12.25rem] z-20 size-[30vw] max-h-56 max-w-56 sm:right-10 sm:top-[13rem] sm:size-48 lg:right-[8%] lg:top-[13rem] lg:size-56" aria-hidden="true">
         <div className="absolute -inset-5 rounded-full bg-cyan-300/10 blur-2xl" />
         <div className="homestaff-earth-globe absolute inset-0 overflow-hidden rounded-full border border-[#d8e2d8]/45 shadow-[inset_-28px_-16px_38px_rgba(0,0,0,.72),inset_10px_7px_22px_rgba(255,255,255,.34),0_22px_48px_rgba(0,0,0,.52)]">
           <div className="homestaff-earth-map absolute inset-0" />
@@ -88,7 +88,7 @@ export function SeasonalCelebration() {
 
       {celebration && (
         <>
-          <div className="pointer-events-none absolute inset-x-0 top-8 z-10 h-[42%] overflow-hidden" aria-hidden="true">
+          {celebration.particles.length > 0 && <div className="pointer-events-none absolute inset-x-0 top-8 z-10 h-[42%] overflow-hidden" aria-hidden="true">
             {Array.from({ length: 6 }, (_, i) => (
               <span key={i} className="absolute top-[-1rem] text-sm opacity-80 motion-safe:animate-[seasonal-fall_8s_linear_infinite]" style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 8) * -1.1}s`, animationDuration: `${6 + (i % 5)}s` }}>{celebration.particles[i % celebration.particles.length]}</span>
             ))}
