@@ -77,7 +77,7 @@ function getCelebration(now: Date): Celebration | null {
 }
 
 export function SeasonalCelebration() {
-  const celebration = useMemo(() => getCelebration(new Date()), []);
+  const celebration = useMemo(() => getCelebration(new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Harare" }))), []);
   if (!celebration) return null;
 
   return (
