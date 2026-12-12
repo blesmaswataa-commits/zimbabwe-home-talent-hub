@@ -8,6 +8,10 @@ export function initials(name: string) {
   return name.split(" ").map((part) => part[0] ?? "").join("").slice(0, 2).toUpperCase();
 }
 
+function FallbackAvatar() {
+  return <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-100 via-sky-50 to-amber-100 ring-2 ring-white/70" aria-label="Profile photo not provided"><svg viewBox="0 0 64 64" className="size-full" role="img" aria-hidden="true"><circle cx="32" cy="24" r="12" fill="#d99a72" /><path d="M19 23c0-11 6-17 14-17 9 0 14 7 13 18-4-4-8-7-14-7-4 0-8 2-13 6Z" fill="#263b35"/><path d="M10 64c1-16 9-24 22-24s21 8 22 24" fill="#168b59"/><path d="M25 42l7 8 7-8" fill="#fff" opacity=".9"/></svg></span>;
+}
+
 export function WorkerCard({ worker, motion = false, green = true }: { worker: Worker; motion?: boolean; green?: boolean }) {
   const { ids, toggle } = useShortlist();
   const saved = ids.includes(worker.id);
@@ -18,12 +22,12 @@ export function WorkerCard({ worker, motion = false, green = true }: { worker: W
         <div className="flex items-start justify-between gap-3">
           {worker.isShowcase ? (
             <div className="flex min-w-0 items-center gap-3.5">
-              <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-primary-soft text-xl font-extrabold text-primary ring-4 ring-primary-soft/50">{initials(worker.name)}</span>
+              <FallbackAvatar />
               <span className="min-w-0"><span className={`block break-words text-base font-extrabold ${green ? "text-white" : "text-navy"}`}>{worker.name}</span><span className={`mt-1 block text-sm font-semibold ${green ? "text-emerald-100" : "text-primary"}`}>{categoryLabel(worker.category)}</span></span>
             </div>
           ) : (
             <Link to="/workers/$workerId" params={{ workerId: worker.id }} className="flex min-w-0 items-center gap-3.5">
-              {worker.photoUrl ? <img src={worker.photoUrl} alt={worker.name} loading="lazy" className="size-16 shrink-0 rounded-2xl object-cover ring-2 ring-primary-soft" /> : <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-primary-soft text-xl font-extrabold text-primary ring-4 ring-primary-soft/50">{initials(worker.name)}</span>}
+              {worker.photoUrl ? <img src={worker.photoUrl} alt={worker.name} loading="lazy" className="size-16 shrink-0 rounded-2xl object-cover ring-2 ring-primary-soft" /> : <FallbackAvatar />}
               <span className="min-w-0"><span className={`block break-words text-base font-extrabold transition ${green ? "text-white group-hover:text-emerald-100" : "text-navy group-hover:text-primary"}`}>{worker.name}</span><span className={`mt-1 block text-sm font-semibold ${green ? "text-emerald-100" : "text-primary"}`}>{categoryLabel(worker.category)}</span></span>
             </Link>
           )}
