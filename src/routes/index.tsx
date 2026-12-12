@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight, BadgeCheck, BedDouble, BriefcaseBusiness, Building2, ClipboardCheck, House, MessageCircle, Search, ShieldCheck, ShoppingBag, Sparkles, Sprout, Users, Wrench } from "lucide-react";
 import { ImageSlot } from "@/components/site/image-slot";
-import { CATEGORY_PHOTOS, HERO_PHOTO } from "@/lib/site-images";
+import { CATEGORY_PHOTOS, HERO_PHOTO, MARKETPLACE_PHOTOS } from "@/lib/site-images";
 import { SeasonalCelebration } from "@/components/site/seasonal-celebration";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { SearchBar } from "@/components/site/search-bar";
@@ -166,26 +166,24 @@ function Index() {
 
       <section className="border-b border-border bg-card py-10 md:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeading eyebrow="Explore HomeStaff" title="One platform. Six ways to get things done." description="Discover household staff, jobs, property, places to stay, products and local services—all in one place across Zimbabwe." />
+          <SectionHeading eyebrow="Explore HomeStaff" title="One platform. Six ways to get things done." description="Find what you need across Zimbabwe." />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {[
-              { title: "Workers", description: "Find help for your home", href: "/workers", icon: Users, tone: "from-emerald-600 via-emerald-700 to-teal-950", glow: "bg-emerald-300" },
-              { title: "Jobs", description: "Explore work opportunities", href: "/jobs", icon: BriefcaseBusiness, tone: "from-blue-600 via-indigo-700 to-blue-950", glow: "bg-sky-300" },
-              { title: "Property", description: "Find, rent or list property", href: "/rentals", icon: Building2, tone: "from-amber-500 via-orange-600 to-rose-900", glow: "bg-amber-200" },
-              { title: "Accommodation", description: "Discover hotels and lodges", href: "/accommodation", icon: BedDouble, tone: "from-violet-600 via-purple-700 to-indigo-950", glow: "bg-violet-300" },
-              { title: "Buy & Sell", description: "Buy and sell across Zimbabwe", href: "/marketplace", icon: ShoppingBag, tone: "from-orange-500 via-red-600 to-rose-950", glow: "bg-orange-200" },
-              { title: "Home Services", description: "Find local service professionals", href: "/home-services", icon: Wrench, tone: "from-cyan-600 via-teal-700 to-slate-950", glow: "bg-cyan-200" },
-            ].map((item) => <Link key={item.title} to={item.href} className={`live-tile group relative isolate flex h-[180px] min-h-0 flex-col justify-between overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br ${item.tone} p-3.5 text-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-[190px] sm:p-4`}>
-              <span className={`pointer-events-none absolute -right-7 -top-7 size-28 rounded-full ${item.glow} opacity-20 blur-2xl`} />
-              <item.icon className="pointer-events-none absolute -bottom-3 -right-3 size-28 rotate-[-12deg] text-white/[0.10] transition duration-500 group-hover:rotate-0 group-hover:scale-110" strokeWidth={1.2} aria-hidden="true" />
-              <span className="relative grid size-16 place-items-center rounded-2xl border border-white/35 bg-white/15 shadow-lg ring-1 ring-white/10 sm:size-[72px]">
-                <item.icon className="size-9 text-white drop-shadow-sm sm:size-10" strokeWidth={2} aria-hidden="true" />
-              </span>
-              <span className="relative block pr-1">
+              { title: "Workers", description: "Household staff", href: "/workers", icon: Users, photo: "workers" },
+              { title: "Jobs", description: "Work opportunities", href: "/jobs", icon: BriefcaseBusiness, photo: "jobs" },
+              { title: "Property", description: "Buy, rent or sell", href: "/rentals", icon: Building2, photo: "property" },
+              { title: "Accommodation", description: "Hotels and lodges", href: "/accommodation", icon: BedDouble, photo: "accommodation" },
+              { title: "Buy & Sell", description: "Shop and advertise", href: "/marketplace", icon: ShoppingBag, photo: "trade" },
+              { title: "Home Services", description: "Local professionals", href: "/home-services", icon: Wrench, photo: "services" },
+            ].map((item) => <Link key={item.title} to={item.href} className="group relative isolate flex h-[176px] min-h-0 flex-col justify-end overflow-hidden rounded-2xl border border-white/20 bg-navy text-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-[190px]">
+              <ImageSlot photo={MARKETPLACE_PHOTOS[item.photo] ?? null} width={600} height={420} className="absolute inset-0 -z-20 size-full transition-transform duration-700 group-hover:scale-105" />
+              <span className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-slate-900/5 transition-colors duration-300 group-hover:from-slate-950/95 group-hover:via-slate-950/45" aria-hidden="true" />
+              <span className="absolute right-3 top-3 grid size-8 place-items-center rounded-full border border-white/40 bg-black/20 text-white shadow-sm backdrop-blur-sm transition group-hover:translate-x-0.5 group-hover:bg-white/20"><ArrowRight className="size-4" /></span>
+              <span className="relative block p-3.5 sm:p-4">
+                <span className="mb-2 inline-flex size-9 items-center justify-center rounded-xl border border-white/30 bg-white/15 text-white shadow-sm backdrop-blur-sm"><item.icon className="size-5" strokeWidth={2} aria-hidden="true" /></span>
                 <span className="block text-sm font-extrabold tracking-wide sm:text-base">{item.title}</span>
                 <span className="mt-0.5 block text-xs leading-4 text-white/85">{item.description}</span>
               </span>
-              <span className="absolute right-3.5 top-3.5 grid size-7 place-items-center rounded-full border border-white/30 bg-white/10 transition group-hover:translate-x-0.5 group-hover:bg-white/20"><ArrowRight className="size-4" /></span>
             </Link>)}
           </div>
         </div>
