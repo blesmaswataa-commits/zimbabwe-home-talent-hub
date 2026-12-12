@@ -40,23 +40,7 @@ function getCelebration(now: Date): Celebration | null {
   return null;
 }
 
-function SantaHat() {
-  return (
-    <svg viewBox="0 0 220 170" className="absolute -right-[5%] -top-[19%] z-20 w-[82%] -rotate-[12deg] drop-shadow-[0_10px_9px_rgba(0,0,0,.48)]" aria-hidden="true">
-      <defs>
-        <linearGradient id="hs-hat-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff3544"/><stop offset=".38" stopColor="#d20d24"/><stop offset=".76" stopColor="#a8061b"/><stop offset="1" stopColor="#720817"/></linearGradient>
-        <linearGradient id="hs-fur" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff"/><stop offset=".52" stopColor="#f2eee8"/><stop offset="1" stopColor="#c9c2b9"/></linearGradient>
-        <filter id="hs-fur-grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="8"/><feColorMatrix values="1 0 0 0 .8  0 1 0 0 .8  0 0 1 0 .8  0 0 0 .18 0"/><feBlend in="SourceGraphic" mode="soft-light"/></filter>
-      </defs>
-      <path d="M24 113 C39 53 95 8 174 15 C150 43 153 80 190 115 C136 98 80 99 24 113Z" fill="url(#hs-hat-red)"/>
-      <path d="M45 91 C77 49 119 26 166 20" fill="none" stroke="#ff777c" strokeWidth="5" strokeLinecap="round" opacity=".35"/>
-      <path d="M24 111 C66 91 132 94 190 115 C202 120 202 139 188 145 C135 125 75 127 22 139 C7 136 9 117 24 111Z" fill="url(#hs-fur)" stroke="#d7d0c8" strokeWidth="2" filter="url(#hs-fur-grain)"/>
-      <path d="M25 116 C65 101 128 104 185 122" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" opacity=".72"/>
-      <path d="M180 112 C201 104 218 119 214 139 C211 159 190 169 174 156 C159 144 163 120 180 112Z" fill="url(#hs-fur)" stroke="#d4cdc4" strokeWidth="2" filter="url(#hs-fur-grain)"/>
-      <path d="M178 120 C190 114 203 119 207 130" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".8"/>
-    </svg>
-  );
-}
+
 
 export function SeasonalCelebration() {
   const celebration = useMemo(() => {
@@ -82,7 +66,6 @@ export function SeasonalCelebration() {
           <div className="absolute inset-0 rounded-full bg-[radial-gradient(ellipse_at_30%_25%,rgba(255,255,255,.38),transparent_38%),linear-gradient(90deg,rgba(0,0,0,.12),transparent_38%,rgba(0,0,0,.58))]" />
           <div className="absolute inset-y-0 left-0 w-[18%] rounded-l-full bg-gradient-to-r from-slate-950/45 to-transparent" />
         </div>
-        {celebration?.key === "christmas" && <SantaHat />}
       </div>
 
       {celebration && (
