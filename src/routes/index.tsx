@@ -326,15 +326,15 @@ function Index() {
 
 function Trust() {
   const items = [
-    { icon: BadgeCheck, title: "Listing reviewed", text: "We check listing content and photos against our publication rules. This does not automatically verify a person’s identity or qualifications." },
-    { icon: ShieldCheck, title: "Identity checked", text: "An identity-check label is shown only when HomeStaff staff have actually checked the relevant identity evidence." },
-    { icon: ClipboardCheck, title: "Qualifications verified", text: "Professional credentials or references are marked verified only after the relevant evidence has been checked. Always make your own checks before hiring or paying." },
+    { icon: BadgeCheck, title: "Listing reviewed", tone: "bg-blue-100 text-blue-700", text: "We check listing content and photos against our publication rules. This does not automatically verify a person’s identity or qualifications." },
+    { icon: ShieldCheck, title: "Identity checks", tone: "bg-emerald-100 text-emerald-700", text: "An identity-check label is shown only when HomeStaff staff have actually checked the relevant identity evidence." },
+    { icon: ClipboardCheck, title: "Qualifications verification", tone: "bg-amber-100 text-amber-700", text: "Professional credentials or references are marked verified only after the relevant evidence has been checked. Always make your own checks before hiring or paying." },
   ];
   return (
     <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
       <SectionHeading eyebrow="Trust & safety" title="Know what each trust label means" description="A listing review is not the same as an identity check or professional qualification verification. Check references, meet safely and agree on duties, prices and terms before committing." />
       <div className="grid gap-4 md:grid-cols-3">
-        {items.map((item) => <div key={item.title} className="rounded-2xl border border-border bg-card p-5"><span className="grid size-10 place-items-center rounded-xl bg-gold-soft text-navy"><item.icon className="size-5" /></span><h3 className="mt-4 font-extrabold text-navy">{item.title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{item.text}</p></div>)}
+        {items.map((item) => <div key={item.title} className="rounded-2xl border border-border bg-card p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"><span className={`grid size-11 place-items-center rounded-xl ${item.tone}`}><item.icon className="size-5" /></span><h3 className="mt-4 font-extrabold text-navy">{item.title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{item.text}</p></div>)}
       </div>
       <div className="mt-6 rounded-2xl border border-amber-300/70 bg-amber-50 p-5 text-amber-950">
         <h3 className="font-extrabold">A few checks can protect you</h3>
