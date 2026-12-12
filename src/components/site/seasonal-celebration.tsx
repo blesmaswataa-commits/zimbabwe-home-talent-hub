@@ -51,10 +51,12 @@ export function SeasonalCelebration() {
   return (
     <>
       <div className="pointer-events-none absolute inset-x-0 top-0 z-30 px-3 sm:px-6" aria-hidden="true">
-        <div className="homestaff-live-lights relative mx-auto flex h-7 w-full max-w-5xl items-start justify-around">
-          <span className="absolute left-0 right-0 top-2 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
-          {["#f5c451", "#8ce5c1", "#8fc9ff", "#f5a5b5", "#f5c451", "#8ce5c1", "#8fc9ff", "#f5a5b5", "#f5c451", "#8ce5c1", "#8fc9ff"].map((color, i) => (
-            <span key={i} className="relative z-10 mt-1.5 size-2.5 rounded-full border border-white/70 shadow-[0_0_12px_currentColor] motion-safe:animate-pulse" style={{ backgroundColor: color, color, animationDelay: `${i * 170}ms` }} />
+        <div className="homestaff-live-lights relative mx-auto flex h-9 w-full max-w-5xl items-start justify-around">
+          <span className="absolute left-0 right-0 top-[11px] h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#f4dfaa]/65 to-transparent shadow-[0_1px_5px_rgba(255,221,150,.35)]" />
+          {["#ffd36b", "#a5f3d0", "#9bd4ff", "#ffc0cf", "#ffe19a", "#9df0d7", "#a9d9ff", "#ffc0cf", "#ffd36b", "#a5f3d0", "#9bd4ff"].map((color, i) => (
+            <span key={i} className="relative z-10 mt-[5px] flex size-[15px] items-center justify-center rounded-full border border-white/65 bg-white/15 shadow-[0_0_5px_rgba(255,255,255,.35)]">
+              <span className="size-[9px] rounded-full motion-safe:animate-[homestaff-bulb-glow_3.2s_ease-in-out_infinite] shadow-[0_0_10px_2px_currentColor,0_0_20px_currentColor]" style={{ backgroundColor: color, color, animationDelay: `${i * 190}ms` }} />
+            </span>
           ))}
         </div>
       </div>
@@ -80,10 +82,12 @@ export function SeasonalCelebration() {
       )}
 
       <style>{`
-        .homestaff-earth-map { background-image: url("https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/july/world.200407.3x5400x2700.jpg"); background-size: 200% 100%; background-position: 0% 50%; filter: sepia(.28) saturate(.86) hue-rotate(126deg) contrast(1.12); animation: homestaff-earth-turn 24s linear infinite; }
-        @keyframes homestaff-earth-turn { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+        .homestaff-earth-globe { isolation: isolate; background: radial-gradient(circle at 30% 24%, #c9e7df 0%, #4d9b94 38%, #153f49 72%, #061b26 100%); }
+        .homestaff-earth-map { background-image: url("https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/july/world.200407.3x5400x2700.jpg"); background-repeat: repeat-x; background-size: 200% 100%; background-position: 0% 50%; filter: saturate(1.12) contrast(1.08) brightness(.94); animation: homestaff-earth-turn 36s linear infinite; will-change: background-position; }
+        @keyframes homestaff-earth-turn { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+        @keyframes homestaff-bulb-glow { 0%,100% { opacity:.72; transform:scale(.88); filter:brightness(.92); } 50% { opacity:1; transform:scale(1.08); filter:brightness(1.28); } }
         @keyframes seasonal-fall { 0% { transform: translate3d(0,-1rem,0) rotate(0deg); opacity: 0; } 12% { opacity: .8; } 88% { opacity: .8; } 100% { transform: translate3d(2rem,42rem,0) rotate(220deg); opacity: 0; } }
-        @media (prefers-reduced-motion: reduce) { .homestaff-earth-map { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .homestaff-earth-map, .homestaff-live-lights span span { animation: none; } }
       `}</style>
     </>
   );
