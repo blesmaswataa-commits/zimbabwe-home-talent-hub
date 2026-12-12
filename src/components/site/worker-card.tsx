@@ -58,7 +58,7 @@ export function WorkerCard({ worker, motion = false, green = true }: { worker: W
       <div className={`flex items-center justify-between gap-2 border-t ${green ? "border-emerald-600 bg-emerald-800" : "border-border/80 bg-surface-muted"} px-4 py-3`}>
         <span className={`inline-flex items-center gap-1.5 text-[11px] font-semibold ${green ? "text-emerald-100" : "text-muted-foreground"}`}>
           {worker.isShowcase ? <ShieldCheck className="size-3.5 text-amber-700" /> : worker.verified ? <BadgeCheck className="size-3.5 text-primary" /> : <ShieldCheck className="size-3.5 text-primary" />}
-          {worker.isShowcase ? "Illustrative advert — not a real profile" : worker.verified ? "Identity checked" : "Profile reviewed"}
+          {worker.isShowcase ? "Illustrative advert — not a real profile" : worker.verified ? "Additional verification recorded" : "Profile reviewed"}
         </span>
         {!worker.isShowcase && <div className="flex items-center gap-1">
           <Button variant="ghost" size="sm" onClick={() => toggle(worker.id)} aria-pressed={saved} aria-label="Toggle shortlist" className={`px-2 text-xs ${green ? "text-white hover:bg-white/15 hover:text-white" : ""}`}>
