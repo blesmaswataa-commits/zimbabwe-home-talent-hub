@@ -42,11 +42,18 @@ function getCelebration(now: Date): Celebration | null {
 
 function SantaHat() {
   return (
-    <svg viewBox="0 0 150 112" className="absolute -right-1 -top-8 z-20 w-[76%] -rotate-[13deg] drop-shadow-[0_7px_7px_rgba(0,0,0,.38)] sm:-top-10" aria-hidden="true">
-      <path d="M18 77 C31 28 77 4 126 12 C106 31 111 62 134 83 C99 78 61 74 18 77Z" fill="#c91f32" />
-      <path d="M18 77 C47 67 94 70 134 83 C141 88 140 100 130 103 C91 91 49 91 13 94 C3 92 5 81 18 77Z" fill="#fff" />
-      <path d="M124 77 C137 75 147 86 143 98 C139 111 123 114 114 105 C105 96 112 81 124 77Z" fill="#fff" />
-      <path d="M31 72 C55 43 84 26 116 17" fill="none" stroke="#ef6870" strokeWidth="3" strokeLinecap="round" opacity=".45" />
+    <svg viewBox="0 0 220 170" className="absolute -right-[5%] -top-[19%] z-20 w-[82%] -rotate-[12deg] drop-shadow-[0_10px_9px_rgba(0,0,0,.48)]" aria-hidden="true">
+      <defs>
+        <linearGradient id="hs-hat-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff3544"/><stop offset=".38" stopColor="#d20d24"/><stop offset=".76" stopColor="#a8061b"/><stop offset="1" stopColor="#720817"/></linearGradient>
+        <linearGradient id="hs-fur" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff"/><stop offset=".52" stopColor="#f2eee8"/><stop offset="1" stopColor="#c9c2b9"/></linearGradient>
+        <filter id="hs-fur-grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="8"/><feColorMatrix values="1 0 0 0 .8  0 1 0 0 .8  0 0 1 0 .8  0 0 0 .18 0"/><feBlend in="SourceGraphic" mode="soft-light"/></filter>
+      </defs>
+      <path d="M24 113 C39 53 95 8 174 15 C150 43 153 80 190 115 C136 98 80 99 24 113Z" fill="url(#hs-hat-red)"/>
+      <path d="M45 91 C77 49 119 26 166 20" fill="none" stroke="#ff777c" strokeWidth="5" strokeLinecap="round" opacity=".35"/>
+      <path d="M24 111 C66 91 132 94 190 115 C202 120 202 139 188 145 C135 125 75 127 22 139 C7 136 9 117 24 111Z" fill="url(#hs-fur)" stroke="#d7d0c8" strokeWidth="2" filter="url(#hs-fur-grain)"/>
+      <path d="M25 116 C65 101 128 104 185 122" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" opacity=".72"/>
+      <path d="M180 112 C201 104 218 119 214 139 C211 159 190 169 174 156 C159 144 163 120 180 112Z" fill="url(#hs-fur)" stroke="#d4cdc4" strokeWidth="2" filter="url(#hs-fur-grain)"/>
+      <path d="M178 120 C190 114 203 119 207 130" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".8"/>
     </svg>
   );
 }
@@ -68,9 +75,9 @@ export function SeasonalCelebration() {
         </div>
       </div>
 
-      <div className="pointer-events-none absolute right-3 top-[4.8rem] z-20 size-32 sm:right-10 sm:top-20 sm:size-52 lg:right-[8%] lg:top-24 lg:size-60" aria-hidden="true">
+      <div className="pointer-events-none absolute right-3 top-[5.8rem] z-20 size-[min(42vw,11rem)] sm:right-10 sm:top-20 sm:size-56 lg:right-[8%] lg:top-24 lg:size-64" aria-hidden="true">
         <div className="absolute -inset-5 rounded-full bg-cyan-300/10 blur-2xl" />
-        <div className="homestaff-earth-globe absolute inset-0 overflow-hidden rounded-full border border-sky-100/30 shadow-[inset_-22px_-12px_32px_rgba(0,0,0,.65),inset_8px_6px_18px_rgba(255,255,255,.28),0_18px_45px_rgba(0,0,0,.4)]">
+        <div className="homestaff-earth-globe absolute inset-0 overflow-hidden rounded-full border border-[#d8e2d8]/45 shadow-[inset_-28px_-16px_38px_rgba(0,0,0,.72),inset_10px_7px_22px_rgba(255,255,255,.34),0_22px_48px_rgba(0,0,0,.52)]">
           <div className="homestaff-earth-map absolute inset-0" />
           <div className="absolute inset-0 rounded-full bg-[radial-gradient(ellipse_at_30%_25%,rgba(255,255,255,.38),transparent_38%),linear-gradient(90deg,rgba(0,0,0,.12),transparent_38%,rgba(0,0,0,.58))]" />
           <div className="absolute inset-y-0 left-0 w-[18%] rounded-l-full bg-gradient-to-r from-slate-950/45 to-transparent" />
@@ -91,7 +98,7 @@ export function SeasonalCelebration() {
       )}
 
       <style>{`
-        .homestaff-earth-map { background-image: url("https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/july/world.200407.3x5400x2700.jpg"); background-size: 200% 100%; background-position: 0% 50%; animation: homestaff-earth-turn 24s linear infinite; }
+        .homestaff-earth-map { background-image: url("https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/july/world.200407.3x5400x2700.jpg"); background-size: 200% 100%; background-position: 0% 50%; filter: sepia(.28) saturate(.86) hue-rotate(126deg) contrast(1.12); animation: homestaff-earth-turn 24s linear infinite; }
         @keyframes homestaff-earth-turn { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
         @keyframes seasonal-fall { 0% { transform: translate3d(0,-1rem,0) rotate(0deg); opacity: 0; } 12% { opacity: .8; } 88% { opacity: .8; } 100% { transform: translate3d(2rem,42rem,0) rotate(220deg); opacity: 0; } }
         @media (prefers-reduced-motion: reduce) { .homestaff-earth-map { animation: none; } }
